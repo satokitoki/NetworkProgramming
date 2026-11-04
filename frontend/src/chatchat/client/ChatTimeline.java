@@ -34,10 +34,10 @@ final class ChatTimeline extends JPanel implements Scrollable {
 
     String getText() { return transcript.toString(); }
 
-    void append(String sender, String message, boolean own) {
+    void append(String sender, String message, boolean own, boolean noticeMessage) {
         String time = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
         transcript.append("[").append(time).append("] ").append(sender).append(": ").append(message).append('\n');
-        if (!"안내".equals(sender) && !hasMessages) {
+        if (!noticeMessage && !hasMessages) {
             remove(welcome);
             hasMessages = true;
         }
@@ -49,7 +49,7 @@ final class ChatTimeline extends JPanel implements Scrollable {
         };
         row.setOpaque(false);
         row.setAlignmentX(CENTER_ALIGNMENT);
-        if ("안내".equals(sender)) {
+        if (noticeMessage) {
             JTextArea notice = new JTextArea(message);
             notice.setFont(ChatTheme.font(12, false));
             notice.setForeground(ChatTheme.MUTED);

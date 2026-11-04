@@ -1,135 +1,241 @@
 package chatchat.client;
 
-import java.io.*;
+import java.awt.event.WindowEvent;
+import java.awt.Container;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
 import java.lang.reflect.Field;
 import java.net.*;
-import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.util.Map;
 import java.util.concurrent.*;
 import java.util.function.BooleanSupplier;
 import javax.swing.*;
+import javax.imageio.ImageIO;
 
-/** 실제 Swing 이벤트와 TCP 서버를 함께 사용하는 실행 테스트. */
+/** 업로드된 실제 ChatServer와 Swing 클라이언트 두 개를 함께 실행하는 통합 테스트. */
 public final class WindowIntegrationTest {
-    private static ChatWindow window;
-
-    private static <T> T onEdt(Callable<T> task) throws Exception {
+    private static <T> T edt(Callable<T> task) throws Exception {
         FutureTask<T> future = new FutureTask<>(task);
         SwingUtilities.invokeAndWait(future);
         return future.get();
     }
-    private static Object field(String name) {
+    private static Object field(Object target, String name) {
         try {
-            Field field = ChatWindow.class.getDeclaredField(name);
+            Field field = target.getClass().getDeclaredField(name);
             field.setAccessible(true);
-            return field.get(window);
-        } catch (ReflectiveOperationException exception) { throw new IllegalStateException(exception); }
+            return field.get(target);
+        } catch (ReflectiveOperationException error) { throw new IllegalStateException(error); }
     }
-    private static JTextField input(String name) { return (JTextField) field(name); }
-    private static JButton button(String name) { return (JButton) field(name); }
-    private static String text() { return ((ChatTimeline) field("conversation")).getText(); }
+    private static JTextField input(ChatWindow window, String name) { return (JTextField) field(window, name); }
+    private static JButton button(ChatWindow window, String name) { return (JButton) field(window, name); }
+    private static ChatSession session(ChatWindow window) { return (ChatSession) field(window, "session"); }
+    private static String text(ChatWindow window) { return ((ChatTimeline) field(window, "conversation")).getText(); }
+    @SuppressWarnings("unchecked")
+    private static String roomText(ChatWindow window, String room) {
+        Map<String, ChatTimeline> histories = (Map<String, ChatTimeline>) field(window, "conversations");
+        return histories.containsKey(room) ? histories.get(room).getText() : "";
+    }
     private static void check(boolean condition, String reason) {
         if (!condition) { throw new AssertionError(reason); }
     }
-    private static void await(BooleanSupplier condition) throws Exception {
+    private static void await(BooleanSupplier condition, String label) throws Exception {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(7);
-        while (!onEdt(condition::getAsBoolean)) {
-            if (System.nanoTime() > deadline) { throw new AssertionError("UI condition timed out"); }
+        while (!edt(condition::getAsBoolean)) {
+            if (System.nanoTime() > deadline) { throw new AssertionError("Timeout: " + label); }
             Thread.sleep(25);
         }
     }
+    private static void connect(ChatWindow window, String name, int port) throws Exception {
+        edt(() -> {
+            input(window, "nicknameInput").setText(name);
+            input(window, "hostInput").setText("127.0.0.1");
+            input(window, "portInput").setText(String.valueOf(port));
+            button(window, "connectButton").doClick();
+            check(!button(window, "sendButton").isEnabled(), "Send enabled before login/room confirmation");
+            return null;
+        });
+    }
+    private static void join(ChatWindow window, String room) throws Exception {
+        edt(() -> {
+            input(window, "roomInput").setText(room);
+            button(window, "joinButton").doClick();
+            return null;
+        });
+        await(() -> room.equals(session(window).currentRoom()), "join " + room);
+    }
+    private static void chat(ChatWindow window, String message) throws Exception {
+        edt(() -> {
+            input(window, "messageInput").setText(message);
+            input(window, "messageInput").postActionEvent();
+            return null;
+        });
+    }
+    private static void dispose(ChatWindow window) throws Exception {
+        edt(() -> { window.dispatchEvent(new WindowEvent(window, WindowEvent.WINDOW_CLOSING)); return null; });
+    }
 
     public static void main(String[] args) throws Exception {
-        ExecutorService fixtureExecutor = Executors.newSingleThreadExecutor();
+        int port;
+        try (ServerSocket reserve = new ServerSocket(0, 8, InetAddress.getLoopbackAddress())) { port = reserve.getLocalPort(); }
+        Path log = Path.of("out-test", "backend-ui-test.log");
+        Files.createDirectories(log.getParent());
+        Process server = new ProcessBuilder("java", "-cp", System.getProperty("java.class.path"),
+                "server.ChatServer", String.valueOf(port)).redirectErrorStream(true).redirectOutput(log.toFile()).start();
+        ChatWindow a = edt(() -> { ChatWindow w = new ChatWindow(); w.setVisible(true); return w; });
+        ChatWindow b = edt(ChatWindow::new);
+        ChatWindow duplicate = edt(ChatWindow::new);
         try {
-            onEdt(() -> { window = new ChatWindow(); window.setVisible(true); return null; });
-            onEdt(() -> {
-                check(!button("sendButton").isEnabled(), "Send enabled before connection");
-                input("nicknameInput").setText(" ");
-                button("connectButton").doClick();
-                check(((JLabel) field("status")).getText().contains("닉네임"), "Nickname validation");
-                input("nicknameInput").setText("연홍");
-                input("portInput").setText("70000");
-                button("connectButton").doClick();
-                check(((JLabel) field("status")).getText().contains("65535"), "Port validation");
-                button("localButton").doClick();
-                input("messageInput").setText("로컬 한글 확인");
-                input("messageInput").postActionEvent();
-                check(text().contains("연홍: 로컬 한글 확인"), "Enter/local display");
-                String before = text();
-                input("messageInput").setText("  ");
-                button("sendButton").doClick();
-                check(before.equals(text()), "Blank message sent");
-                String longMessage = "긴 메시지 줄바꿈 확인입니다. ".repeat(25) + " <html>문자 그대로</html>";
-                input("messageInput").setText(longMessage);
-                button("sendButton").doClick();
-                check(text().contains(longMessage), "Long message or literal tags lost");
-                window.setSize(940, 700);
-                window.validate();
-                check(input("messageInput").isShowing(), "Composer hidden at minimum size");
-                check(input("messageInput").getWidth() > 200, "Composer too narrow");
-                button("disconnectButton").doClick();
-                check(!button("sendButton").isEnabled(), "Send enabled after disconnect");
-                return null;
-            });
-            System.out.println("PASS: UI initial state, nickname/port validation, local Enter, blank input, disconnect");
-
-            try (ServerSocket server = new ServerSocket(0, 8, InetAddress.getLoopbackAddress())) {
-                Future<?> fixture = fixtureExecutor.submit(() -> {
-                    try (Socket peer = server.accept()) {
-                        peer.setSoTimeout(6000);
-                        BufferedReader reader = new BufferedReader(new InputStreamReader(peer.getInputStream(), StandardCharsets.UTF_8));
-                        BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(peer.getOutputStream(), StandardCharsets.UTF_8));
-                        String line = reader.readLine();
-                        check("연홍: 실제 송수신".equals(line), "Unexpected wire format: " + line);
-                        writer.write(line + "\n");
-                        writer.flush();
-                    } catch (IOException error) { throw new UncheckedIOException(error); }
-                });
-                onEdt(() -> {
-                    input("hostInput").setText(server.getInetAddress().getHostAddress());
-                    input("portInput").setText(String.valueOf(server.getLocalPort()));
-                    button("connectButton").doClick();
-                    check(!button("sendButton").isEnabled(), "Send enabled while connecting");
-                    return null;
-                });
-                await(() -> button("sendButton").isEnabled());
-                onEdt(() -> {
-                    input("messageInput").setText("실제 송수신");
-                    button("sendButton").doClick();
-                    return null;
-                });
-                await(() -> text().contains("연홍: 실제 송수신"));
-                await(() -> button("connectButton").isEnabled());
-                onEdt(() -> {
-                    check(!button("sendButton").isEnabled(), "Send enabled after server EOF");
-                    return null;
-                });
-                fixture.get(7, TimeUnit.SECONDS);
+            boolean started = false;
+            for (int i = 0; i < 120; i++) {
+                try (Socket probe = new Socket()) {
+                    probe.connect(new InetSocketAddress("127.0.0.1", port), 100);
+                    started = true;
+                    break;
+                } catch (IOException error) { Thread.sleep(25); }
             }
-            System.out.println("PASS: UI TCP connection, button send, UTF-8 receive, remote disconnect");
+            check(started, "Actual backend failed to start; see " + log);
+            edt(() -> {
+                check(!button(a, "sendButton").isEnabled(), "Initial send enabled");
+                input(a, "nicknameInput").setText("bad|nickname");
+                button(a, "connectButton").doClick();
+                check(!session(a).busy(), "Invalid nickname reached server");
+                input(a, "nicknameInput").setText("연홍");
+                input(a, "portInput").setText("70000");
+                button(a, "connectButton").doClick();
+                check(((JLabel) field(a, "status")).getText().contains("65535"), "Invalid port not explained");
+                button(a, "localButton").doClick();
+                input(a, "messageInput").setText("로컬 한글 확인");
+                input(a, "messageInput").postActionEvent();
+                check(text(a).contains("연홍: 로컬 한글 확인"), "Local Enter failed");
+                check(!button(a, "fortuneButton").isEnabled(), "Offline fortune enabled");
+                String before = text(a);
+                input(a, "messageInput").setText(" ");
+                button(a, "sendButton").doClick();
+                check(before.equals(text(a)), "Blank message displayed");
+                button(a, "disconnectButton").doClick();
+                return null;
+            });
+            System.out.println("PASS local input, nickname/port validation, offline controls");
 
-            int port;
-            try (ServerSocket reserve = new ServerSocket(0, 8, InetAddress.getLoopbackAddress())) {
-                port = reserve.getLocalPort();
-            }
-            final int refusedPort = port;
-            onEdt(() -> {
-                input("portInput").setText(String.valueOf(refusedPort));
-                button("connectButton").doClick();
+            connect(a, "연홍테스트", port);
+            connect(b, "민주테스트", port);
+            await(() -> session(a).loggedIn() && session(b).loggedIn(), "logins");
+            edt(() -> {
+                check(!button(a, "sendButton").isEnabled(), "Login alone enables chat");
+                check(button(a, "joinButton").isEnabled(), "Room join unavailable");
+                input(a, "roomInput").setText("잘못된,방");
+                button(a, "joinButton").doClick();
+                check(session(a).pendingJoin() == null, "Invalid room requested");
                 return null;
             });
-            await(() -> text().contains("접속 실패:"));
-            onEdt(() -> {
-                check(button("connectButton").isEnabled(), "Reconnect disabled after failure");
-                check(!button("sendButton").isEnabled(), "Send enabled after failure");
+            join(a, "첫번째방");
+            edt(() -> { button(b, "refreshButton").doClick(); return null; });
+            await(() -> session(b).rooms().contains("첫번째방"), "room list refresh via request");
+            join(b, "첫번째방");
+            await(() -> session(a).currentMembers().size() == 2, "member list");
+            connect(duplicate, "연홍테스트", port);
+            await(() -> !session(duplicate).busy(), "duplicate nickname rejection");
+            edt(() -> {
+                check(((JLabel) field(duplicate, "status")).getText().contains("이미 사용 중"), "Missing duplicate explanation");
+                check(!button(duplicate, "sendButton").isEnabled(), "Duplicate client can send");
                 return null;
             });
-            System.out.println("PASS: UI connection failure and retry controls");
+            chat(a, "한글|파이프: 내용 <html>그대로</html>");
+            await(() -> text(a).contains("한글|파이프: 내용 <html>그대로</html>")
+                    && text(b).contains("연홍테스트: 한글|파이프: 내용 <html>그대로</html>"), "broadcast and self echo");
+            edt(() -> {
+                ((JComboBox<?>) field(a, "emojiPicker")).setSelectedIndex(2);
+                button(a, "emojiButton").doClick();
+                button(a, "fortuneButton").doClick();
+                return null;
+            });
+            await(() -> text(a).contains("[이모티콘 3 · 하트]") && text(b).contains("[이모티콘 3 · 하트]")
+                    && text(a).contains("[오늘의 운세]") && text(b).contains("[오늘의 운세]"), "emoji and room-shared fortune");
+            System.out.println("PASS actual server login/duplicate, join/members, UTF-8 payload, emoji, shared fortune");
+            edt(() -> { capture(a, "connected-preview.png"); return null; });
+
+            join(a, "두번째방");
+            chat(a, "두번째방 전용");
+            await(() -> text(a).contains("두번째방 전용"), "second room self echo");
+            chat(b, "첫번째방 전용");
+            await(() -> roomText(a, "첫번째방").contains("첫번째방 전용"), "inactive room history");
+            edt(() -> {
+                check(!text(a).contains("첫번째방 전용"), "Messages leaked between rooms");
+                input(a, "messageInput").setText("두번째방 임시 입력");
+                ((JList<?>) field(a, "roomList")).setSelectedValue("첫번째방", true);
+                check(text(a).contains("첫번째방 전용"), "Switch lost history");
+                ((JList<?>) field(a, "roomList")).setSelectedValue("두번째방", true);
+                check(input(a, "messageInput").getText().equals("두번째방 임시 입력"), "Room draft lost");
+                windowMinimumCheck(a);
+                capture(a, "narrow-preview.png");
+                return null;
+            });
+            chat(a, "긴 메시지 ".repeat(60));
+            await(() -> text(a).contains("긴 메시지 ".repeat(59)), "long message");
+            edt(() -> {
+                ((JList<?>) field(a, "roomList")).setSelectedValue("첫번째방", true);
+                ChatConnection connection = (ChatConnection) field(session(a), "connection");
+                connection.send("CHAT|참여하지않은방||거부되어야함");
+                return null;
+            });
+            await(() -> session(a).status().contains("참여하지 않은 방"), "server error");
+            edt(() -> {
+                check(button(a, "sendButton").isEnabled(), "Unrelated error disabled valid room");
+                button(a, "leaveButton").doClick();
+                return null;
+            });
+            await(() -> !session(b).currentMembers().contains("연홍테스트"), "leave broadcast");
+            edt(() -> {
+                check("두번째방".equals(session(a).currentRoom()), "Did not select remaining room");
+                button(a, "disconnectButton").doClick();
+                return null;
+            });
+            connect(a, "연홍재접속", port);
+            await(() -> session(a).loggedIn(), "reconnect login");
+            edt(() -> {
+                check(!button(a, "sendButton").isEnabled(), "Previous room reused after reconnect");
+                check(!text(a).contains("첫번째방 전용"), "Previous session history leaked");
+                return null;
+            });
+            join(a, "재접속방");
+            server.destroy();
+            check(server.waitFor(5, TimeUnit.SECONDS), "Server did not stop");
+            await(() -> !session(a).busy() && !session(b).busy(), "remote server shutdown");
+            edt(() -> {
+                check(!button(a, "sendButton").isEnabled() && button(a, "connectButton").isEnabled(), "Shutdown controls incorrect");
+                return null;
+            });
+            System.out.println("PASS multiple-room isolation/drafts, long message/minimum layout, server error, leave, reconnect, server shutdown");
         } finally {
-            fixtureExecutor.shutdownNow();
-            if (window != null) {
-                onEdt(() -> { window.dispatchEvent(new java.awt.event.WindowEvent(window, java.awt.event.WindowEvent.WINDOW_CLOSING)); return null; });
+            dispose(a);
+            dispose(b);
+            dispose(duplicate);
+            if (server.isAlive()) {
+                server.destroy();
+                if (!server.waitFor(5, TimeUnit.SECONDS)) { server.destroyForcibly().waitFor(); }
             }
         }
+    }
+
+    private static void windowMinimumCheck(ChatWindow window) {
+        window.setSize(980, 740);
+        window.validate();
+        check(input(window, "messageInput").isShowing(), "Composer hidden at minimum size");
+        check(input(window, "messageInput").getWidth() > 200, "Composer too narrow");
+        check(!((JPanel) field(window, "activitiesPanel")).isVisible(), "Activity panel did not yield space at minimum width");
+        check(button(window, "fortuneButton").isShowing(), "Fortune hidden at minimum size");
+    }
+
+    private static void capture(ChatWindow window, String filename) throws IOException {
+        if (!Boolean.getBoolean("chatchat.capture")) { return; }
+        window.validate();
+        Container content = window.getContentPane();
+        BufferedImage image = new BufferedImage(content.getWidth(), content.getHeight(), BufferedImage.TYPE_INT_RGB);
+        Graphics2D graphics = image.createGraphics();
+        content.printAll(graphics);
+        graphics.dispose();
+        ImageIO.write(image, "png", Path.of("out-test", filename).toFile());
     }
 }
