@@ -2,6 +2,8 @@ package server;
 
 import common.Message;
 
+import java.util.List;
+import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
@@ -25,6 +27,25 @@ public class Room {
             member.send(message);
         }
     }
+
+    // ----- 인형 쟁탈전 -----
+    private DollGame dollGame;   // 진행 중인 게임 (없으면 null)
+
+    /**
+     * 새 게임을 시작한다. 이미 진행 중이거나 인원이 모자라면 null.
+     * synchronized: 두 사람이 동시에 시작을 눌러도 게임은 하나만 만들어진다.
+     */
+    public synchronized DollGame startDollGame() {
+        if (dollGame != null && !dollGame.isFinished()) return null;
+        if (members.size() < DollGame.MIN_PLAYERS) return null;
+        List<String> players = members.stream().map(ClientHandler::getNickname).toList();
+        dollGame = new DollGame(players, new Random());
+        return dollGame;
+    }
+
+    public synchronized DollGame getDollGame() { return dollGame; }
+
+    public int memberCount() { return members.size(); }
 
     /** 참여자 닉네임을 쉼표로 이은 문자열. 예) 민주,연홍 */
     public String memberNames() {
