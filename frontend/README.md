@@ -1,105 +1,79 @@
-# 치이카와톡 · ChatChat
+# 프론트엔드 · 치이카와톡
 
-차연홍 담당 프론트엔드의 시작 프로젝트입니다. Java 표준 라이브러리와 Swing을 사용합니다.
-
-## 준비 환경
-
-- JDK 17 이상 (`java -version`, `javac -version`으로 확인)
-- 선택: VS Code와 Extension Pack for Java
-- 외부 라이브러리나 별도 빌드 도구는 필요하지 않습니다.
+Java 17 이상, Swing/Java2D 기반입니다. 외부 UI 라이브러리는 없습니다.
+팀 저장소의 src/common/Message.java와 Protocol.java를 원본 그대로 함께 컴파일합니다.
 
 ## 실행
 
-PowerShell에서 이 폴더를 연 뒤 실행합니다.
+저장소 루트에서 서버와 클라이언트를 각각 별도 터미널로 실행합니다.
 
-```powershell
-.\run.ps1
-```
+    .\run-server.ps1
+    .\frontend\run.ps1
 
-스크립트 실행이 정책에 의해 제한되면 설정을 바꾸지 않고 다음 명령으로 실행할 수 있습니다.
+다른 PC의 서버에 연결하려면 서버 주소와 포트를 수정합니다.
+기본값 127.0.0.1:5000은 같은 PC의 서버입니다.
 
-```powershell
-javac --release 17 -encoding UTF-8 -d out src/chatchat/client/*.java
-java -cp out chatchat.client.ChatClientMain
-```
+1. 닉네임 입력 후 서버 접속
+2. 로그인 완료 상태 확인
+3. 방 이름 입력 후 입장 (없는 방은 생성)
+4. Enter/보내기로 채팅, 표정 선택 후 보내기, 오늘의 운세 버튼 사용
+5. 참여 중인 방은 목록 클릭으로 전환, 다른 방은 선택 후 입장
+6. 방 나가기는 현재 방에서만 퇴장, 종료는 모든 방에서 연결 종료
 
-VS Code의 Java 확장이 설치돼 있으면 `ChatClientMain.java`의 Run 또는 실행 구성을 사용할 수도 있습니다.
+다른 사용자가 만든 방 목록은 새로고침을 눌러 갱신합니다.
+로컬 연습은 서버 없이 입력과 표정만 확인하는 모드이며 운세는 사용할 수 없습니다.
+같은 세션의 방별 대화/임시 입력은 분리됩니다. 재접속하면 기록이 초기화되며 파일에 저장하지 않습니다.
 
-## 현재 범위
+## 현재 구현
 
-- 대화 표시 영역, 메시지 입력창, 전송 버튼
-- 사이드바·프로필·말풍선·크림/파스텔 테마의 Swing 커스텀 UI
-- 창 폭이 좁아지면 게임·운세 보조 패널을 숨겨 채팅 영역 확보
-- 닉네임·서버 주소·포트 입력, 접속 및 연결 종료
-- 버튼 클릭과 Enter 입력으로 메시지 전송
-- 서버 없이 사용하는 별도 로컬 연습 모드
-- 빈 메시지 전송 방지, 최근 메시지로 자동 스크롤
-- 접속 중·접속됨·연결 실패·서버 종료 상태 표시
-- 통신은 작업 스레드에서 실행하고 Swing 화면은 EDT에서 갱신
+- 크림/파스텔 테마, 사이드바, 내/상대 말풍선, 프로필 장식
+- TCP 접속 후 LOGIN_OK 확인, 방 USER_LIST에 자기 닉네임 포함 여부로 입장 확인
+- 중복 닉네임/서버 오류/접속 실패/응답 지연/연결 종료 상태 표시
+- 채팅방 목록, 생성/입장/전환/퇴장, 참여자 목록
+- UTF-8 한글·payload 파이프·HTML 문자 그대로 표시
+- 1~6번 텍스트 표정 (이미지 에셋은 미연결)
+- 서버 운세 요청 및 방 전체에 결과 표시
+- 작은 창에서도 입력창/표정/운세 버튼 유지
 
-팀원 서버와의 연동 검증, 다중 채팅방, 로그인 인증, 저장 기능은 아직 구현하지 않았습니다.
-기본 주소 `127.0.0.1:5000`은 같은 PC에서 테스트할 때의 예시입니다.
-다른 PC의 서버에 접속하려면 팀원이 알려준 서버 주소와 포트로 바꿉니다.
+미니게임(인형뽑기/화살 맞히기/풀뽑기 타자 게임)은 준비 중 메뉴입니다.
+날씨 조회, 파일 전송, 대화 영구 저장, 게임 판정은 구현 범위에 없습니다.
 
-## 파일 역할
+## 코드 역할
 
-- `src/chatchat/client/ChatClientMain.java`: Swing 이벤트 처리 스레드에서 창 실행
-- `src/chatchat/client/ChatWindow.java`: 화면 구성, 전송 이벤트, 대화 표시
-- `src/chatchat/client/ChatConnection.java`: 소켓 연결, UTF-8 메시지 송수신, 연결 종료
-- `src/chatchat/client/ChatTimeline.java`: 말풍선, 긴 메시지 줄바꿈, 스크롤
-- `src/chatchat/client/ChatTheme.java`: 공통 색상·폰트·커스텀 버튼
-- `run.ps1`: Java 17 대상 컴파일 및 실행
+- ChatClientMain.java: EDT에서 창 실행
+- ChatWindow.java: 레이아웃과 입력, 방별 대화 화면/임시 입력
+- ChatSession.java: 로그인/방 상태, Message 파싱, 프로토콜 요청과 응답
+- ChatConnection.java: 작업 스레드에서 TCP/UTF-8 송수신
+- ChatTimeline.java: 말풍선과 메모리 대화 기록 (시스템 알림은 명시적인 플래그로 구분)
+- ChatTheme.java: 색상·폰트·둥근 패널/버튼
+- ../../src/common/: 백엔드와 공유하는 Message/Protocol (동일 파일 사용)
 
-## 서버 담당자와 합의할 내용
+프로필 그림은 Java2D로 그린 오리지널 장식 아이콘입니다.
 
-1. IP와 포트, 닉네임 전달 방법
-2. 메시지 구분 방식(예: 한 줄 단위), 문자 인코딩, 요청·응답 형식
-3. 접속·퇴장·오류 메시지와 채팅방 식별 방법
-4. 소켓 연결·송수신 코드의 담당자
+## 개발 도구
 
-### 임시 통신 규칙 (팀 서버와 합의 필요)
+팀 저장소 전체를 VS Code로 여는 것을 권장합니다. 루트 .vscode에는 서버와 클라이언트 실행 구성이 있습니다.
+frontend만 여는 경우 frontend/.vscode에서 ../src를 소스 루트로 참조합니다.
+IntelliJ에서는 src와 frontend/src를 소스 루트로 설정하고 ChatServer와 ChatClientMain을 실행합니다.
 
-- TCP 연결 후 UTF-8 문자열을 줄바꿈(`\n`)으로 구분합니다.
-- 전송 예: `연홍: 안녕하세요` + 줄바꿈
-- 별도 로그인 패킷은 전송하지 않습니다. 닉네임은 메시지 앞에 붙입니다.
-- 서버가 송신자에게도 메시지를 중계한다는 가정으로, 보낸 메시지는 서버에서 돌아왔을 때 표시합니다.
-- 수신한 한 줄에서 첫 `: ` 앞이 1~20자라면 보낸 사람 이름으로 해석합니다. 그 외에는 서버 메시지로 표시합니다.
-- JSON, 객체 스트림, `writeUTF()` 방식과는 호환되지 않습니다.
-- 접속 제한 시간은 4초입니다. DNS 조회 시간은 별도로 걸릴 수 있습니다.
-- 접속 취소·연결 종료 시 소켓을 닫고, 이전 연결에서 늦게 도착한 화면 갱신은 무시합니다.
+스크립트 실행 정책이 제한된 경우 설정을 바꾸지 않고 저장소 루트에서:
 
-팀원과 규칙이 달라지면 `ChatConnection`의 인코딩·읽기·쓰기와 `ChatWindow.sendMessage()`의 메시지 조립을 수정합니다.
-실제 팀 서버와는 아직 연결하지 않았습니다.
-백엔드 담당자는 [서버 연동 안내](../docs/BACKEND_HANDOFF.md)를 참고하세요.
+    javac --release 17 -encoding UTF-8 -d out src/common/*.java src/server/*.java frontend/src/chatchat/client/*.java
+    java -cp out server.ChatServer
 
-게임 3종(화살 튕기기, 인형 쟁탈전, 풀뽑기 퀴즈)과 오늘의 운세는 준비 중 메뉴로만 표시합니다.
-이번 구현 범위는 채팅 화면이며 게임/운세 기능, 다중 방 생성, 이모티콘 전송은 아직 없습니다.
-프로필 그림은 Java2D로 그린 오리지널 장식 아이콘이며 치이카와 공식 이미지가 아닙니다.
+다른 터미널에서:
 
-서버 수신 대기는 UI 스레드에서 실행하지 않습니다. 수신 내용을 표시할 때는
-`appendMessage(sender, message)`를 호출하면 EDT에서 화면을 갱신합니다.
+    java -cp out chatchat.client.ChatClientMain
 
-## 팀 저장소
+## 검증
 
-팀 저장소는 `satokitoki/NetworkProgramming`이며, 클라이언트 코드는 `frontend/`에서 관리합니다.
-VS Code에서는 이 `frontend/` 폴더를 열면 실행 구성을 사용할 수 있습니다.
-`out/`은 컴파일 결과이므로 올리지 않습니다.
+    .\frontend\test.ps1
 
-## 통신 테스트
+소켓 계층 테스트와 실제 ChatServer + Swing 클라이언트 통합 테스트를 실행합니다.
+테스트는 OS가 할당한 임시 포트를 사용합니다. 기존 5000 포트의 서버는 종료하지 않습니다.
+검증 항목: 로그인/중복 닉네임/방 목록/입장/참여자/채팅/이모티콘/운세/여러 방 분리/임시 입력/
+긴 메시지/작은 창/서버 오류/퇴장/재접속/서버 종료.
+테스트 빌드와 서버 로그는 out-test/에 생기며 Git에서 제외됩니다.
+화면 캡처도 남기려면 frontend/test.ps1 -Capture를 사용합니다.
 
-`frontend/`에서 실행합니다. 외부 서버 없이 임시 루프백 서버로 UTF-8 송수신,
-메시지 순서, 서버 종료 감지, 접속 실패, 종료 후 재접속 방지를 확인합니다.
-
-```powershell
-javac --release 17 -encoding UTF-8 -d out src/chatchat/client/*.java tests/chatchat/client/*.java
-java -cp out chatchat.client.ConnectionIntegrationTest
-java -cp out chatchat.client.WindowIntegrationTest
-```
-
-두 번째 테스트는 Swing 입력 검증, 로컬 전송, 실제 TCP 송수신, 서버 종료 후 버튼 복구,
-접속 실패 후 재시도 상태를 확인하고 테스트 창을 닫습니다.
-
-## 10주차 기록
-
-직접 실행하여 한글 전송, Enter 전송, 공백 입력, 긴 메시지 동작을 확인하고
-실행 화면과 이해한 핵심 코드를 기록하세요. 보고서에는 직접 확인한 결과와 배운 내용을 적습니다.
+서버와 화면의 세부 계약은 docs/BACKEND_HANDOFF.md를 참고하세요.

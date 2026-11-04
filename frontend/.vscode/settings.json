@@ -1,5 +1,5 @@
 {
-  "java.project.sourcePaths": ["src"],
+  "java.project.sourcePaths": ["src", "../src"],
   "java.project.outputPath": "out",
   "files.encoding": "utf8"
 }
