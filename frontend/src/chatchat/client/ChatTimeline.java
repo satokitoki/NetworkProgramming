@@ -18,17 +18,22 @@ final class ChatTimeline extends JPanel implements Scrollable {
         setBackground(ChatTheme.BACKGROUND);
         setBorder(BorderFactory.createEmptyBorder(22, 28, 22, 28));
         JLabel date = ChatTheme.label(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy. MM. dd.")),
-                11, false, ChatTheme.MUTED);
-        date.setAlignmentX(CENTER_ALIGNMENT);
-        add(date);
-        add(Box.createVerticalStrut(28));
-        welcome = ChatTheme.panel(new BorderLayout(0, 12));
-        welcome.setBorder(BorderFactory.createEmptyBorder(22, 12, 28, 12));
+                12, false, ChatTheme.MUTED);
+        ChatTheme.RoundPanel day = new ChatTheme.RoundPanel(new FlowLayout(FlowLayout.CENTER, 14, 7), Color.WHITE, 24);
+        day.add(date);
+        day.setMaximumSize(new Dimension(154, 36));
+        day.setAlignmentX(CENTER_ALIGNMENT);
+        add(day);
+        add(Box.createVerticalStrut(24));
+        welcome = new ChatTheme.RoundPanel(new BorderLayout(16, 12), ChatTheme.YELLOW, 28);
+        welcome.setBorder(BorderFactory.createEmptyBorder(24, 22, 24, 22));
         welcome.setAlignmentX(CENTER_ALIGNMENT);
-        welcome.add(ChatTheme.label("작은 인사로 시작하는 하루", 22, true, ChatTheme.INK), BorderLayout.NORTH);
-        welcome.add(ChatTheme.label("서버에 접속하거나 로컬 연습으로 첫 메시지를 남겨보세요.", 13, false,
-                ChatTheme.MUTED), BorderLayout.CENTER);
-        welcome.setMaximumSize(new Dimension(Integer.MAX_VALUE, 120));
+        welcome.add(new JLabel(new ChatTheme.Avatar("치이카와", 62)), BorderLayout.WEST);
+        JPanel greeting = ChatTheme.panel(new BorderLayout(0, 8));
+        greeting.add(ChatTheme.label("오늘의 첫 톡, 보내볼까?", 23, true, ChatTheme.INK), BorderLayout.NORTH);
+        greeting.add(ChatTheme.label("작은 인사도, 시시콜콜한 이야기도 좋아요.", 13, false, ChatTheme.MUTED));
+        welcome.add(greeting);
+        welcome.setMaximumSize(new Dimension(Integer.MAX_VALUE, 132));
         add(welcome);
     }
 
@@ -66,14 +71,23 @@ final class ChatTimeline extends JPanel implements Scrollable {
             name.setHorizontalAlignment(own ? SwingConstants.RIGHT : SwingConstants.LEFT);
             stack.add(name, BorderLayout.NORTH);
             ChatTheme.RoundPanel bubble = new ChatTheme.RoundPanel(new BorderLayout(),
-                    own ? new Color(221, 234, 215) : Color.WHITE, 22);
+                    own ? ChatTheme.PINK : Color.WHITE, 22);
             bubble.setBorder(BorderFactory.createEmptyBorder(13, 16, 13, 16));
             bubble.add(new BubbleText(message));
             stack.add(bubble);
             JLabel timestamp = ChatTheme.label(time, 10, false, ChatTheme.MUTED);
             timestamp.setHorizontalAlignment(own ? SwingConstants.RIGHT : SwingConstants.LEFT);
             stack.add(timestamp, BorderLayout.SOUTH);
-            row.add(stack, own ? BorderLayout.EAST : BorderLayout.WEST);
+            if (own) {
+                row.add(stack, BorderLayout.EAST);
+            } else {
+                JPanel received = ChatTheme.panel(new BorderLayout(10, 0));
+                JLabel avatar = new JLabel(new ChatTheme.Avatar(sender, 34));
+                avatar.setVerticalAlignment(SwingConstants.TOP);
+                received.add(avatar, BorderLayout.WEST);
+                received.add(stack);
+                row.add(received, BorderLayout.WEST);
+            }
         }
         row.setBorder(BorderFactory.createEmptyBorder(0, 0, 16, 0));
         add(row);
@@ -86,7 +100,7 @@ final class ChatTimeline extends JPanel implements Scrollable {
         private static final long serialVersionUID = 1L;
         BubbleText(String text) {
             super(text);
-            setFont(ChatTheme.font(14, false));
+            setFont(ChatTheme.font(15, false));
             setForeground(ChatTheme.INK);
             setOpaque(false);
             setEditable(false);

@@ -135,6 +135,16 @@ public final class WindowIntegrationTest {
             await(() -> session(b).rooms().contains("첫번째방"), "room list refresh via request");
             join(b, "첫번째방");
             await(() -> session(a).currentMembers().size() == 2, "member list");
+            edt(() -> {
+                DefaultListModel<?> friends = (DefaultListModel<?>) field(a, "memberModel");
+                check(friends.size() == 2 && friends.contains("민주테스트") && friends.contains("연홍테스트"),
+                        "Buddy-style list differs from server room membership");
+                check(!((JPanel) field(a, "connectionFields")).isVisible(), "Connection form did not collapse after login");
+                button(a, "connectionSettingsButton").doClick();
+                check(((JPanel) field(a, "connectionFields")).isVisible(), "Cannot reopen connection settings");
+                button(a, "connectionSettingsButton").doClick();
+                return null;
+            });
             connect(duplicate, "연홍테스트", port);
             await(() -> !session(duplicate).busy(), "duplicate nickname rejection");
             edt(() -> {
@@ -154,7 +164,17 @@ public final class WindowIntegrationTest {
             await(() -> text(a).contains("[이모티콘 3 · 하트]") && text(b).contains("[이모티콘 3 · 하트]")
                     && text(a).contains("[오늘의 운세]") && text(b).contains("[오늘의 운세]"), "emoji and room-shared fortune");
             System.out.println("PASS actual server login/duplicate, join/members, UTF-8 payload, emoji, shared fortune");
-            edt(() -> { capture(a, "connected-preview.png"); return null; });
+            chat(b, "같이 인형뺏기 하러 갈래?");
+            await(() -> text(a).contains("민주테스트: 같이 인형뺏기 하러 갈래?"), "received bubble and avatar");
+            edt(() -> {
+                JTabbedPane tabs = (JTabbedPane) field(a, "peopleTabs");
+                tabs.setSelectedIndex(1);
+                a.validate();
+                check(((JList<?>) field(a, "memberList")).isShowing(), "Room friends tab hidden");
+                capture(a, "connected-preview.png");
+                tabs.setSelectedIndex(0);
+                return null;
+            });
 
             join(a, "두번째방");
             chat(a, "두번째방 전용");
@@ -187,6 +207,11 @@ public final class WindowIntegrationTest {
                 return null;
             });
             await(() -> !session(b).currentMembers().contains("연홍테스트"), "leave broadcast");
+            edt(() -> {
+                check(((DefaultListModel<?>) field(b, "memberModel")).size() == 1,
+                        "Room friend list did not update after departure");
+                return null;
+            });
             edt(() -> {
                 check("두번째방".equals(session(a).currentRoom()), "Did not select remaining room");
                 button(a, "disconnectButton").doClick();
