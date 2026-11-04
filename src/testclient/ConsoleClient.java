@@ -19,6 +19,8 @@ import java.nio.charset.StandardCharsets;
  *   /rooms         방 목록 보기
  *   /emoji 번호    이모티콘 보내기
  *   /fortune       오늘의 운세
+ *   /doll          인형 쟁탈전 시작
+ *   /grab 번호     인형 잡기 (예: /grab 3)
  *   /raw 한줄      프로토콜 문자열을 그대로 보내기 (예: /raw CHAT|방|x|hi)
  *   /quit          종료
  *   그 외 입력      지금 방에 채팅 보내기
@@ -63,6 +65,10 @@ public class ConsoleClient {
                     out.println(new Message(Protocol.EMOJI, currentRoom, "", input.substring(7).trim()).toLine());
                 } else if (input.equals("/fortune")) {
                     out.println(new Message(Protocol.FORTUNE, currentRoom, "", "").toLine());
+                } else if (input.equals("/doll")) {
+                    out.println(new Message(Protocol.DOLL_START, currentRoom, "", "").toLine());
+                } else if (input.startsWith("/grab ")) {
+                    out.println(new Message(Protocol.DOLL_GRAB, currentRoom, "", input.substring(6).trim()).toLine());
                 } else if (input.startsWith("/raw ")) {
                     out.println(input.substring(5));
                 } else if (!input.isBlank()) {

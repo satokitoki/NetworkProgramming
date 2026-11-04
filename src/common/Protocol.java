@@ -44,6 +44,18 @@ public final class Protocol {
     /** S→C  ERROR|||이유 */
     public static final String ERROR = "ERROR";
 
+    // ----- 게임: 치이카와 인형 쟁탈전 -----
+    /** C→S  DOLL_START|방이름||   /  S→방  DOLL_START|방이름|시작한사람|0:치이카와,1:우사기,...(진열장) */
+    public static final String DOLL_START = "DOLL_START";
+    /** C→S  DOLL_GRAB|방이름||인형번호 */
+    public static final String DOLL_GRAB = "DOLL_GRAB";
+    /** S→방  DOLL_UPDATE|방이름|가져간사람|인형번호  (이걸 받았을 때 화면에서 인형을 그 사람 바구니로 옮긴다) */
+    public static final String DOLL_UPDATE = "DOLL_UPDATE";
+    /** S→C  DOLL_FAIL|방이름||인형번호  (한발 늦음 등 실패. 인형을 진열장 원래 자리로 되돌린다) */
+    public static final String DOLL_FAIL = "DOLL_FAIL";
+    /** S→방  DOLL_END|방이름|우승자(공동이면 쉼표)|민주:7,연홍:5 */
+    public static final String DOLL_END = "DOLL_END";
+
     // ----- 게임 (다음 단계에서 구현) -----
-    // GAME_START, DOLL_GRAB, DOLL_UPDATE, ARROW_SHOT, ARROW_RESULT, TYPING_WORD, TYPING_ANSWER, GAME_RESULT ...
+    // ARROW_..., TYPING_...
 }

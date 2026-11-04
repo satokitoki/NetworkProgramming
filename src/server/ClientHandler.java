@@ -66,6 +66,8 @@ public class ClientHandler implements Runnable {
             case Protocol.ROOM_EXIT -> handleExit(msg.getRoom());
             case Protocol.CHAT, Protocol.EMOJI -> handleRoomMessage(msg);
             case Protocol.FORTUNE -> handleFortune(msg.getRoom());
+            case Protocol.DOLL_START -> handleDollStart(msg.getRoom());
+            case Protocol.DOLL_GRAB -> handleDollGrab(msg.getRoom(), msg.getPayload());
             default -> send(new Message(Protocol.ERROR, "", "", "알 수 없는 메시지 종류: " + msg.getType()));
         }
     }
@@ -123,6 +125,63 @@ public class ClientHandler implements Runnable {
             return;
         }
         room.broadcast(new Message(Protocol.FORTUNE, roomName, nickname, FortuneService.todayFortune(nickname)));
+    }
+
+    // ===== 인형 쟁탈전 =====
+
+    /** 참여 중인 방을 돌려준다. 아니면 오류를 보내고 null. */
+    private Room myRoom(String roomName) {
+        Room room = server.getRoomManager().get(roomName);
+        if (room == null || !room.contains(this)) {
+            send(new Message(Protocol.ERROR, "", "", "참여하지 않은 방입니다: " + roomName));
+            return null;
+        }
+        return room;
+    }
+
+    private void handleDollStart(String roomName) {
+        Room room = myRoom(roomName);
+        if (room == null) return;
+        DollGame game = room.startDollGame();
+        if (game == null) {
+            String reason = room.memberCount() < DollGame.MIN_PLAYERS
+                    ? DollGame.MIN_PLAYERS + "명 이상 있어야 시작할 수 있습니다."
+                    : "이미 게임이 진행 중입니다.";
+            send(new Message(Protocol.ERROR, roomName, "", reason));
+            return;
+        }
+        room.broadcast(new Message(Protocol.SYSTEM, roomName, "", nickname + "님이 인형 쟁탈전을 시작했습니다!"));
+        room.broadcast(new Message(Protocol.DOLL_START, roomName, nickname, game.shelfString()));
+    }
+
+    private void handleDollGrab(String roomName, String payload) {
+        Room room = myRoom(roomName);
+        if (room == null) return;
+        DollGame game = room.getDollGame();
+        int dollId;
+        try {
+            dollId = Integer.parseInt(payload.trim());
+        } catch (NumberFormatException e) {
+            send(new Message(Protocol.DOLL_FAIL, roomName, "", payload));
+            return;
+        }
+        if (game == null) {
+            send(new Message(Protocol.DOLL_FAIL, roomName, "", String.valueOf(dollId)));
+            return;
+        }
+        // 판정과 방송을 한 덩어리로 묶는다. 그래야 '종료' 알림이 마지막 '인형 이동' 알림보다 먼저 가는 일이 없다.
+        synchronized (game) {
+            DollGame.GrabResult result = game.grab(nickname, dollId);
+            switch (result) {
+                case OK -> room.broadcast(new Message(Protocol.DOLL_UPDATE, roomName, nickname, String.valueOf(dollId)));
+                case OK_LAST -> {
+                    room.broadcast(new Message(Protocol.DOLL_UPDATE, roomName, nickname, String.valueOf(dollId)));
+                    room.broadcast(new Message(Protocol.DOLL_END, roomName, game.winners(), game.scoreString()));
+                    room.broadcast(new Message(Protocol.SYSTEM, roomName, "", "인형 쟁탈전 종료! 우승: " + game.winners()));
+                }
+                default -> send(new Message(Protocol.DOLL_FAIL, roomName, "", String.valueOf(dollId)));
+            }
+        }
     }
 
     /** 이 사용자에게 한 줄 보낸다. 여러 스레드가 동시에 부를 수 있어서 synchronized. */
