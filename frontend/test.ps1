@@ -8,7 +8,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Test compilation failed.' }
     $javaOptions = @()
     if ($Capture) { $javaOptions += '-Dchatchat.capture=true' }
-    foreach ($test in @('ConnectionIntegrationTest','WindowIntegrationTest')) {
+    foreach ($test in @('ConnectionIntegrationTest','WindowIntegrationTest','DollGameIntegrationTest')) {
         & java @javaOptions -cp out-test "chatchat.client.$test"
         if ($LASTEXITCODE -ne 0) { throw "$test failed." }
     }

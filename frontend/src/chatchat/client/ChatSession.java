@@ -21,6 +21,9 @@ final class ChatSession {
     private final Set<String> available = new TreeSet<>();
     private final Set<String> joined = new LinkedHashSet<>();
     private final Map<String, List<String>> members = new HashMap<>();
+    private final Map<String, DollGameState> dollGames = new HashMap<>();
+    private record GameRequest(String room, int id) { }
+    private final Map<GameRequest, Timer> gameTimers = new HashMap<>();
     private ChatConnection connection;
     private Timer responseTimer;
     private boolean loggedIn;
@@ -45,7 +48,10 @@ final class ChatSession {
         combined.addAll(joined);
         return List.copyOf(combined);
     }
-    List<String> currentMembers() { return members.getOrDefault(currentRoom, List.of()); }
+    List<String> currentMembers() { return members(currentRoom); }
+    List<String> members(String room) { return members.getOrDefault(room, List.of()); }
+    DollGameState dollGame(String room) { return dollGames.computeIfAbsent(room, key -> new DollGameState()); }
+    boolean canPlayDolls(String room) { return loggedIn && joined.contains(room); }
 
     static boolean validName(String name, int maximum) {
         return !name.isBlank() && name.length() <= maximum
@@ -148,9 +154,19 @@ final class ChatSession {
                 if (Protocol.FORTUNE.equals(message.getType())) { text = "[오늘의 운세] " + text; }
                 listener.message(room, message.getSender(), text, nickname.equals(message.getSender()), false);
             }
+            case Protocol.DOLL_START, Protocol.DOLL_UPDATE, Protocol.DOLL_FAIL, Protocol.DOLL_END -> handleDollMessage(message);
             case Protocol.ERROR -> {
-                if (pendingJoin != null) { pendingJoin = null; cancelTimer(); }
-                tell(message.getPayload());
+                if (pendingJoin != null && (room.isEmpty() || room.equals(pendingJoin))) {
+                    pendingJoin = null;
+                    cancelTimer();
+                }
+                if (!room.isEmpty() && dollGames.containsKey(room)) {
+                    cancelGameRequest(room, -1);
+                    dollGames.get(room).startFailed(message.getPayload());
+                }
+                status = message.getPayload();
+                listener.message(room.isEmpty() ? currentRoom : room, "안내", status, false, true);
+                listener.changed();
             }
             default -> tell("아직 지원하지 않는 서버 메시지: " + message.getType());
         }
@@ -209,6 +225,8 @@ final class ChatSession {
         send(Protocol.ROOM_EXIT, room, "");
         joined.remove(room);
         members.remove(room);
+        cancelGameRoom(room);
+        dollGames.remove(room);
         currentRoom = joined.stream().findFirst().orElse(null);
         status = room + "에서 나왔어요.";
         // ROOM_EXIT_ACK가 없으므로 순서가 보장되는 같은 연결에서 목록을 다시 요청합니다.
@@ -235,6 +253,89 @@ final class ChatSession {
 
     void fortune() {
         if (loggedIn && canSend()) { send(Protocol.FORTUNE, currentRoom, ""); }
+    }
+
+    void startDolls(String room) {
+        if (!canPlayDolls(room)) { return; }
+        DollGameState game = dollGame(room);
+        if (game.active() || game.starting()) { return; }
+        if (members(room).size() < 2) { tell("인형뺏기는 같은 방에 2명 이상 있어야 시작할 수 있어요."); return; }
+        game.startingRequest();
+        waitGameRequest(room, -1);
+        send(Protocol.DOLL_START, room, "");
+        listener.changed();
+    }
+
+    void grabDoll(String room, int id) {
+        if (!canPlayDolls(room) || !dollGame(room).request(id)) { return; }
+        waitGameRequest(room, id);
+        send(Protocol.DOLL_GRAB, room, String.valueOf(id));
+        listener.changed();
+    }
+
+    private void handleDollMessage(Message message) {
+        String room = message.getRoom();
+        if (!joined.contains(room) && !room.equals(pendingJoin)) { return; }
+        DollGameState game = dollGame(room);
+        try {
+            switch (message.getType()) {
+                case Protocol.DOLL_START -> {
+                    if (!game.start(message.getPayload(), members(room))) {
+                        tell("인형 진열장 정보를 해석할 수 없어요.");
+                        return;
+                    }
+                    cancelGameRoom(room);
+                    listener.message(room, "안내", "인형뺏기 시작! 게임 버튼에서 진열장을 열어보세요.", false, true);
+                }
+                case Protocol.DOLL_UPDATE -> {
+                    int id = Integer.parseInt(message.getPayload().trim());
+                    if (id < 0) { return; }
+                    game.update(id, message.getSender());
+                    cancelGameRequest(room, id);
+                }
+                case Protocol.DOLL_FAIL -> {
+                    int id = Integer.parseInt(message.getPayload().trim());
+                    game.failed(id);
+                    cancelGameRequest(room, id);
+                }
+                case Protocol.DOLL_END -> {
+                    if (!game.end(message.getSender(), message.getPayload())) {
+                        tell("게임 결과를 해석할 수 없어요.");
+                        return;
+                    }
+                    cancelGameRoom(room);
+                    listener.message(room, "안내", "인형뺏기 종료 · " + game.status(), false, true);
+                }
+                default -> { }
+            }
+        } catch (NumberFormatException exception) {
+            status = "올바르지 않은 인형 번호를 받았어요.";
+        }
+        listener.changed();
+    }
+
+    private void waitGameRequest(String room, int id) {
+        GameRequest key = new GameRequest(room, id);
+        cancelGameRequest(room, id);
+        Timer timer = new Timer(8000, event -> {
+            gameTimers.remove(key);
+            DollGameState game = dollGames.get(room);
+            if (game != null) { game.timeout(id); listener.changed(); }
+        });
+        timer.setRepeats(false);
+        gameTimers.put(key, timer);
+        timer.start();
+    }
+
+    private void cancelGameRequest(String room, int id) {
+        Timer timer = gameTimers.remove(new GameRequest(room, id));
+        if (timer != null) { timer.stop(); }
+    }
+
+    private void cancelGameRoom(String room) {
+        for (GameRequest request : List.copyOf(gameTimers.keySet())) {
+            if (request.room().equals(room)) { cancelGameRequest(room, request.id()); }
+        }
     }
 
     private void send(String type, String room, String payload) {
@@ -275,6 +376,9 @@ final class ChatSession {
         available.clear();
         joined.clear();
         members.clear();
+        gameTimers.values().forEach(Timer::stop);
+        gameTimers.clear();
+        dollGames.clear();
     }
 
     private void waitForResponse(Runnable timeout) {
