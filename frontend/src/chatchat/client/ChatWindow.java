@@ -21,6 +21,7 @@ public final class ChatWindow extends JFrame {
     private final JTextField roomInput = new JTextField("라운지");
     private final JLabel status = ChatTheme.label("서버에 연결되지 않았어요.", 12, false, ChatTheme.MUTED);
     private final JLabel modeBadge = ChatTheme.label("OFFLINE", 11, true, ChatTheme.MUTED);
+    private final JLabel profileStatus = ChatTheme.label("오프라인", 12, false, ChatTheme.MUTED);
     private final JLabel profileName = ChatTheme.label("연홍", 14, true, ChatTheme.INK);
     private final JLabel roomTitle = ChatTheme.label("채팅방을 선택해주세요", 21, true, ChatTheme.INK);
     private final JLabel membersLabel = ChatTheme.label("로그인 후 채팅방에 입장할 수 있어요.", 12, false, ChatTheme.MUTED);
@@ -38,7 +39,15 @@ public final class ChatWindow extends JFrame {
     private final JComboBox<String> emojiPicker = new JComboBox<>(ChatSession.EMOJI_NAMES);
     private final DefaultListModel<String> roomModel = new DefaultListModel<>();
     private final JList<String> roomList = new JList<>(roomModel);
+    private final DefaultListModel<String> memberModel = new DefaultListModel<>();
+    private final JList<String> memberList = new JList<>(memberModel);
+    private final JTabbedPane peopleTabs = new JTabbedPane();
+    private final JLabel memberHint = ChatTheme.label("방에 입장하면 함께 있는 사람이 보여요.", 12, false, ChatTheme.MUTED);
     private final JScrollPane conversationScroll = new JScrollPane(conversation);
+    private JPanel connectionFields;
+    private final JButton connectionSettingsButton = new ChatTheme.SoftButton("- 연결 설정");
+    private final JLabel profileAvatar = new JLabel();
+    private boolean wasLoggedIn;
     private JPanel activitiesPanel;
     private boolean updatingView;
     private final transient ChatSession session = new ChatSession(new ChatSession.Listener() {
@@ -61,7 +70,7 @@ public final class ChatWindow extends JFrame {
         super("치이카와톡 · ChatChat");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setMinimumSize(new Dimension(980, 740));
-        setSize(1220, 850);
+        setSize(1280, 880);
         setLocationRelativeTo(null);
         JPanel root = new JPanel(new BorderLayout()) {
             private static final long serialVersionUID = 1L;
@@ -116,21 +125,40 @@ public final class ChatWindow extends JFrame {
     }
 
     private JPanel buildSidebar() {
-        JPanel sidebar = new JPanel(new BorderLayout(0, 20));
-        sidebar.setBackground(new Color(239, 241, 232));
-        sidebar.setPreferredSize(new Dimension(260, 0));
-        sidebar.setBorder(BorderFactory.createEmptyBorder(26, 20, 20, 20));
-        JPanel brand = column();
-        brand.add(ChatTheme.label("CHIIKAWA TALK", 12, true, ChatTheme.ACCENT));
-        brand.add(Box.createVerticalStrut(8));
-        brand.add(ChatTheme.label("치이카와톡", 25, true, ChatTheme.INK));
-        brand.add(Box.createVerticalStrut(6));
-        brand.add(ChatTheme.label("우리의 작고 즐거운 아지트", 12, false, ChatTheme.MUTED));
-        sidebar.add(brand, BorderLayout.NORTH);
+        JPanel sidebar = new JPanel(new BorderLayout(0, 18));
+        sidebar.setBackground(new Color(255, 252, 250));
+        sidebar.setPreferredSize(new Dimension(288, 0));
+        sidebar.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 0, 1, ChatTheme.LINE),
+                BorderFactory.createEmptyBorder(22, 18, 18, 18)));
+        JPanel top = column();
+        JPanel logo = ChatTheme.panel(new BorderLayout(10, 0));
+        logo.add(new JLabel(new ChatTheme.Avatar("치이카와", 38)), BorderLayout.WEST);
+        JPanel brand = ChatTheme.panel(new BorderLayout(0, 3));
+        brand.add(ChatTheme.label("치이카와톡", 24, true, ChatTheme.INK), BorderLayout.NORTH);
+        brand.add(ChatTheme.label("CHATCHAT MESSENGER", 12, false, ChatTheme.MUTED));
+        logo.add(brand);
+        logo.setAlignmentX(LEFT_ALIGNMENT);
+        top.add(logo);
+        top.add(Box.createVerticalStrut(18));
+        ChatTheme.RoundPanel profile = new ChatTheme.RoundPanel(new BorderLayout(12, 12), ChatTheme.PINK, 24);
+        profile.setBorder(BorderFactory.createEmptyBorder(16, 14, 14, 14));
+        profileAvatar.setIcon(new ChatTheme.Avatar("연홍", 56));
+        profile.add(profileAvatar, BorderLayout.WEST);
+        JPanel names = ChatTheme.panel(new GridLayout(2, 1, 0, 5));
+        profileName.setFont(ChatTheme.font(18, true));
+        names.add(profileName);
+        names.add(profileStatus);
+        profile.add(names);
+        profile.add(ChatTheme.label("작고 소중한 이야기를 나눠요.", 12, false, ChatTheme.MUTED), BorderLayout.SOUTH);
+        profile.setAlignmentX(LEFT_ALIGNMENT);
+        profile.setMaximumSize(new Dimension(Integer.MAX_VALUE, 116));
+        top.add(profile);
+        sidebar.add(top, BorderLayout.NORTH);
 
         JPanel rooms = ChatTheme.panel(new BorderLayout(0, 10));
         JPanel roomHeader = ChatTheme.panel(new BorderLayout(0, 8));
-        roomHeader.add(ChatTheme.label("CHATS · 방 선택 / 만들기", 12, true, ChatTheme.ACCENT), BorderLayout.NORTH);
+        roomHeader.add(ChatTheme.label("함께 이야기할 방", 13, true, ChatTheme.ACCENT), BorderLayout.NORTH);
         JPanel roomComposer = ChatTheme.panel(new BorderLayout(6, 0));
         ChatTheme.field(roomInput, "입장하거나 만들 방 이름");
         ChatTheme.button(joinButton, true);
@@ -138,10 +166,10 @@ public final class ChatWindow extends JFrame {
         roomComposer.add(joinButton, BorderLayout.EAST);
         roomHeader.add(roomComposer);
         rooms.add(roomHeader, BorderLayout.NORTH);
-        roomList.setFont(ChatTheme.font(13, false));
-        roomList.setFixedCellHeight(40);
+        roomList.setFont(ChatTheme.font(13, true));
+        roomList.setFixedCellHeight(52);
         roomList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        roomList.setBackground(new Color(247, 248, 242));
+        roomList.setBackground(Color.WHITE);
         roomList.setCellRenderer(new DefaultListCellRenderer() {
             private static final long serialVersionUID = 1L;
             @Override public Component getListCellRendererComponent(JList<?> list, Object value, int index,
@@ -150,58 +178,76 @@ public final class ChatWindow extends JFrame {
                 label.putClientProperty("html.disable", Boolean.TRUE);
                 String room = String.valueOf(value);
                 label.setText(room + (session.joinedRooms().contains(room) ? " · 참여 중" : ""));
-                label.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+                label.setIcon(new ChatTheme.Avatar(room, 30));
+                label.setIconTextGap(10);
+                label.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
                 label.setForeground(ChatTheme.INK);
-                label.setBackground(selected ? new Color(221, 234, 215) : new Color(247, 248, 242));
+                label.setBackground(selected ? ChatTheme.PINK : Color.WHITE);
                 return label;
             }
         });
         roomList.getAccessibleContext().setAccessibleName("서버 채팅방 목록");
-        JScrollPane roomScroll = new JScrollPane(roomList);
-        roomScroll.setBorder(BorderFactory.createEmptyBorder());
-        rooms.add(roomScroll);
+        rooms.add(listScroll(roomList));
         JPanel roomActions = ChatTheme.panel(new GridLayout(1, 2, 6, 0));
         ChatTheme.button(refreshButton, false);
         ChatTheme.button(leaveButton, false);
         roomActions.add(refreshButton);
         roomActions.add(leaveButton);
         rooms.add(roomActions, BorderLayout.SOUTH);
-        sidebar.add(rooms);
 
-        JPanel bottom = column();
-        bottom.add(ChatTheme.label("CONNECTION", 12, true, ChatTheme.MUTED));
-        bottom.add(Box.createVerticalStrut(8));
-        bottom.add(fieldGroup("닉네임", nicknameInput));
-        bottom.add(Box.createVerticalStrut(8));
+        JPanel people = ChatTheme.panel(new BorderLayout(0, 10));
+        people.add(ChatTheme.label("지금 이 방에 함께 있어요", 13, true, ChatTheme.ACCENT), BorderLayout.NORTH);
+        memberList.setFixedCellHeight(68);
+        memberList.setBackground(Color.WHITE);
+        memberList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        memberList.setCellRenderer(new MemberRenderer());
+        memberList.getAccessibleContext().setAccessibleName("현재 방 참여자");
+        people.add(listScroll(memberList));
+        memberHint.setBorder(BorderFactory.createEmptyBorder(10, 0, 4, 0));
+        people.add(memberHint, BorderLayout.SOUTH);
+        peopleTabs.setUI(new MessengerTabsUI());
+        peopleTabs.setFont(ChatTheme.font(13, true));
+        peopleTabs.setBackground(Color.WHITE);
+        peopleTabs.setForeground(ChatTheme.INK);
+        peopleTabs.addTab("대화방", rooms);
+        peopleTabs.addTab("방 친구 0", people);
+        peopleTabs.setToolTipTextAt(1, "현재 방의 실제 참여자입니다. 별도의 친구 등록 목록은 아닙니다.");
+        sidebar.add(peopleTabs);
+
+        JPanel bottom = ChatTheme.panel(new BorderLayout(0, 8));
+        ChatTheme.button(connectionSettingsButton, false);
+        connectionSettingsButton.setHorizontalAlignment(SwingConstants.LEFT);
+        connectionSettingsButton.addActionListener(event -> {
+            connectionFields.setVisible(!connectionFields.isVisible());
+            connectionSettingsButton.setText(connectionFields.isVisible() ? "- 연결 설정" : "+ 연결 설정");
+            sidebar.revalidate();
+        });
+        bottom.add(connectionSettingsButton, BorderLayout.NORTH);
+        connectionFields = column();
+        connectionFields.add(fieldGroup("닉네임", nicknameInput));
+        connectionFields.add(Box.createVerticalStrut(8));
         JPanel address = ChatTheme.panel(new BorderLayout(6, 0));
         address.add(fieldGroup("서버 주소", hostInput));
         JPanel port = fieldGroup("포트", portInput);
         port.setPreferredSize(new Dimension(65, 58));
         address.add(port, BorderLayout.EAST);
         address.setAlignmentX(LEFT_ALIGNMENT);
-        bottom.add(address);
-        bottom.add(Box.createVerticalStrut(10));
-        JPanel actions = ChatTheme.panel(new GridLayout(1, 2, 6, 0));
+        connectionFields.add(address);
+        bottom.add(connectionFields);
+        JPanel actions = column();
+        JPanel loginActions = ChatTheme.panel(new GridLayout(1, 2, 6, 0));
         ChatTheme.button(connectButton, true);
         ChatTheme.button(disconnectButton, false);
-        actions.add(connectButton);
-        actions.add(disconnectButton);
-        actions.setAlignmentX(LEFT_ALIGNMENT);
-        bottom.add(actions);
-        bottom.add(Box.createVerticalStrut(6));
+        loginActions.add(connectButton);
+        loginActions.add(disconnectButton);
+        loginActions.setAlignmentX(LEFT_ALIGNMENT);
+        actions.add(loginActions);
+        actions.add(Box.createVerticalStrut(6));
         ChatTheme.button(localButton, false);
         localButton.setAlignmentX(LEFT_ALIGNMENT);
-        localButton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
-        bottom.add(localButton);
-        bottom.add(Box.createVerticalStrut(16));
-        JPanel profile = ChatTheme.panel(new BorderLayout(12, 0));
-        profile.add(new FaceIcon(40), BorderLayout.WEST);
-        JPanel names = ChatTheme.panel(new GridLayout(2, 1, 0, 3));
-        names.add(profileName);
-        names.add(ChatTheme.label("나의 프로필", 12, false, ChatTheme.MUTED));
-        profile.add(names);
-        profile.setAlignmentX(LEFT_ALIGNMENT);
-        bottom.add(profile);
+        localButton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        actions.add(localButton);
+        bottom.add(actions, BorderLayout.SOUTH);
         sidebar.add(bottom, BorderLayout.SOUTH);
         return sidebar;
     }
@@ -212,12 +258,17 @@ public final class ChatWindow extends JFrame {
         JPanel header = ChatTheme.panel(new BorderLayout(14, 0));
         header.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, ChatTheme.LINE),
-                BorderFactory.createEmptyBorder(25, 28, 23, 28)));
+                BorderFactory.createEmptyBorder(24, 26, 22, 26)));
         JPanel heading = ChatTheme.panel(new BorderLayout(0, 6));
         heading.add(roomTitle, BorderLayout.NORTH);
         heading.add(membersLabel);
         header.add(heading);
-        header.add(modeBadge, BorderLayout.EAST);
+        ChatTheme.RoundPanel badge = new ChatTheme.RoundPanel(new FlowLayout(FlowLayout.CENTER, 12, 8),
+                ChatTheme.BLUE, 20);
+        badge.add(modeBadge);
+        JPanel badgeHolder = ChatTheme.panel(new FlowLayout(FlowLayout.RIGHT, 0, 8));
+        badgeHolder.add(badge);
+        header.add(badgeHolder, BorderLayout.EAST);
         chat.add(header, BorderLayout.NORTH);
         conversationScroll.setBorder(BorderFactory.createEmptyBorder());
         conversationScroll.getViewport().setBackground(ChatTheme.BACKGROUND);
@@ -226,11 +277,11 @@ public final class ChatWindow extends JFrame {
         conversationScroll.getVerticalScrollBar().setPreferredSize(new Dimension(7, 0));
         chat.add(conversationScroll);
 
-        JPanel footer = ChatTheme.panel(new BorderLayout(0, 12));
-        footer.setBorder(BorderFactory.createEmptyBorder(12, 24, 22, 24));
+        JPanel footer = ChatTheme.panel(new BorderLayout(0, 10));
+        footer.setBorder(BorderFactory.createEmptyBorder(12, 24, 20, 24));
         footer.add(status, BorderLayout.NORTH);
-        ChatTheme.RoundPanel composer = new ChatTheme.RoundPanel(new BorderLayout(10, 8), Color.WHITE, 24);
-        composer.setBorder(BorderFactory.createEmptyBorder(10, 14, 12, 12));
+        ChatTheme.RoundPanel composer = new ChatTheme.RoundPanel(new BorderLayout(10, 12), Color.WHITE, 28);
+        composer.setBorder(BorderFactory.createEmptyBorder(12, 14, 14, 14));
         JPanel tools = ChatTheme.panel(new FlowLayout(FlowLayout.LEFT, 5, 0));
         emojiPicker.setFont(ChatTheme.font(12, false));
         emojiPicker.setPreferredSize(new Dimension(80, 32));
@@ -245,12 +296,14 @@ public final class ChatWindow extends JFrame {
         composer.add(tools, BorderLayout.NORTH);
         ChatTheme.field(messageInput, "메시지 입력");
         messageInput.setBorder(BorderFactory.createEmptyBorder(8, 0, 8, 0));
+        messageInput.setFont(ChatTheme.font(15, false));
         messageInput.setToolTipText("메시지를 입력하고 Enter 또는 보내기를 누르세요.");
         composer.add(messageInput);
         ChatTheme.button(sendButton, true);
+        sendButton.setPreferredSize(new Dimension(92, 40));
         composer.add(sendButton, BorderLayout.EAST);
         footer.add(composer);
-        footer.add(ChatTheme.label("Enter로 전송 · 운세는 현재 방의 친구들에게도 공유돼요.", 12, false,
+        footer.add(ChatTheme.label("Enter로 보내기 · 운세는 같은 방의 친구들과 함께 봐요.", 12, false,
                 ChatTheme.MUTED), BorderLayout.SOUTH);
         chat.add(footer, BorderLayout.SOUTH);
         return chat;
@@ -258,54 +311,119 @@ public final class ChatWindow extends JFrame {
 
     private JPanel buildActivities() {
         JPanel rail = new JPanel(new BorderLayout());
-        rail.setBackground(new Color(253, 252, 248));
-        rail.setPreferredSize(new Dimension(236, 0));
+        rail.setBackground(new Color(255, 252, 250));
+        rail.setPreferredSize(new Dimension(222, 0));
         rail.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 1, 0, 0, ChatTheme.LINE),
-                BorderFactory.createEmptyBorder(30, 20, 24, 20)));
+                BorderFactory.createEmptyBorder(26, 16, 22, 16)));
         JPanel activities = column();
-        activities.add(ChatTheme.label("PLAY TOGETHER", 12, true, ChatTheme.ACCENT));
-        activities.add(Box.createVerticalStrut(14));
-        activities.add(ChatTheme.label("놀다 가도 괜찮아", 19, true, ChatTheme.INK));
-        activities.add(Box.createVerticalStrut(8));
-        activities.add(ChatTheme.label("친구들과 함께할 작은 즐거움", 12, false, ChatTheme.MUTED));
-        activities.add(Box.createVerticalStrut(22));
-        activities.add(activity("01", "화살 맞히기", "화살을 튕겨 표적에 명중!", new Color(245, 229, 218), "준비 중"));
+        activities.add(ChatTheme.label("AFTER SCHOOL", 12, true, ChatTheme.ACCENT));
         activities.add(Box.createVerticalStrut(12));
-        JPanel dollActivity = activity("02", "인형뺏기", "먼저 골라 내 바구니에 담기", new Color(230, 236, 222), "플레이 가능");
-        dollActivity.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        MouseAdapter openGame = new MouseAdapter() {
+        activities.add(ChatTheme.label("소소한 놀이터", 21, true, ChatTheme.INK));
+        activities.add(Box.createVerticalStrut(8));
+        activities.add(ChatTheme.label("친구랑 같이 놀면 더 즐거워!", 12, false, ChatTheme.MUTED));
+        activities.add(Box.createVerticalStrut(22));
+        JPanel dollActivity = activity("PLAY 01", "인형뺏기", "인형을 골라 내 바구니에 쏙!", ChatTheme.PINK, "같이 놀기");
+        makeClickable(dollActivity, new MouseAdapter() {
             @Override public void mouseClicked(MouseEvent event) { openDolls(); }
-        };
-        makeClickable(dollActivity, openGame);
+        });
         activities.add(dollActivity);
         activities.add(Box.createVerticalStrut(12));
-        activities.add(activity("03", "풀뽑기 타자 게임", "빠른 타자로 아이템 획득", new Color(232, 232, 242), "준비 중"));
-        activities.add(Box.createVerticalStrut(28));
-        activities.add(ChatTheme.label("A LITTLE LUCK", 12, true, ChatTheme.MUTED));
+        JPanel fortuneActivity = activity("TODAY", "오늘의 운세", "오늘은 어떤 행운이 올까요?", ChatTheme.YELLOW, "방에 공유");
+        makeClickable(fortuneActivity, new MouseAdapter() {
+            @Override public void mouseClicked(MouseEvent event) {
+                if (session.loggedIn() && session.canSend()) { session.fortune(); }
+                else { status.setText("채팅방에 입장한 뒤 운세를 확인해주세요."); }
+            }
+        });
+        activities.add(fortuneActivity);
+        activities.add(Box.createVerticalStrut(24));
+        activities.add(ChatTheme.label("다음에 함께 놀아요", 12, true, ChatTheme.MUTED));
         activities.add(Box.createVerticalStrut(12));
-        activities.add(activity("04", "오늘의 운세", "채팅창의 운세 버튼을 눌러보세요.", new Color(248, 238, 209), "방에 공유"));
+        activities.add(activity("SOON", "화살 맞히기", "튕겨서 표적에 명중!", ChatTheme.BLUE, "준비 중"));
+        activities.add(Box.createVerticalStrut(12));
+        activities.add(activity("SOON", "풀뽑기 타자 게임", "빠른 타자로 아이템 획득", ChatTheme.LAVENDER, "준비 중"));
         rail.add(activities, BorderLayout.NORTH);
         JPanel signature = ChatTheme.panel(new BorderLayout(0, 10));
-        signature.add(new FaceIcon(68), BorderLayout.NORTH);
-        signature.add(ChatTheme.label("작은 대화, 큰 즐거움.", 12, true, ChatTheme.ACCENT), BorderLayout.SOUTH);
+        JLabel faces = new JLabel(new ChatTheme.Avatar("치이카와", 56));
+        faces.setHorizontalAlignment(SwingConstants.CENTER);
+        signature.add(faces);
+        signature.add(ChatTheme.label("오늘도 만나서 반가워.", 13, true, ChatTheme.ACCENT), BorderLayout.SOUTH);
         rail.add(signature, BorderLayout.SOUTH);
         return rail;
     }
 
     private JPanel activity(String number, String title, String description, Color fill, String badge) {
-        ChatTheme.RoundPanel item = new ChatTheme.RoundPanel(new BorderLayout(0, 9), fill, 20);
-        item.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
+        ChatTheme.RoundPanel item = new ChatTheme.RoundPanel(new BorderLayout(0, 10), fill, 24);
+        item.setBorder(BorderFactory.createEmptyBorder(16, 14, 16, 14));
         JPanel top = ChatTheme.panel(new BorderLayout());
         top.add(ChatTheme.label(number, 12, true, ChatTheme.ACCENT), BorderLayout.WEST);
         top.add(ChatTheme.label(badge, 12, false, ChatTheme.MUTED), BorderLayout.EAST);
         item.add(top, BorderLayout.NORTH);
         item.add(ChatTheme.label(title, 15, true, ChatTheme.INK));
-        item.add(ChatTheme.label("<html><div style='width:125px'>" + description + "</div></html>",
+        item.add(ChatTheme.label("<html><div style='width:115px'>" + description + "</div></html>",
                 12, false, ChatTheme.MUTED), BorderLayout.SOUTH);
         item.setAlignmentX(LEFT_ALIGNMENT);
         item.setMaximumSize(new Dimension(Integer.MAX_VALUE, 120));
         return item;
+    }
+
+    private static JScrollPane listScroll(JList<String> list) {
+        JScrollPane scroll = new JScrollPane(list);
+        scroll.setBorder(BorderFactory.createEmptyBorder());
+        scroll.getViewport().setBackground(Color.WHITE);
+        scroll.getVerticalScrollBar().setPreferredSize(new Dimension(6, 0));
+        return scroll;
+    }
+
+    private final class MemberRenderer extends JPanel implements ListCellRenderer<String> {
+        private static final long serialVersionUID = 1L;
+        private final JLabel avatar = new JLabel();
+        private final JLabel name = ChatTheme.label("", 14, true, ChatTheme.INK);
+        private final JLabel detail = ChatTheme.label("같은 방에서 대화 중", 12, false, ChatTheme.MUTED);
+        MemberRenderer() {
+            super(new BorderLayout(10, 0));
+            setBorder(BorderFactory.createEmptyBorder(10, 8, 10, 8));
+            add(avatar, BorderLayout.WEST);
+            JPanel labels = ChatTheme.panel(new GridLayout(2, 1, 0, 4));
+            labels.add(name);
+            labels.add(detail);
+            add(labels);
+            name.putClientProperty("html.disable", Boolean.TRUE);
+        }
+        @Override public Component getListCellRendererComponent(JList<? extends String> list, String value,
+                int index, boolean selected, boolean focus) {
+            avatar.setIcon(new ChatTheme.Avatar(value, 40));
+            name.setText(value + (value.equals(session.nickname()) ? " · 나" : ""));
+            setBackground(selected ? ChatTheme.LAVENDER : Color.WHITE);
+            return this;
+        }
+    }
+
+    private static final class MessengerTabsUI extends javax.swing.plaf.basic.BasicTabbedPaneUI {
+        @Override protected void installDefaults() {
+            super.installDefaults();
+            tabInsets = new Insets(10, 18, 10, 18);
+            contentBorderInsets = new Insets(12, 0, 0, 0);
+        }
+        @Override protected void paintTabBackground(Graphics graphics, int placement, int index,
+                int x, int y, int width, int height, boolean selected) {
+            Graphics2D g = ChatTheme.smooth(graphics);
+            g.setColor(selected ? ChatTheme.PINK : new Color(247, 245, 244));
+            g.fillRoundRect(x + 2, y + 2, width - 4, height - 3, 18, 18);
+            g.dispose();
+        }
+        @Override protected void paintTabBorder(Graphics g, int placement, int index,
+                int x, int y, int width, int height, boolean selected) { }
+        @Override protected void paintContentBorder(Graphics g, int placement, int selected) { }
+        @Override protected void paintFocusIndicator(Graphics g, int placement, Rectangle[] rects, int index,
+                Rectangle icon, Rectangle text, boolean selected) {
+            if (selected && tabPane.hasFocus()) {
+                g.setColor(ChatTheme.ACCENT);
+                Rectangle r = rects[index];
+                g.drawRoundRect(r.x + 4, r.y + 4, r.width - 8, r.height - 8, 14, 14);
+            }
+        }
     }
 
     private JPanel fieldGroup(String label, JTextField input) {
@@ -357,7 +475,21 @@ public final class ChatWindow extends JFrame {
         status.setText(session.status());
         modeBadge.setText(session.local() ? "LOCAL" : ready ? "ONLINE" : busy ? "CONNECTING" : "OFFLINE");
         modeBadge.setForeground(canSend ? ChatTheme.ACCENT : ChatTheme.MUTED);
-        profileName.setText(session.nickname().isBlank() ? nicknameInput.getText().strip() : session.nickname());
+        String ownName = session.nickname().isBlank() ? nicknameInput.getText().strip() : session.nickname();
+        profileName.setText(ownName);
+        profileAvatar.setIcon(new ChatTheme.Avatar(ownName, 56));
+        profileStatus.setText(session.local() ? "나만의 연습 공간" : ready ? "접속 중" : busy ? "연결 중" : "오프라인");
+        profileStatus.setForeground(ready ? ChatTheme.ACCENT : ChatTheme.MUTED);
+        if (wasLoggedIn != ready) {
+            connectionFields.setVisible(!ready);
+            connectionSettingsButton.setText(ready ? "+ 연결 설정" : "- 연결 설정");
+            wasLoggedIn = ready;
+            revalidate();
+        }
+        memberModel.clear();
+        for (String name : session.currentMembers()) { memberModel.addElement(name); }
+        peopleTabs.setTitleAt(1, "방 친구 " + memberModel.size());
+        memberHint.setText(memberModel.isEmpty() ? "방에 입장하면 참여자가 보여요." : "현재 방의 참여자 목록이에요.");
         updatingView = true;
         try {
             roomModel.clear();
@@ -410,31 +542,6 @@ public final class ChatWindow extends JFrame {
         session.chat(messageInput.getText());
         messageInput.setText("");
         messageInput.requestFocusInWindow();
-    }
-
-    /** 외부 이미지 없이 그린 작은 오리지널 프로필 아이콘. */
-    private static final class FaceIcon extends JComponent {
-        private static final long serialVersionUID = 1L;
-        private final int size;
-        FaceIcon(int size) { this.size = size; setPreferredSize(new Dimension(size, size)); }
-        @Override protected void paintComponent(Graphics graphics) {
-            Graphics2D g = ChatTheme.smooth(graphics);
-            int x = (getWidth() - size) / 2;
-            int y = (getHeight() - size) / 2;
-            g.setColor(new Color(239, 220, 215));
-            g.fillOval(x, y, size, size);
-            g.setColor(new Color(255, 253, 245));
-            g.fillRoundRect(x + size / 6, y + size / 4, size * 2 / 3, size * 3 / 5, size / 2, size / 2);
-            g.setColor(ChatTheme.INK);
-            int eye = Math.max(2, size / 18);
-            g.fillOval(x + size / 3, y + size / 2, eye, eye);
-            g.fillOval(x + size * 3 / 5, y + size / 2, eye, eye);
-            g.drawArc(x + size * 9 / 20, y + size * 11 / 20, size / 8, size / 10, 180, 180);
-            g.setColor(new Color(239, 176, 177));
-            g.fillOval(x + size / 4, y + size * 3 / 5, size / 7, size / 13);
-            g.fillOval(x + size * 5 / 8, y + size * 3 / 5, size / 7, size / 13);
-            g.dispose();
-        }
     }
 
 }
