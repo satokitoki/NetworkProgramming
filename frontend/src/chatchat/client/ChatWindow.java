@@ -32,6 +32,8 @@ public final class ChatWindow extends JFrame {
     private final JButton leaveButton = new ChatTheme.SoftButton("방 나가기");
     private final JButton refreshButton = new ChatTheme.SoftButton("새로고침");
     private final JButton emojiButton = new ChatTheme.SoftButton("표정 보내기");
+    private transient DollGameDialog dollDialog;
+    private final JButton dollButton = new ChatTheme.SoftButton("인형뺏기");
     private final JButton fortuneButton = new ChatTheme.SoftButton("오늘의 운세");
     private final JComboBox<String> emojiPicker = new JComboBox<>(ChatSession.EMOJI_NAMES);
     private final DefaultListModel<String> roomModel = new DefaultListModel<>();
@@ -84,6 +86,7 @@ public final class ChatWindow extends JFrame {
         leaveButton.addActionListener(event -> session.leave());
         refreshButton.addActionListener(event -> session.refreshRooms());
         emojiButton.addActionListener(event -> session.emoji(emojiPicker.getSelectedIndex() + 1));
+        dollButton.addActionListener(event -> openDolls());
         fortuneButton.addActionListener(event -> session.fortune());
         roomList.addListSelectionListener(event -> {
             if (!event.getValueIsAdjusting() && !updatingView && roomList.getSelectedValue() != null) {
@@ -100,7 +103,10 @@ public final class ChatWindow extends JFrame {
             }
         });
         addWindowListener(new WindowAdapter() {
-            @Override public void windowClosing(WindowEvent event) { session.close(); }
+            @Override public void windowClosing(WindowEvent event) {
+                if (dollDialog != null) { dollDialog.dispose(); }
+                session.close();
+            }
         });
         for (JLabel label : new JLabel[]{roomTitle, membersLabel, profileName, status}) {
             label.putClientProperty("html.disable", Boolean.TRUE);
@@ -231,9 +237,11 @@ public final class ChatWindow extends JFrame {
         emojiPicker.getAccessibleContext().setAccessibleName("보낼 이모티콘");
         ChatTheme.button(emojiButton, false);
         ChatTheme.button(fortuneButton, false);
+        ChatTheme.button(dollButton, true);
         tools.add(emojiPicker);
         tools.add(emojiButton);
         tools.add(fortuneButton);
+        tools.add(dollButton);
         composer.add(tools, BorderLayout.NORTH);
         ChatTheme.field(messageInput, "메시지 입력");
         messageInput.setBorder(BorderFactory.createEmptyBorder(8, 0, 8, 0));
@@ -264,7 +272,13 @@ public final class ChatWindow extends JFrame {
         activities.add(Box.createVerticalStrut(22));
         activities.add(activity("01", "화살 맞히기", "화살을 튕겨 표적에 명중!", new Color(245, 229, 218), "준비 중"));
         activities.add(Box.createVerticalStrut(12));
-        activities.add(activity("02", "인형뽑기", "집게로 인형을 뽑고 점수 획득", new Color(230, 236, 222), "준비 중"));
+        JPanel dollActivity = activity("02", "인형뺏기", "먼저 골라 내 바구니에 담기", new Color(230, 236, 222), "플레이 가능");
+        dollActivity.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        MouseAdapter openGame = new MouseAdapter() {
+            @Override public void mouseClicked(MouseEvent event) { openDolls(); }
+        };
+        makeClickable(dollActivity, openGame);
+        activities.add(dollActivity);
         activities.add(Box.createVerticalStrut(12));
         activities.add(activity("03", "풀뽑기 타자 게임", "빠른 타자로 아이템 획득", new Color(232, 232, 242), "준비 중"));
         activities.add(Box.createVerticalStrut(28));
@@ -334,6 +348,7 @@ public final class ChatWindow extends JFrame {
         emojiButton.setEnabled(canSend);
         emojiPicker.setEnabled(canSend);
         fortuneButton.setEnabled(ready && canSend);
+        dollButton.setEnabled(ready && canSend);
         roomInput.setEnabled(ready && session.pendingJoin() == null);
         joinButton.setEnabled(ready && session.pendingJoin() == null);
         refreshButton.setEnabled(ready);
@@ -365,6 +380,29 @@ public final class ChatWindow extends JFrame {
                 : "참여 " + session.currentMembers().size() + "명 · " + names;
         membersLabel.setText(description);
         membersLabel.setToolTipText(description);
+        if (dollDialog != null && dollDialog.isDisplayable()) { dollDialog.refresh(); }
+    }
+
+    private void openDolls() {
+        String room = session.currentRoom();
+        if (room == null || !session.canPlayDolls(room)) {
+            status.setText("서버에 로그인하고 채팅방에 입장한 뒤 인형뺏기를 열어주세요.");
+            return;
+        }
+        if (dollDialog == null || !dollDialog.isDisplayable() || !room.equals(dollDialog.room())) {
+            if (dollDialog != null) { dollDialog.dispose(); }
+            dollDialog = new DollGameDialog(this, session, room);
+        }
+        dollDialog.setVisible(true);
+        dollDialog.toFront();
+    }
+
+    private static void makeClickable(Component component, MouseListener listener) {
+        component.addMouseListener(listener);
+        component.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        if (component instanceof Container container) {
+            for (Component child : container.getComponents()) { makeClickable(child, listener); }
+        }
     }
 
     private void sendMessage() {
