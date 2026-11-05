@@ -68,6 +68,8 @@ public class ClientHandler implements Runnable {
             case Protocol.FORTUNE -> handleFortune(msg.getRoom());
             case Protocol.DOLL_START -> handleDollStart(msg.getRoom());
             case Protocol.DOLL_GRAB -> handleDollGrab(msg.getRoom(), msg.getPayload());
+            case Protocol.TYPING_START -> handleTypingStart(msg.getRoom());
+            case Protocol.TYPING_ANSWER -> handleTypingAnswer(msg.getRoom(), msg.getPayload());
             default -> send(new Message(Protocol.ERROR, "", "", "알 수 없는 메시지 종류: " + msg.getType()));
         }
     }
@@ -144,9 +146,9 @@ public class ClientHandler implements Runnable {
         if (room == null) return;
         DollGame game = room.startDollGame();
         if (game == null) {
-            String reason = room.memberCount() < DollGame.MIN_PLAYERS
-                    ? DollGame.MIN_PLAYERS + "명 이상 있어야 시작할 수 있습니다."
-                    : "이미 게임이 진행 중입니다.";
+            String reason = room.isGameRunning()
+                    ? "이미 게임이 진행 중입니다."
+                    : DollGame.MIN_PLAYERS + "명 이상 있어야 시작할 수 있습니다.";
             send(new Message(Protocol.ERROR, roomName, "", reason));
             return;
         }
@@ -182,6 +184,30 @@ public class ClientHandler implements Runnable {
                 default -> send(new Message(Protocol.DOLL_FAIL, roomName, "", String.valueOf(dollId)));
             }
         }
+    }
+
+    // ===== 풀뽑기 타자 퀴즈 =====
+
+    private void handleTypingStart(String roomName) {
+        Room room = myRoom(roomName);
+        if (room == null) return;
+        if (room.startTypingGame(nickname) == null) {       // 시작 알림은 TypingGame.start()가 보낸다
+            String reason = room.isGameRunning()
+                    ? "이미 게임이 진행 중입니다."
+                    : TypingGame.MIN_PLAYERS + "명 이상 있어야 시작할 수 있습니다.";
+            send(new Message(Protocol.ERROR, roomName, "", reason));
+        }
+    }
+
+    private void handleTypingAnswer(String roomName, String typed) {
+        Room room = myRoom(roomName);
+        if (room == null) return;
+        TypingGame game = room.getTypingGame();
+        if (game == null) {
+            send(new Message(Protocol.TYPING_WRONG, roomName, "", typed));
+            return;
+        }
+        game.answer(this, typed);
     }
 
     /** 이 사용자에게 한 줄 보낸다. 여러 스레드가 동시에 부를 수 있어서 synchronized. */
