@@ -56,6 +56,22 @@ public final class Protocol {
     /** S→방  DOLL_END|방이름|우승자(공동이면 쉼표)|민주:7,연홍:5 */
     public static final String DOLL_END = "DOLL_END";
 
+    // ----- 게임: 풀뽑기 타자 퀴즈 -----
+    /** C→S  TYPING_START|방이름||   /  S→방  TYPING_START|방이름|시작한사람|제한시간초,단어수명초 (예: 60,8) */
+    public static final String TYPING_START = "TYPING_START";
+    /** S→방  TYPING_WORD|방이름||번호:단어   (새 풀이 자랐다. 화면에 띄우고 수명 동안 떨어지거나 자라게 그린다) */
+    public static final String TYPING_WORD = "TYPING_WORD";
+    /** C→S  TYPING_ANSWER|방이름||입력한단어 */
+    public static final String TYPING_ANSWER = "TYPING_ANSWER";
+    /** S→방  TYPING_HIT|방이름|뽑은사람|번호:단어   (그 단어를 화면에서 지운다) */
+    public static final String TYPING_HIT = "TYPING_HIT";
+    /** S→C  TYPING_WRONG|방이름||입력한단어   (오타이거나 이미 뽑힌 단어) */
+    public static final String TYPING_WRONG = "TYPING_WRONG";
+    /** S→방  TYPING_MISS|방이름||번호:단어   (아무도 못 뽑아서 시듦. 화면에서 지운다) */
+    public static final String TYPING_MISS = "TYPING_MISS";
+    /** S→방  TYPING_END|방이름|우승자(공동이면 쉼표)|민주:7,연홍:5 */
+    public static final String TYPING_END = "TYPING_END";
+
     // ----- 게임 (다음 단계에서 구현) -----
-    // ARROW_..., TYPING_...
+    // ARROW_...
 }

@@ -21,16 +21,32 @@ import java.nio.charset.StandardCharsets;
  *   /fortune       오늘의 운세
  *   /doll          인형 쟁탈전 시작
  *   /grab 번호     인형 잡기 (예: /grab 3)
+ *   /typing        풀뽑기 타자 퀴즈 시작 (진행 중에는 입력한 글자가 정답으로 전송됨)
  *   /raw 한줄      프로토콜 문자열을 그대로 보내기 (예: /raw CHAT|방|x|hi)
  *   /quit          종료
  *   그 외 입력      지금 방에 채팅 보내기
  */
 public class ConsoleClient {
+    /** 타자 퀴즈 진행 중이면 true. 받는 스레드가 바꾸고 입력 스레드가 읽으므로 volatile. */
+    private static volatile boolean typingMode = false;
+
+    /** 서버가 아직 안 떴으면 0.5초 간격으로 10번까지 다시 시도한다. */
+    private static Socket connectWithRetry(String host) throws IOException {
+        for (int i = 0; i < 10; i++) {
+            try {
+                return new Socket(host, Protocol.PORT);
+            } catch (IOException e) {
+                try { Thread.sleep(500); } catch (InterruptedException ignored) {}
+            }
+        }
+        return new Socket(host, Protocol.PORT); // 마지막 시도 (실패하면 오류 표시)
+    }
+
     public static void main(String[] args) throws IOException {
         String host = args.length > 0 ? args[0] : "localhost";
         BufferedReader keyboard = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
 
-        try (Socket socket = new Socket(host, Protocol.PORT)) {
+        try (Socket socket = connectWithRetry(host)) {
             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
             PrintWriter out = new PrintWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8), true);
 
@@ -38,7 +54,17 @@ public class ConsoleClient {
             Thread receiver = new Thread(() -> {
                 try {
                     String line;
-                    while ((line = in.readLine()) != null) System.out.println("  << " + line);
+                    while ((line = in.readLine()) != null) {
+                        System.out.println("  << " + line);
+                        // 타자 퀴즈 중에는 그냥 입력한 글자를 정답으로 보내도록 모드를 바꾼다
+                        if (line.startsWith(Protocol.TYPING_START + "|")) {
+                            typingMode = true;
+                            System.out.println("  ** 타자 퀴즈 모드: 떠 있는 단어를 그대로 입력하세요 **");
+                        } else if (line.startsWith(Protocol.TYPING_END + "|")) {
+                            typingMode = false;
+                            System.out.println("  ** 타자 퀴즈 끝: 다시 채팅 모드 **");
+                        }
+                    }
                 } catch (IOException ignored) {}
                 System.out.println("  (서버 연결 종료)");
             });
@@ -69,8 +95,12 @@ public class ConsoleClient {
                     out.println(new Message(Protocol.DOLL_START, currentRoom, "", "").toLine());
                 } else if (input.startsWith("/grab ")) {
                     out.println(new Message(Protocol.DOLL_GRAB, currentRoom, "", input.substring(6).trim()).toLine());
+                } else if (input.equals("/typing")) {
+                    out.println(new Message(Protocol.TYPING_START, currentRoom, "", "").toLine());
                 } else if (input.startsWith("/raw ")) {
                     out.println(input.substring(5));
+                } else if (typingMode && !input.isBlank()) {
+                    out.println(new Message(Protocol.TYPING_ANSWER, currentRoom, "", input.trim()).toLine());
                 } else if (!input.isBlank()) {
                     out.println(new Message(Protocol.CHAT, currentRoom, "", input).toLine());
                 }

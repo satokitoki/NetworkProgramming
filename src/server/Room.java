@@ -36,7 +36,7 @@ public class Room {
      * synchronized: 두 사람이 동시에 시작을 눌러도 게임은 하나만 만들어진다.
      */
     public synchronized DollGame startDollGame() {
-        if (dollGame != null && !dollGame.isFinished()) return null;
+        if (isGameRunning()) return null;
         if (members.size() < DollGame.MIN_PLAYERS) return null;
         List<String> players = members.stream().map(ClientHandler::getNickname).toList();
         dollGame = new DollGame(players, new Random());
@@ -44,6 +44,27 @@ public class Room {
     }
 
     public synchronized DollGame getDollGame() { return dollGame; }
+
+    // ----- 풀뽑기 타자 퀴즈 -----
+    private TypingGame typingGame;
+
+    /** 새 타자 퀴즈를 시작한다. 다른 게임이 진행 중이거나 인원이 모자라면 null. */
+    public synchronized TypingGame startTypingGame(String starter) {
+        if (isGameRunning()) return null;
+        if (members.size() < TypingGame.MIN_PLAYERS) return null;
+        List<String> players = members.stream().map(ClientHandler::getNickname).toList();
+        typingGame = new TypingGame(this, players);
+        typingGame.start(starter);
+        return typingGame;
+    }
+
+    public synchronized TypingGame getTypingGame() { return typingGame; }
+
+    /** 한 방에서는 한 번에 게임 하나만 한다. */
+    public synchronized boolean isGameRunning() {
+        return (dollGame != null && !dollGame.isFinished())
+                || (typingGame != null && typingGame.isRunning());
+    }
 
     public int memberCount() { return members.size(); }
 
