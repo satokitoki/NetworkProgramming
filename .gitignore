@@ -7,3 +7,9 @@ bin/
 .settings/
 .classpath
 .project
+
+# Local tools, generated diagrams, and test build output
+.agents/
+.archify/
+frontend/out-test/
+*.log
