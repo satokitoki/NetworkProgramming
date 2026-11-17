@@ -1,15 +1,20 @@
+# 빌드 결과
+build/
+.gradle/
 out/
 bin/
 *.class
+
+# IDE
 .idea/
 *.iml
+.vscode/
 .metadata/
 .settings/
 .classpath
 .project
 
-# Local tools, generated diagrams, and test build output
-.agents/
-.archify/
-frontend/out-test/
+# 서버 실행 중 생기는 도감 저장 파일
+data/
+
 *.log

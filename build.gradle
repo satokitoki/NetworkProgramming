@@ -1,0 +1,22 @@
+// 공통 설정: 모든 모듈은 Java 17, UTF-8로 컴파일한다.
+subprojects {
+    apply plugin: 'java'
+
+    repositories {
+        mavenCentral()
+        // 오프라인 테스트용 추가 저장소 (예: -PextraRepo=/usr/share/maven-repo)
+        if (project.hasProperty('extraRepo')) {
+            maven { url = uri(project.property('extraRepo')) }
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = 17
+    }
+
+    tasks.withType(JavaExec).configureEach {
+        defaultCharacterEncoding = 'UTF-8'
+        standardInput = System.in
+    }
+}

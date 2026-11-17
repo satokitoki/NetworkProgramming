@@ -1,0 +1,22 @@
+plugins {
+    id 'application'
+}
+
+// 실행 중인 운영체제에 맞는 JavaFX 라이브러리를 고른다.
+def os = org.gradle.internal.os.OperatingSystem.current()
+def arch = System.getProperty('os.arch')
+def fxPlatform = os.isWindows() ? 'win'
+        : os.isMacOsX() ? (arch == 'aarch64' ? 'mac-aarch64' : 'mac')
+        : (arch == 'aarch64' ? 'linux-aarch64' : 'linux')
+
+dependencies {
+    implementation project(':common')
+    ['base', 'graphics', 'controls'].each { module ->
+        implementation "org.openjfx:javafx-${module}:${javafxVersion}:${fxPlatform}"
+    }
+}
+
+application {
+    // Launcher는 Application을 상속하지 않는 시작 클래스다 (클래스패스 실행 시 필요).
+    mainClass = 'client.Launcher'
+}
