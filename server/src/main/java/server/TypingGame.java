@@ -16,13 +16,13 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
- * 풀뽑기 타자 퀴즈 한 판. (한컴타자연습 '산성비' 방식)
+ * 왁스 깨기 타자 퀴즈 한 판. (한컴타자연습 '산성비' 방식)
  *
  * 규칙
  * - 시작할 때 방에 있던 사람만 참가자가 된다.
- * - 서버가 일정 간격(SPAWN_INTERVAL_MS)마다 풀(단어)을 하나씩 심는다.
- * - 풀은 WORD_LIFETIME_MS 동안만 살아 있고, 그 안에 아무도 못 치면 시들어 사라진다(TYPING_MISS).
- * - 살아 있는 단어를 가장 먼저 정확히 친 사람이 그 풀을 뽑고 1점을 얻는다(TYPING_HIT).
+ * - 서버가 일정 간격(SPAWN_INTERVAL_MS)마다 왁뿌볼(단어)을 하나씩 심는다.
+ * - 왁뿌볼은 WORD_LIFETIME_MS 동안만 살아 있고, 그 안에 아무도 못 치면 바닥에 떨어져 사라진다(TYPING_MISS).
+ * - 살아 있는 단어를 가장 먼저 정확히 친 사람이 그 왁뿌볼을 깨고 1점을 얻는다(TYPING_HIT).
  * - 전체 제한 시간(GAME_SECONDS)이 끝나면 점수가 가장 높은 사람이 이긴다(TYPING_END).
  *
  * 타이머는 ScheduledExecutorService가 맡는다. (정해진 시간 뒤에, 또는 일정 간격으로 코드를 실행해 주는 도구)
@@ -36,17 +36,17 @@ public class TypingGame {
     public static final int MIN_PLAYERS = 2;
 
     private static final String[] WORDS = {
-            "풀뽑기", "치이카와", "하치와레", "우사기", "모몽가", "쿠리만쥬", "랏코", "토벌",
-            "자격시험", "보상금", "도시락", "라멘", "푸딩", "파자마", "울보", "용기",
-            "친구", "모험", "숲속", "버섯", "네잎클로버", "민들레", "잡초", "호미",
-            "바구니", "인형", "진열장", "소켓", "서버", "클라이언트", "스레드", "포트",
-            "네트워크", "프로토콜", "자바", "스윙", "동기화", "브로드캐스트", "패킷", "타자연습",
+            "왁뿌", "말랑이", "슬라임", "버터", "딸기", "민트초코", "젤리", "솜사탕",
+            "무지개", "바삭바삭", "파삭", "쫀득", "스퀴시", "왁스", "코팅", "촉감",
+            "꾹꾹", "몽글몽글", "말캉말캉", "반짝반짝", "파스텔", "사탕", "마카롱", "마시멜로",
+            "푸딩", "캐러멜", "뽑기", "집게", "도감", "소켓", "서버", "클라이언트",
+            "스레드", "포트", "네트워크", "프로토콜", "자바", "동기화", "브로드캐스트", "타자연습",
     };
 
     private final Room room;
     private final String roomName;
     private final Map<String, Integer> scores = new LinkedHashMap<>();   // 참가자 → 점수
-    private final Map<Integer, String> liveWords = new LinkedHashMap<>(); // 살아 있는 풀: 번호 → 단어 (심은 순서대로)
+    private final Map<Integer, String> liveWords = new LinkedHashMap<>(); // 떨어지는 중인 왁뿌볼: 번호 → 단어 (심은 순서대로)
     private final List<String> deck = new ArrayList<>();
     private final ScheduledExecutorService timer;
     private int nextId = 0;
@@ -63,16 +63,16 @@ public class TypingGame {
         });
     }
 
-    /** 게임 시작: 시작 알림을 보내고 타이머 두 개(풀 심기, 게임 종료)를 건다. */
+    /** 게임 시작: 시작 알림을 보내고 타이머 두 개(왁뿌볼 떨어뜨리기, 게임 종료)를 건다. */
     public synchronized void start(String starter) {
         running = true;
-        room.broadcast(new Message(Protocol.SYSTEM, roomName, "", starter + "님이 풀뽑기 타자 퀴즈를 시작했습니다! 제한 시간 " + GAME_SECONDS + "초"));
+        room.broadcast(new Message(Protocol.SYSTEM, roomName, "", starter + "님이 왁스 깨기 타자 퀴즈를 시작했습니다! 제한 시간 " + GAME_SECONDS + "초"));
         room.broadcast(new Message(Protocol.TYPING_START, roomName, starter, GAME_SECONDS + "," + WORD_LIFETIME_MS / 1000));
         timer.scheduleAtFixedRate(this::spawnWord, 500, SPAWN_INTERVAL_MS, TimeUnit.MILLISECONDS);
         timer.schedule(this::end, GAME_SECONDS, TimeUnit.SECONDS);
     }
 
-    /** 타이머가 부른다: 새 풀(단어)을 심는다. */
+    /** 타이머가 부른다: 새 왁뿌볼(단어)을 심는다. */
     private synchronized void spawnWord() {
         if (!running) return;
         if (deck.isEmpty()) {                       // 단어를 섞어서 차례로 꺼낸다. 다 쓰면 다시 섞는다.
@@ -86,18 +86,18 @@ public class TypingGame {
         timer.schedule(() -> expire(id), WORD_LIFETIME_MS, TimeUnit.MILLISECONDS);
     }
 
-    /** 타이머가 부른다: 아무도 못 뽑은 풀은 시든다. */
+    /** 타이머가 부른다: 아무도 못 뽑은 왁뿌볼은 시든다. */
     private synchronized void expire(int id) {
         if (!running) return;
         String word = liveWords.remove(id);
-        if (word != null) {                         // 이미 누가 뽑았으면 null이라 아무것도 안 한다
+        if (word != null) {                         // 이미 누가 깼으면 null이라 아무것도 안 한다
             room.broadcast(new Message(Protocol.TYPING_MISS, roomName, "", id + ":" + word));
         }
     }
 
     /**
      * 사용자가 친 단어를 판정한다. 같은 단어를 두 사람이 동시에 쳐도 synchronized라서 먼저 들어온 한 명만 점수를 얻는다.
-     * 같은 단어가 여러 개 살아 있으면 가장 먼저 심은 것을 뽑는다.
+     * 같은 단어가 여러 개 살아 있으면 가장 먼저 나온 것을 깬다.
      */
     public synchronized void answer(ClientHandler player, String typed) {
         String nickname = player.getNickname();
@@ -124,7 +124,7 @@ public class TypingGame {
         if (!running) return;
         running = false;
         room.broadcast(new Message(Protocol.TYPING_END, roomName, winners(), scoreString()));
-        room.broadcast(new Message(Protocol.SYSTEM, roomName, "", "풀뽑기 타자 퀴즈 종료! 우승: " + winners()));
+        room.broadcast(new Message(Protocol.SYSTEM, roomName, "", "왁스 깨기 타자 퀴즈 종료! 우승: " + winners()));
         timer.shutdownNow();
     }
 

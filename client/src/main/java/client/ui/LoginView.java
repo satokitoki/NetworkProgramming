@@ -25,12 +25,12 @@ public class LoginView extends StackPane {
     public LoginView(ConnectHandler handler) {
         getStyleClass().add("login-view");
 
-        HBox dolls = new HBox(-14, DollArt.view(1, 74), DollArt.view(0, 86), DollArt.view(2, 74));
-        dolls.setAlignment(Pos.BOTTOM_CENTER);
+        HBox toys = new HBox(-14, ToyArt.view(1, 72), ToyArt.view(5, 92), ToyArt.view(0, 72));
+        toys.setAlignment(Pos.BOTTOM_CENTER);
 
-        Label title = new Label("치이카와톡");
+        Label title = new Label("왁뿌셔뿌셔");
         title.getStyleClass().add("login-title");
-        Label sub = new Label("채팅하고, 인형 뽑고, 친구에게 자랑하기");
+        Label sub = new Label("말랑하게 채팅하고, 파삭하게 뽑고, 같이 놀자!");
         sub.getStyleClass().add("muted");
 
         nickname.setPromptText("닉네임");
@@ -49,7 +49,7 @@ public class LoginView extends StackPane {
         error.setManaged(false);
         error.setVisible(false);
 
-        VBox card = new VBox(12, dolls, title, sub, gap(8), label("닉네임"), nickname, label("서버"), serverRow, gap(4), connect, error);
+        VBox card = new VBox(12, toys, title, sub, gap(8), label("닉네임"), nickname, label("서버"), serverRow, gap(4), connect, error);
         card.getStyleClass().add("login-card");
         card.setAlignment(Pos.CENTER_LEFT);
         card.setMaxWidth(380);

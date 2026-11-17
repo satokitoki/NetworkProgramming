@@ -3,7 +3,7 @@ package client.ui;
 import client.Session;
 import client.Session.ChatItem;
 import client.Session.RoomState;
-import common.DollCatalog;
+import common.ToyCatalog;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
@@ -73,7 +73,7 @@ public class MainView extends BorderPane {
 
         session.currentRoom.addListener((o, a, b) -> showRoom(session.room(b)));
         showRoom(session.room(session.currentRoom.get()));
-        session.ownedDolls.addListener((SetChangeListener<Integer>) c -> refreshDex());
+        session.ownedToys.addListener((SetChangeListener<Integer>) c -> refreshDex());
         refreshDex();
     }
 
@@ -208,7 +208,7 @@ public class MainView extends BorderPane {
         VBox.setVgrow(scroll, Priority.ALWAYS);
 
         Button emoji = new Button();
-        emoji.setGraphic(DollArt.view(0, 26));
+        emoji.setGraphic(ToyArt.view(0, 26));
         emoji.getStyleClass().add("icon-button");
         emoji.setOnAction(e -> showEmojiPicker(emoji));
         input.setPromptText("메시지를 입력하세요");
@@ -227,7 +227,7 @@ public class MainView extends BorderPane {
         emptyTitle.getStyleClass().add("empty-title");
         Label emptySub = new Label("왼쪽에서 방을 고르거나 새 방을 만들 수 있어요");
         emptySub.getStyleClass().add("muted");
-        emptyPane.getChildren().addAll(DollArt.view(0, 120), emptyTitle, emptySub);
+        emptyPane.getChildren().addAll(ToyArt.view(0, 120), emptyTitle, emptySub);
         emptyPane.setAlignment(Pos.CENTER);
 
         return new StackPane(emptyPane, chatPane);
@@ -285,8 +285,8 @@ public class MainView extends BorderPane {
         lastSender = item.sender();
 
         Node content;
-        if (item.kind() == Session.Kind.EMOJI && DollCatalog.isValid(item.dollId())) {
-            content = DollArt.view(item.dollId(), 96);
+        if (item.kind() == Session.Kind.EMOJI && ToyCatalog.isValid(item.toyId())) {
+            content = ToyArt.view(item.toyId(), 96);
         } else {
             Label text = new Label(item.text());
             text.setWrapText(true);
@@ -341,13 +341,13 @@ public class MainView extends BorderPane {
     }
 
     private Node newsCard(ChatItem item) {
-        if (!DollCatalog.isValid(item.dollId())) return systemLine(item.sender() + "님이 인형을 뽑았어요");
-        DollCatalog.Doll doll = DollCatalog.get(item.dollId());
-        Label title = new Label((item.mine() ? "내가 " : item.sender() + "님이 ") + doll.name() + " 인형을 뽑았어요!");
+        if (!ToyCatalog.isValid(item.toyId())) return systemLine(item.sender() + "님이 왁뿌볼을 뽑았어요");
+        ToyCatalog.Toy toy = ToyCatalog.get(item.toyId());
+        Label title = new Label((item.mine() ? "내가 " : item.sender() + "님이 ") + ToyCatalog.withObject(toy.name()) + " 뽑았어요!");
         title.getStyleClass().add("news-title");
-        Label chip = new Label(doll.rarity().label);
-        chip.getStyleClass().addAll("rarity-chip", "rarity-" + doll.rarity().name().toLowerCase());
-        HBox card = new HBox(12, DollArt.view(doll.id(), 46), new VBox(4, title, chip));
+        Label chip = new Label(toy.rarity().label);
+        chip.getStyleClass().addAll("rarity-chip", "rarity-" + toy.rarity().name().toLowerCase());
+        HBox card = new HBox(12, ToyArt.view(toy.id(), 46), new VBox(4, title, chip));
         card.setAlignment(Pos.CENTER_LEFT);
         card.getStyleClass().add("news-card");
         card.setMaxWidth(Region.USE_PREF_SIZE);
@@ -382,15 +382,15 @@ public class MainView extends BorderPane {
         });
     }
 
-    /** 내가 모은 인형을 이모티콘으로 고른다 */
+    /** 내가 모은 왁뿌을 이모티콘으로 고른다 */
     private void showEmojiPicker(Button anchor) {
         Popup popup = new Popup();
         popup.setAutoHide(true);
         FlowPane grid = new FlowPane(6, 6);
         grid.setPrefWrapLength(6 * 58);
-        for (int id : session.ownedDolls.stream().sorted().toList()) {
+        for (int id : session.ownedToys.stream().sorted().toList()) {
             Button b = new Button();
-            b.setGraphic(DollArt.view(id, 46));
+            b.setGraphic(ToyArt.view(id, 46));
             b.getStyleClass().add("emoji-item");
             b.setOnAction(e -> {
                 session.sendEmoji(id);
@@ -398,13 +398,13 @@ public class MainView extends BorderPane {
             });
             grid.getChildren().add(b);
         }
-        Label title = new Label("인형 이모티콘");
+        Label title = new Label("왁뿌 이모티콘");
         title.getStyleClass().add("news-title");
         VBox box = new VBox(10, title);
         if (grid.getChildren().isEmpty()) {
-            Label none = new Label("아직 모은 인형이 없어요.\n인형을 뽑으면 이모티콘으로 쓸 수 있어요!");
+            Label none = new Label("아직 모은 왁뿌가 없어요.\n왁뿌를 뽑으면 이모티콘으로 쓸 수 있어요!");
             none.getStyleClass().add("muted");
-            Button go = new Button("인형 뽑으러 가기");
+            Button go = new Button("왁뿌 뽑으러 가기");
             go.getStyleClass().add("primary-button");
             go.setOnAction(e -> { popup.hide(); openClaw.run(); });
             box.getChildren().addAll(none, go);
@@ -427,12 +427,12 @@ public class MainView extends BorderPane {
     private Node buildRight() {
         StackPane preview = new StackPane();
         preview.getStyleClass().add("claw-preview");
-        HBox dolls = new HBox(-18, DollArt.view(1, 60), DollArt.view(0, 76), DollArt.view(2, 60));
-        dolls.setAlignment(Pos.BOTTOM_CENTER);
-        preview.getChildren().add(dolls);
+        HBox toys = new HBox(-18, ToyArt.view(3, 58), ToyArt.view(5, 78), ToyArt.view(2, 58));
+        toys.setAlignment(Pos.BOTTOM_CENTER);
+        preview.getChildren().add(toys);
         preview.setPrefHeight(110);
 
-        Label title = new Label("인형뽑기");
+        Label title = new Label("왁뿌 뽑기");
         title.getStyleClass().add("card-title");
         dexCount.getStyleClass().add("muted");
         Button go = new Button("뽑으러 가기");
@@ -447,7 +447,7 @@ public class MainView extends BorderPane {
         gamesTitle.getStyleClass().add("card-title");
         VBox gamesCard = new VBox(10, gamesTitle,
                 gameRow("화살 표적", "벽에 튕겨 맞히기", "game-icon-arrow", openArrow),
-                gameRow("풀뽑기 퀴즈", "단어 타자 대결", "game-icon-typing", openTyping));
+                gameRow("왁스 깨기 퀴즈", "단어 타자 대결", "game-icon-typing", openTyping));
         gamesCard.getStyleClass().add("card");
         gamesCard.setPadding(new Insets(14));
 
@@ -482,33 +482,22 @@ public class MainView extends BorderPane {
         return row;
     }
 
-    /** 게임 아이콘을 도형으로 그린다 (과녁 / 새싹) */
+    /** 게임 아이콘: 사탕 과녁 / 왁뿌볼 */
     private static Node gameIcon(String style) {
         StackPane box = new StackPane();
         box.getStyleClass().addAll("game-icon", style);
         if (style.endsWith("arrow")) {
-            box.getChildren().addAll(new Circle(13, javafx.scene.paint.Color.web("#ff5d6c")),
-                    new Circle(9, javafx.scene.paint.Color.WHITE), new Circle(5, javafx.scene.paint.Color.web("#ff5d6c")));
+            box.getChildren().addAll(new Circle(14, javafx.scene.paint.Color.web("#ff8fb5")),
+                    new Circle(10, javafx.scene.paint.Color.WHITE), new Circle(6, javafx.scene.paint.Color.web("#8fe3cc")),
+                    new Circle(2.6, javafx.scene.paint.Color.web("#ffd56b")));
         } else {
-            javafx.scene.shape.Ellipse l1 = new javafx.scene.shape.Ellipse(7, 4);
-            l1.setFill(javafx.scene.paint.Color.web("#7bd88f"));
-            l1.setRotate(-30);
-            l1.setTranslateX(-5);
-            l1.setTranslateY(-4);
-            javafx.scene.shape.Ellipse l2 = new javafx.scene.shape.Ellipse(7, 4);
-            l2.setFill(javafx.scene.paint.Color.web("#5fc074"));
-            l2.setRotate(30);
-            l2.setTranslateX(5);
-            l2.setTranslateY(-6);
-            javafx.scene.shape.Rectangle stem = new javafx.scene.shape.Rectangle(2.4, 12, javafx.scene.paint.Color.web("#5fae6e"));
-            stem.setTranslateY(4);
-            box.getChildren().addAll(stem, l1, l2);
+            box.getChildren().add(ToyArt.view(1, 34));
         }
         return box;
     }
 
     private void refreshDex() {
-        dexCount.setText("모은 인형 " + session.ownedDolls.size() + " / " + DollCatalog.size() + "종");
+        dexCount.setText("모은 왁뿌 " + session.ownedToys.size() + " / " + ToyCatalog.size() + "종");
     }
 
     private void refreshUsers() {

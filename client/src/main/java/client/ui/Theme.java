@@ -43,8 +43,8 @@ public final class Theme {
 
     /** 닉네임마다 정해진 프로필 색 */
     public static Color avatarColor(String name) {
-        Color[] palette = {Color.web("#ff8fb1"), Color.web("#8ec5ff"), Color.web("#ffd27a"), Color.web("#9be3b5"),
-                Color.web("#c6a6ff"), Color.web("#ffab85"), Color.web("#7fd6d6")};
+        Color[] palette = {Color.web("#ff8fb8"), Color.web("#7fbfff"), Color.web("#f5b443"), Color.web("#4fcda4"),
+                Color.web("#a98bff"), Color.web("#ff9a74"), Color.web("#4cc7c9")};
         return palette[Math.floorMod(name.hashCode(), palette.length)];
     }
 }

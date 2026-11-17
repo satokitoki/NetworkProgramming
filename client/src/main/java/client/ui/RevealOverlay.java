@@ -1,7 +1,7 @@
 package client.ui;
 
 import client.Session.ClawResult;
-import common.DollCatalog;
+import common.ToyCatalog;
 import javafx.animation.Animation;
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
@@ -31,7 +31,7 @@ import javafx.scene.text.Text;
 
 import java.util.Random;
 
-/** 인형을 얻었을 때 유리창 위에 뜨는 연출 (빛줄기 + 인형 + 이름) */
+/** 왁뿌볼을 얻었을 때 유리창 위에 뜨는 연출 (빛줄기 + 왁뿌볼 + 이름) */
 public class RevealOverlay extends Pane {
     private final double w, h;
     private final Random random = new Random();
@@ -52,18 +52,18 @@ public class RevealOverlay extends Pane {
         this.onDone = onDone;
         closing = false;
         getChildren().clear();
-        DollCatalog.Doll doll = DollCatalog.get(result.kind());
-        Color tone = DollArt.rarityColor(doll.rarity());
+        ToyCatalog.Toy toy = ToyCatalog.get(result.kind());
+        Color tone = ToyArt.rarityColor(toy.rarity());
         double cx = w / 2, cy = h * 0.44;
 
-        Rectangle scrim = new Rectangle(w, h, Color.rgb(14, 9, 30, 0.8));
+        Rectangle scrim = new Rectangle(w, h, Color.rgb(255, 247, 252, 0.88));
 
         Group rays = new Group();
         for (int i = 0; i < 18; i++) {
             double a1 = Math.toRadians(i * 20), a2 = Math.toRadians(i * 20 + 8);
             Polygon ray = new Polygon(0, 0, Math.cos(a1) * 520, Math.sin(a1) * 520, Math.cos(a2) * 520, Math.sin(a2) * 520);
             ray.setFill(new RadialGradient(0, 0, 0, 0, 520, false, CycleMethod.NO_CYCLE,
-                    new Stop(0, Color.rgb(255, 255, 255, 0.16)), new Stop(1, Color.rgb(255, 255, 255, 0))));
+                    new Stop(0, Color.web(i % 2 == 0 ? "#ffb3d4" : "#ffe08a", 0.55)), new Stop(1, Color.rgb(255, 255, 255, 0))));
             rays.getChildren().add(ray);
         }
         rays.setLayoutX(cx);
@@ -72,24 +72,27 @@ public class RevealOverlay extends Pane {
         Circle glow = new Circle(cx, cy, 170, new RadialGradient(0, 0, 0.5, 0.5, 0.5, true, CycleMethod.NO_CYCLE,
                 new Stop(0, tone.deriveColor(0, 1, 1, 0.55)), new Stop(1, Color.TRANSPARENT)));
 
-        ImageView art = DollArt.view(doll.id(), 200);
+        ImageView art = ToyArt.view(toy.id(), 200);
         art.setLayoutX(cx - 100);
         art.setLayoutY(cy - 104);
-        art.setEffect(new DropShadow(30, tone.deriveColor(0, 1, 1, 0.6)));
+        art.setEffect(new DropShadow(28, tone.deriveColor(0, 1, 1, 0.55)));
 
         VBox text = new VBox(8);
         text.setAlignment(Pos.CENTER);
-        Text title = new Text(doll.name() + " 인형 획득!");
+        Text title = new Text(toy.name() + " 획득!");
         title.setFont(Theme.display(32));
-        title.setFill(Color.WHITE);
-        title.setEffect(new DropShadow(12, Color.rgb(0, 0, 0, 0.6)));
-        Label chip = new Label(doll.rarity().label + (result.isNew() ? "" : " · 이미 가진 인형"));
-        chip.getStyleClass().addAll("rarity-chip", "rarity-" + doll.rarity().name().toLowerCase());
+        title.setFill(Color.web("#ff6fa8"));
+        title.setStroke(Color.WHITE);
+        title.setStrokeWidth(1.5);
+        title.setEffect(new DropShadow(10, Color.rgb(230, 120, 170, 0.45)));
+        Label chip = new Label(toy.rarity().label + (result.isNew() ? " · 도감에 추가!" : " · 하나 더 모았어요"));
+        chip.getStyleClass().addAll("rarity-chip", "rarity-" + toy.rarity().name().toLowerCase());
         text.getChildren().addAll(title, chip);
         text.setPrefWidth(w);
         text.setLayoutY(cy + 112);
 
         getChildren().addAll(scrim, rays, glow, art, text);
+        WaxBurst.burst(this, cx, cy, ToyArt.color(toy.id()), 90);
 
         if (result.isNew()) {
             HBox badge = new HBox(6);
@@ -97,8 +100,8 @@ public class RevealOverlay extends Pane {
             for (char c : "NEW".toCharArray()) {
                 Text t = new Text(String.valueOf(c));
                 t.setFont(Theme.display(30));
-                t.setFill(Color.web("#6ff0a8"));
-                t.setEffect(new DropShadow(14, Color.web("#2fd17f", 0.7)));
+                t.setFill(Color.web("#3fcf9f"));
+                t.setEffect(new DropShadow(8, Color.WHITE));
                 badge.getChildren().add(t);
             }
             badge.setPrefWidth(w);
@@ -173,7 +176,7 @@ public class RevealOverlay extends Pane {
 
     /** 색종이가 터진다 */
     private void confetti(double cx, double cy) {
-        Color[] colors = {Color.web("#ff8fb1"), Color.web("#ffd27a"), Color.web("#8ec5ff"), Color.web("#9be3b5"), Color.web("#c6a6ff")};
+        Color[] colors = {Color.web("#ff8fb5"), Color.web("#ffd56b"), Color.web("#8fcfff"), Color.web("#6fdcbf"), Color.web("#b39cff")};
         for (int i = 0; i < 34; i++) {
             Rectangle piece = new Rectangle(7, 11, colors[i % colors.length]);
             piece.setArcWidth(3);

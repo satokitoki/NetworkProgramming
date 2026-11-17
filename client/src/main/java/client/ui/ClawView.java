@@ -1,7 +1,7 @@
 package client.ui;
 
 import client.Session;
-import common.DollCatalog;
+import common.ToyCatalog;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 인형뽑기 화면: 왼쪽은 기계, 오른쪽은 조작 버튼과 내 도감.
+ * 왁뿌 뽑기 화면: 왼쪽은 기계, 오른쪽은 조작 버튼과 내 도감.
  * 같은 방 사람들은 서버의 기계 하나를 같이 쓴다. 방에 없으면 나만의 기계를 쓴다.
  * 서버가 보낸 도감은 바로 반영하지 않고 획득 연출이 끝난 뒤 보여준다 (결과를 미리 들키지 않도록).
  */
@@ -37,8 +37,8 @@ public class ClawView extends BorderPane {
     private final Label machineLabel = new Label();
     private final Label owned = new Label();
     private final Label stats = new Label();
-    private final StackPane[] slots = new StackPane[DollCatalog.size()];
-    private final Label[] counts = new Label[DollCatalog.size()];
+    private final StackPane[] slots = new StackPane[ToyCatalog.size()];
+    private final Label[] counts = new Label[ToyCatalog.size()];
     private final Map<Integer, Integer> shownCounts = new HashMap<>();
     private final Button dropButton = new Button("여기서 뽑기!");
     private String machineRoom = "";
@@ -54,7 +54,7 @@ public class ClawView extends BorderPane {
         back.getStyleClass().add("ghost-button");
         back.setOnAction(e -> onBack.run());
         back.setFocusTraversable(false);
-        Label title = new Label("인형뽑기 게임");
+        Label title = new Label("왁뿌 뽑기");
         title.getStyleClass().add("page-title");
         machineLabel.getStyleClass().add("muted");
         VBox titleBox = new VBox(2, title, machineLabel);
@@ -84,7 +84,7 @@ public class ClawView extends BorderPane {
         HBox.setHgrow(dropButton, Priority.ALWAYS);
         HBox controls = new HBox(10, moveLeft, dropButton, moveRight);
         controls.setAlignment(Pos.CENTER);
-        Label keys = new Label("키보드: ← → 이동 · 스페이스 뽑기 · 인형 중앙에 맞출수록 잘 잡혀요");
+        Label keys = new Label("키보드: ← → 이동 · 스페이스 뽑기 · 왁뿌볼 중앙에 맞출수록 잘 잡혀요");
         keys.getStyleClass().add("muted");
 
         owned.getStyleClass().add("dex-count");
@@ -98,7 +98,7 @@ public class ClawView extends BorderPane {
         grid.setHgap(10);
         grid.setVgap(10);
         for (int i = 0; i < slots.length; i++) {
-            DollCatalog.Doll d = DollCatalog.get(i);
+            ToyCatalog.Toy d = ToyCatalog.get(i);
             slots[i] = new StackPane();
             slots[i].getStyleClass().addAll("dex-slot", "rarity-" + d.rarity().name().toLowerCase());
             counts[i] = new Label();
@@ -118,7 +118,7 @@ public class ClawView extends BorderPane {
         dexCard.getStyleClass().add("card");
         dexCard.setPadding(new Insets(18));
 
-        Label hint = new Label("모은 인형은 채팅방에서 이모티콘으로 보낼 수 있어요.\n같은 방 친구들과 기계를 같이 써요. 누가 뽑으면 내 화면에서도 인형이 사라져요.");
+        Label hint = new Label("모은 왁뿌은 채팅방에서 이모티콘으로 보낼 수 있어요.\n같은 방 친구들과 기계를 같이 써요. 누가 뽑으면 내 화면에서도 왁뿌볼이 사라져요.");
         hint.getStyleClass().add("muted");
         hint.setWrapText(true);
 
@@ -136,15 +136,15 @@ public class ClawView extends BorderPane {
         machine.setRevealedListener(r -> sync(r.kind(), true));
         session.setClawListener(machine::deliverResult);
         session.setMachineListener(new Session.MachineListener() {
-            @Override public void snapshot(String room, List<Session.MachineDoll> dolls) {
-                if (room.equals(machineRoom)) machine.setDolls(dolls);
+            @Override public void snapshot(String room, List<Session.MachineToy> toys) {
+                if (room.equals(machineRoom)) machine.setToys(toys);
             }
 
-            @Override public void update(String room, String by, int removedUid, Session.MachineDoll added) {
+            @Override public void update(String room, String by, int removedUid, Session.MachineToy added) {
                 if (room.equals(machineRoom)) machine.applyUpdate(removedUid, added, by.equals(session.nickname()));
             }
         });
-        session.dollCounts.addListener((javafx.collections.MapChangeListener<Integer, Integer>) c -> { if (!machine.isBusy()) sync(-1, false); });
+        session.toyCounts.addListener((javafx.collections.MapChangeListener<Integer, Integer>) c -> { if (!machine.isBusy()) sync(-1, false); });
         session.plays.addListener((o, a, b) -> { if (!machine.isBusy()) sync(-1, false); });
         machine.busyProperty().addListener((o, was, now) -> { if (!now) sync(-1, false); });
         sync(-1, false);
@@ -195,10 +195,10 @@ public class ClawView extends BorderPane {
     private void sync(int highlight, boolean force) {
         if (machine.isBusy() && !force) return;
         for (int i = 0; i < slots.length; i++) {
-            int count = session.dollCounts.getOrDefault(i, 0);
+            int count = session.toyCounts.getOrDefault(i, 0);
             int before = shownCounts.getOrDefault(i, 0);
             if (count > 0 && before == 0) {
-                slots[i].getChildren().setAll(DollArt.view(i, 80), counts[i]);
+                slots[i].getChildren().setAll(ToyArt.view(i, 80), counts[i]);
                 slots[i].getStyleClass().add("owned");
             } else if (count == 0 && slots[i].getChildren().isEmpty()) {
                 Label q = new Label("?");
@@ -210,7 +210,7 @@ public class ClawView extends BorderPane {
             if (i == highlight && count > before) bump(slots[i]);
             shownCounts.put(i, count);
         }
-        owned.setText("모은 인형 " + session.ownedDolls.size() + " / " + DollCatalog.size() + "종");
+        owned.setText("모은 왁뿌 " + session.ownedToys.size() + " / " + ToyCatalog.size() + "종");
         stats.setText("뽑기 " + session.plays.get() + "번 · 성공 " + session.wins.get() + "번");
     }
 

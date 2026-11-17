@@ -237,6 +237,8 @@ public class ArrowView extends GameView {
         fly.setOnFinished(e -> {
             if (hit != null) {
                 burst(hit, color);
+                WaxBurst.burst(effectLayer, hit.x(), hit.y(), Color.web("#ff8fb5"), hit.r() * 1.4);
+                SoundFx.crack();
                 floatText(hit.x(), hit.y() - hit.r() - 10, "+" + points + "  " + shooter, color);
                 Group node = targetNodes.remove(hit.id());
                 if (node != null) {
@@ -258,15 +260,15 @@ public class ArrowView extends GameView {
 
     private Group arrowNode(Color color) {
         Line shaft = new Line(-30, 0, 4, 0);
-        shaft.setStroke(Color.web("#f4ead8"));
+        shaft.setStroke(Color.web("#8b6fa0"));
         shaft.setStrokeWidth(3.5);
         shaft.setStrokeLineCap(StrokeLineCap.ROUND);
         Polygon headShape = new Polygon(14, 0, 0, -7, 3, 0, 0, 7);
-        headShape.setFill(Color.web("#e8ecf4"));
+        headShape.setFill(Color.web("#ff7fb4"));
         Polygon feather = new Polygon(-30, 0, -38, -7, -26, 0, -38, 7);
         feather.setFill(color);
         Group g = new Group(shaft, feather, headShape);
-        g.setEffect(new DropShadow(10, color.deriveColor(0, 1, 1, 0.8)));
+        g.setEffect(new DropShadow(8, color.deriveColor(0, 1, 1, 0.7)));
         return g;
     }
 
@@ -309,7 +311,7 @@ public class ArrowView extends GameView {
     private void floatText(double x, double y, String text, Color color) {
         Label l = new Label(text);
         l.getStyleClass().add("float-score");
-        l.setTextFill(color.brighter());
+        l.setTextFill(color.deriveColor(0, 1.2, 0.72, 1));
         l.setLayoutX(x - 50);
         l.setLayoutY(y - 20);
         effectLayer.getChildren().add(l);
@@ -332,27 +334,27 @@ public class ArrowView extends GameView {
 
         Rectangle bg = new Rectangle(w, h);
         bg.setFill(new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#2a2050")), new Stop(1, Color.web("#181430"))));
+                new Stop(0, Color.web("#dff1ff")), new Stop(1, Color.web("#ffeef7"))));
         Rectangle glow = new Rectangle(w, h);
         glow.setFill(new RadialGradient(0, 0, 0.5, 1.05, 0.7, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#ff6f9f", 0.18)), new Stop(1, Color.TRANSPARENT)));
+                new Stop(0, Color.web("#ffc2de", 0.55)), new Stop(1, Color.TRANSPARENT)));
         Group dots = new Group();
         for (int x = 50; x < w; x += 50) {
-            for (int y = 40; y < h - 60; y += 50) dots.getChildren().add(new Circle(x, y, 1.2, Color.rgb(255, 255, 255, 0.06)));
+            for (int y = 40; y < h - 60; y += 50) dots.getChildren().add(new Circle(x, y, 1.6, Color.rgb(255, 255, 255, 0.9)));
         }
         Rectangle wall = new Rectangle(3, 3, w - 6, h - 6);
         wall.setArcWidth(40);
         wall.setArcHeight(40);
         wall.setFill(Color.TRANSPARENT);
-        wall.setStroke(Color.web("#ff9cc4", 0.6));
-        wall.setStrokeWidth(5);
-        wall.setEffect(new DropShadow(18, Color.web("#ff6fa5", 0.6)));
+        wall.setStroke(Color.WHITE);
+        wall.setStrokeWidth(7);
+        wall.setEffect(new DropShadow(14, Color.web("#ffa6cc", 0.7)));
         // 바닥 발판
         Rectangle deck = new Rectangle(0, h - 46, w, 46);
         deck.setFill(new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#3a2d63", 0.0)), new Stop(1, Color.web("#3a2d63", 0.9))));
+                new Stop(0, Color.web("#e8dcff", 0.0)), new Stop(1, Color.web("#e8dcff", 0.95))));
 
-        aim.setStroke(Color.rgb(255, 255, 255, 0.35));
+        aim.setStroke(Color.web("#b58fd6", 0.8));
         aim.setStrokeWidth(2.5);
         aim.getStrokeDashArray().addAll(2.0, 10.0);
         aim.setStrokeLineCap(StrokeLineCap.ROUND);
@@ -362,26 +364,27 @@ public class ArrowView extends GameView {
         Arc limb = new Arc(0, 0, 34, 34, 20, 140);
         limb.setType(ArcType.OPEN);
         limb.setFill(null);
-        limb.setStroke(Color.web("#ffb36b"));
+        limb.setStroke(Color.web("#ff8fbd"));
         limb.setStrokeWidth(6);
         limb.setStrokeLineCap(StrokeLineCap.ROUND);
         Polyline string = new Polyline(-32, -11.6, 0, 6, 32, -11.6);    // 당겨진 시위
-        string.setStroke(Color.rgb(255, 255, 255, 0.75));
+        string.setStroke(Color.web("#b9a3d6"));
         string.setStrokeWidth(1.6);
         Line nocked = new Line(0, 6, 0, -44);
-        nocked.setStroke(Color.web("#f4ead8"));
+        nocked.setStroke(Color.web("#8b6fa0"));
         nocked.setStrokeWidth(3);
         Polygon tip = new Polygon(0, -56, -6, -44, 6, -44);
-        tip.setFill(Color.web("#e8ecf4"));
+        tip.setFill(Color.web("#ff7fb4"));
         bow.getChildren().addAll(limb, string, nocked, tip);
         bow.setTranslateX(sx);
         bow.setTranslateY(sy);
-        bow.setEffect(new DropShadow(14, Color.web("#ffb36b", 0.6)));
+        bow.setEffect(new DropShadow(10, Color.web("#ff8fbd", 0.5)));
 
         Circle base = new Circle(sx, sy, 22);
         base.setFill(new RadialGradient(0, 0, 0.4, 0.3, 0.8, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#3a4466")), new Stop(1, Color.web("#222a40"))));
-        base.setStroke(Color.web("#4b5680"));
+                new Stop(0, Color.web("#ffffff")), new Stop(1, Color.web("#efe4ff"))));
+        base.setStroke(Color.web("#d9c6f2"));
+        base.setStrokeWidth(2);
         reload.setCenterX(sx);
         reload.setCenterY(sy);
         reload.setRadiusX(27);
@@ -411,9 +414,13 @@ public class ArrowView extends GameView {
         Rectangle r = new Rectangle(b.x(), b.y(), b.w(), b.h());
         r.setArcWidth(14);
         r.setArcHeight(14);
-        r.setFill(new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#c7b8ff")), new Stop(1, Color.web("#8b78e6"))));
-        r.setEffect(new DropShadow(14, Color.web("#a58bff", 0.55)));
+        // 사탕 막대처럼 사선 줄무늬
+        r.setFill(new LinearGradient(0, 0, 12, 12, false, CycleMethod.REPEAT,
+                new Stop(0, Color.web("#ffa6cc")), new Stop(0.5, Color.web("#ffa6cc")),
+                new Stop(0.5, Color.WHITE), new Stop(1, Color.WHITE)));
+        r.setStroke(Color.WHITE);
+        r.setStrokeWidth(3);
+        r.setEffect(new DropShadow(12, 0, 4, Color.web("#e58ab8", 0.45)));
         r.setOpacity(0);
         new Timeline(new KeyFrame(Anim.ms(400), new KeyValue(r.opacityProperty(), 1))).play();
         return r;
@@ -421,14 +428,14 @@ public class ArrowView extends GameView {
 
     private void addTargetNode(Target t, double delay) {
         Group g = new Group();
-        Color[] rings = {Color.web("#ff5d6c"), Color.WHITE, Color.web("#ff5d6c"), Color.web("#ffd45c")};
+        Color[] rings = {Color.web("#ff8fb5"), Color.WHITE, Color.web("#8fe3cc"), Color.web("#ffd56b")};
         for (int i = 0; i < rings.length; i++) {
             Circle c = new Circle(0, 0, t.r() * (1 - i * 0.24), rings[i]);
             g.getChildren().add(c);
         }
         g.setTranslateX(t.x());
         g.setTranslateY(t.y());
-        g.setEffect(new DropShadow(18, Color.web("#ff5d6c", 0.55)));
+        g.setEffect(new DropShadow(14, 0, 4, Color.web("#ff8fb5", 0.5)));
         g.setScaleX(0);
         g.setScaleY(0);
         targetNodes.put(t.id(), g);

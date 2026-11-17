@@ -95,45 +95,45 @@ public class SmokeTest {
             b.send(Protocol.LOGIN, "", "연홍", "");
             b.expect(Protocol.LOGIN_OK);
 
-            a.send(Protocol.ROOM_JOIN, "치이카와방", "", "");
-            b.send(Protocol.ROOM_JOIN, "치이카와방", "", "");
+            a.send(Protocol.ROOM_JOIN, "왁뿌방", "", "");
+            b.send(Protocol.ROOM_JOIN, "왁뿌방", "", "");
             Message users = a.expect(Protocol.USER_LIST);
             while (!users.getPayload().contains("연홍")) users = a.expect(Protocol.USER_LIST);
             check(users.getPayload().equals("민주,연홍"), "방 참여자 목록");
 
-            a.send(Protocol.CHAT, "치이카와방", "가짜이름", "안녕 | 반가워");
+            a.send(Protocol.CHAT, "왁뿌방", "가짜이름", "안녕 | 반가워");
             Message chat = b.expect(Protocol.CHAT);
             check(chat.getSender().equals("민주") && chat.getPayload().equals("안녕 | 반가워"), "채팅 중계 (보낸사람은 서버가 채움)");
 
-            b.send(Protocol.EMOJI, "치이카와방", "", "0");
-            check(b.expect(Protocol.ERROR).getPayload().contains("뽑지 않은"), "도감에 없는 인형 이모티콘 거부");
+            b.send(Protocol.EMOJI, "왁뿌방", "", "0");
+            check(b.expect(Protocol.ERROR).getPayload().contains("뽑지 않은"), "도감에 없는 왁뿌 이모티콘 거부");
 
-            a.send(Protocol.MACHINE, "치이카와방", "", "");
-            String[] dolls = a.expect(Protocol.MACHINE).getPayload().split(",");
-            int[] perKind = new int[common.DollCatalog.size()];
-            for (String d : dolls) perKind[Integer.parseInt(d.split(":")[1])]++;
-            check(java.util.Arrays.stream(perKind).allMatch(c -> c >= 2 && c <= 3), "기계 안에 6종이 2~3개씩 (" + dolls.length + "개)");
+            a.send(Protocol.MACHINE, "왁뿌방", "", "");
+            String[] toys = a.expect(Protocol.MACHINE).getPayload().split(",");
+            int[] perKind = new int[common.ToyCatalog.size()];
+            for (String d : toys) perKind[Integer.parseInt(d.split(":")[1])]++;
+            check(java.util.Arrays.stream(perKind).allMatch(c -> c >= 2 && c <= 3), "기계 안에 6종이 2~3개씩 (" + toys.length + "개)");
 
-            a.send(Protocol.CLAW_PLAY, "치이카와방", "", "0");
+            a.send(Protocol.CLAW_PLAY, "왁뿌방", "", "0");
             check(a.expect(Protocol.CLAW_RESULT).getPayload().equals("MISS:-1"), "배출구 위에서 내리면 빈손");
 
-            String[] first = dolls[0].split(":");
-            a.send(Protocol.CLAW_PLAY, "치이카와방", "", first[2]);
+            String[] first = toys[0].split(":");
+            a.send(Protocol.CLAW_PLAY, "왁뿌방", "", first[2]);
             Message result = a.expect(Protocol.CLAW_RESULT);
-            check(result.getPayload().matches("WIN:\\d+:\\d+:NEW"), "인형 위에서 내리면 성공: " + result.getPayload());
-            int dollId = Integer.parseInt(result.getPayload().split(":")[2]);
+            check(result.getPayload().matches("WIN:\\d+:\\d+:NEW"), "왁뿌볼 위에서 내리면 성공: " + result.getPayload());
+            int toyId = Integer.parseInt(result.getPayload().split(":")[2]);
             Message dex = a.expect(Protocol.COLLECTION);
             while (!dex.getPayload().startsWith("2:")) dex = a.expect(Protocol.COLLECTION);
-            check(dex.getPayload().equals("2:1:" + dollId + "x1"), "도감 갱신 " + dex.getPayload());
+            check(dex.getPayload().equals("2:1:" + toyId + "x1"), "도감 갱신 " + dex.getPayload());
             String takenUid = result.getPayload().split(":")[1];
-            check(b.expect(Protocol.MACHINE_UPDATE).getPayload().startsWith(takenUid + ";"), "같은 방 기계에서 인형이 빠지고 새 인형 채움");
-            check(b.expect(Protocol.CLAW_NEWS).getPayload().equals(String.valueOf(dollId)), "같은 방에 획득 소식");
+            check(b.expect(Protocol.MACHINE_UPDATE).getPayload().startsWith(takenUid + ";"), "같은 방 기계에서 왁뿌볼이 빠지고 새 왁뿌볼 채움");
+            check(b.expect(Protocol.CLAW_NEWS).getPayload().equals(String.valueOf(toyId)), "같은 방에 획득 소식");
 
-            a.send(Protocol.EMOJI, "치이카와방", "", String.valueOf(dollId));
-            check(b.expect(Protocol.EMOJI).getPayload().equals(String.valueOf(dollId)), "뽑은 인형 이모티콘 전송");
+            a.send(Protocol.EMOJI, "왁뿌방", "", String.valueOf(toyId));
+            check(b.expect(Protocol.EMOJI).getPayload().equals(String.valueOf(toyId)), "뽑은 왁뿌 이모티콘 전송");
 
             // 화살 게임: 서버 판정이 공용 궤적 계산과 일치하는지
-            a.send(Protocol.ARROW_START, "치이카와방", "", "");
+            a.send(Protocol.ARROW_START, "왁뿌방", "", "");
             String[] layout = b.expect(Protocol.ARROW_START).getPayload().split(";");
             java.util.List<common.ArrowPhysics.Box> boxes = java.util.Arrays.stream(layout[1].split(",")).map(common.ArrowPhysics.Box::decode).toList();
             java.util.List<common.ArrowPhysics.Target> targets = java.util.Arrays.stream(layout[2].split(",")).map(common.ArrowPhysics.Target::decode).toList();
@@ -144,15 +144,15 @@ public class SmokeTest {
             }
             check(hitAngle > 0, "맞는 각도 찾기: " + hitAngle / 10.0 + "도");
             common.ArrowPhysics.Shot expected = common.ArrowPhysics.trace(hitAngle / 10.0, boxes, targets);
-            a.send(Protocol.ARROW_SHOOT, "치이카와방", "", String.valueOf(hitAngle));
+            a.send(Protocol.ARROW_SHOOT, "왁뿌방", "", String.valueOf(hitAngle));
             Message shot = b.expect(Protocol.ARROW_SHOT);
             check(shot.getSender().equals("민주") && shot.getPayload().equals(hitAngle + ":" + expected.hit().id() + ":" + expected.score()),
                     "서버 판정 = 클라이언트 계산 (" + shot.getPayload() + ")");
             check(b.expect(Protocol.ARROW_TARGET) != null, "맞힌 표적 대신 새 표적");
-            b.send(Protocol.TYPING_START, "치이카와방", "", "");
+            b.send(Protocol.TYPING_START, "왁뿌방", "", "");
             check(b.expect(Protocol.ERROR).getPayload().contains("진행 중"), "게임 중에는 다른 게임 시작 불가");
 
-            check(Files.readString(dataFile, StandardCharsets.UTF_8).contains("민주=2:1:" + dollId + "x1"), "도감 파일 저장");
+            check(Files.readString(dataFile, StandardCharsets.UTF_8).contains("민주=2:1:" + toyId + "x1"), "도감 파일 저장");
         }
         System.out.println("모든 점검 통과");
         System.exit(0);

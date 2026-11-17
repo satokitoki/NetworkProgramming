@@ -23,7 +23,7 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 /**
- * JavaFX 앱. 화면 전환(로그인 → 채팅 ↔ 인형뽑기)과 알림(토스트)을 맡는다.
+ * JavaFX 앱. 화면 전환(로그인 → 채팅 ↔ 왁뿌 뽑기)과 알림(토스트)을 맡는다.
  */
 public class ChatApp extends Application {
     private final StackPane root = new StackPane();
@@ -59,7 +59,7 @@ public class ChatApp extends Application {
         Scene scene = new Scene(root, 1180, 780);
         scene.getStylesheets().add(getClass().getResource("/client/app.css").toExternalForm());
         stage.setScene(scene);
-        stage.setTitle("치이카와톡");
+        stage.setTitle("왁뿌셔뿌셔");
         stage.setMinWidth(1000);
         stage.setMinHeight(720);
         showLogin(null);
@@ -112,7 +112,7 @@ public class ChatApp extends Application {
         session.setGameListener(this::onGameMessage);
         clawView = null;
         swap(mainView);
-        stage.setTitle("치이카와톡 — " + session.nickname());
+        stage.setTitle("왁뿌셔뿌셔 — " + session.nickname());
 
         // 다른 사람이 만든 방이 목록에 보이도록 주기적으로 새로 받는다
         if (roomPoll != null) roomPoll.stop();

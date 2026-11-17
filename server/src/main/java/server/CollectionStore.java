@@ -10,9 +10,9 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * 사용자별 인형 도감을 파일에 저장한다. 서버를 껐다 켜도 도감이 남는다.
+ * 사용자별 왁뿌볼 도감을 파일에 저장한다. 서버를 껐다 켜도 도감이 남는다.
  * 파일 형식 (한 줄에 한 명):  닉네임=뽑기횟수:성공횟수:종류x개수,...
- * 예)  민주=5:3:0x2,4x1   (치이카와 2개, 모몽가 1개)
+ * 예)  민주=5:3:0x2,4x1   (딸기 왁뿌볼 2개, 솜사탕 구름 1개)
  * 여러 스레드가 동시에 부르므로 모든 메서드를 synchronized로 한다.
  */
 public class CollectionStore {
@@ -20,12 +20,12 @@ public class CollectionStore {
     public static class Record {
         int plays;
         int wins;
-        final TreeMap<Integer, Integer> dolls = new TreeMap<>();   // 종류 → 개수
+        final TreeMap<Integer, Integer> toys = new TreeMap<>();   // 종류 → 개수
 
         /** 프로토콜로 보낼 문자열. 예) 5:3:0x2,4x1 */
         public String encode() {
             List<String> items = new ArrayList<>();
-            dolls.forEach((kind, count) -> items.add(kind + "x" + count));
+            toys.forEach((kind, count) -> items.add(kind + "x" + count));
             return plays + ":" + wins + ":" + String.join(",", items);
         }
 
@@ -38,7 +38,7 @@ public class CollectionStore {
                 for (String item : parts[2].split(",")) {
                     if (item.isBlank()) continue;
                     String[] kc = item.trim().split("x");
-                    r.dolls.merge(Integer.parseInt(kc[0]), kc.length > 1 ? Integer.parseInt(kc[1]) : 1, Integer::sum);
+                    r.toys.merge(Integer.parseInt(kc[0]), kc.length > 1 ? Integer.parseInt(kc[1]) : 1, Integer::sum);
                 }
             }
             return r;
@@ -53,23 +53,23 @@ public class CollectionStore {
         load();
     }
 
-    /** 뽑기 결과를 기록한다. dollId가 -1이면 실패. 처음 얻은 인형이면 true. */
-    public synchronized boolean recordPlay(String nickname, int dollId) {
+    /** 뽑기 결과를 기록한다. toyId가 -1이면 실패. 처음 얻은 왁뿌볼이면 true. */
+    public synchronized boolean recordPlay(String nickname, int toyId) {
         Record r = records.computeIfAbsent(nickname, k -> new Record());
         r.plays++;
         boolean isNew = false;
-        if (dollId >= 0) {
+        if (toyId >= 0) {
             r.wins++;
-            isNew = !r.dolls.containsKey(dollId);
-            r.dolls.merge(dollId, 1, Integer::sum);
+            isNew = !r.toys.containsKey(toyId);
+            r.toys.merge(toyId, 1, Integer::sum);
         }
         save();
         return isNew;
     }
 
-    public synchronized boolean owns(String nickname, int dollId) {
+    public synchronized boolean owns(String nickname, int toyId) {
         Record r = records.get(nickname);
-        return r != null && r.dolls.containsKey(dollId);
+        return r != null && r.toys.containsKey(toyId);
     }
 
     /** 프로토콜로 보낼 도감 문자열 */

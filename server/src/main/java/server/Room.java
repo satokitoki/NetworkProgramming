@@ -27,12 +27,12 @@ public class Room {
         }
     }
 
-    // ----- 인형뽑기: 방 사람들이 같이 쓰는 기계 -----
+    // ----- 왁뿌 뽑기: 방 사람들이 같이 쓰는 기계 -----
     private final ClawMachine clawMachine = new ClawMachine(new java.util.Random());
 
     public ClawMachine getClawMachine() { return clawMachine; }
 
-    // ----- 풀뽑기 타자 퀴즈 -----
+    // ----- 왁스 깨기 타자 퀴즈 -----
     private TypingGame typingGame;
 
     /** 새 타자 퀴즈를 시작한다. 다른 게임이 진행 중이거나 인원이 모자라면 null. */

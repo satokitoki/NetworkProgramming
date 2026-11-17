@@ -1,6 +1,6 @@
 package server;
 
-import common.DollCatalog;
+import common.ToyCatalog;
 import common.Message;
 import common.Protocol;
 
@@ -145,25 +145,25 @@ public class ClientHandler implements Runnable {
         return room;
     }
 
-    /** 이모티콘은 내 도감에 있는 인형 번호만 보낼 수 있다. */
+    /** 이모티콘은 내 도감에 있는 왁뿌볼 번호만 보낼 수 있다. */
     private void handleEmoji(Message msg) {
         Room room = myRoom(msg.getRoom());
         if (room == null) return;
-        int dollId;
+        int toyId;
         try {
-            dollId = Integer.parseInt(msg.getPayload().trim());
+            toyId = Integer.parseInt(msg.getPayload().trim());
         } catch (NumberFormatException e) {
             send(new Message(Protocol.ERROR, msg.getRoom(), "", "이모티콘 번호가 올바르지 않습니다."));
             return;
         }
-        if (!server.getCollections().owns(nickname, dollId)) {
-            send(new Message(Protocol.ERROR, msg.getRoom(), "", "아직 뽑지 않은 인형은 이모티콘으로 쓸 수 없습니다."));
+        if (!server.getCollections().owns(nickname, toyId)) {
+            send(new Message(Protocol.ERROR, msg.getRoom(), "", "아직 뽑지 않은 왁뿌볼은 이모티콘으로 쓸 수 없습니다."));
             return;
         }
-        room.broadcast(new Message(Protocol.EMOJI, msg.getRoom(), nickname, String.valueOf(dollId)));
+        room.broadcast(new Message(Protocol.EMOJI, msg.getRoom(), nickname, String.valueOf(toyId)));
     }
 
-    // ===== 인형뽑기 =====
+    // ===== 왁뿌 뽑기 =====
 
     /** 방에 안 들어가 있을 때 쓰는 나만의 기계 */
     private ClawMachine personalMachine;
@@ -218,7 +218,7 @@ public class ClientHandler implements Runnable {
         String update = outcome.touched().uid() + ";" + outcome.added().encode();
         Room room = roomName.isBlank() ? null : server.getRoomManager().get(roomName);
         if (room != null) {
-            // 같은 기계를 보는 모두에게 인형이 바뀐 것을 알리고, 획득 소식을 채팅에 띄운다
+            // 같은 기계를 보는 모두에게 왁뿌볼이 바뀐 것을 알리고, 획득 소식을 채팅에 띄운다
             room.broadcast(new Message(Protocol.MACHINE_UPDATE, roomName, nickname, update));
             room.broadcast(new Message(Protocol.CLAW_NEWS, roomName, nickname, String.valueOf(kind)));
         } else {
@@ -264,7 +264,7 @@ public class ClientHandler implements Runnable {
         game.shoot(this, angle);
     }
 
-    // ===== 풀뽑기 타자 퀴즈 =====
+    // ===== 왁스 깨기 타자 퀴즈 =====
 
     private void handleTypingStart(String roomName) {
         Room room = myRoom(roomName);

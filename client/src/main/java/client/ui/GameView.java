@@ -152,7 +152,8 @@ public abstract class GameView extends BorderPane {
         stage.setEffect(dim);
         new Timeline(new KeyFrame(Anim.ms(320),
                 new KeyValue(blur.radiusProperty(), amount * 12, Anim.EASE_OUT),
-                new KeyValue(dim.brightnessProperty(), -amount * 0.35, Anim.EASE_OUT))).play();
+                new KeyValue(dim.brightnessProperty(), amount * 0.25, Anim.EASE_OUT),
+                new KeyValue(dim.saturationProperty(), -amount * 0.2, Anim.EASE_OUT))).play();
     }
 
     private void showOverlay(Node content) {

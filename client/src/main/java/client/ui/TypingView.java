@@ -10,6 +10,7 @@ import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
+import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.effect.DropShadow;
@@ -36,12 +37,13 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * 풀뽑기 타자 퀴즈 (한컴타자연습 '산성비' 방식).
- * 서버가 심은 단어(풀 씨앗)가 하늘에서 떨어진다. 땅에 닿기 전에 정확히 입력하면 뽑고 1점.
+ * 왁스 깨기 타자 퀴즈 (한컴타자연습 '산성비' 방식).
+ * 서버가 보낸 단어가 하늘에서 떨어진다. 땅에 닿기 전에 정확히 입력하면 뽑고 1점.
  * 같은 단어는 먼저 친 사람만 점수를 얻는다 (서버 판정).
  */
 public class TypingView extends GameView {
     private static final double FW = 1080, FH = 560, GROUND = FH - 92;
+    private static final int ToyCatalog_SIZE = common.ToyCatalog.size();
 
     private final Pane field = new Pane();
     private final Pane wordLayer = new Pane();
@@ -64,8 +66,8 @@ public class TypingView extends GameView {
             rest.getStyleClass().add("word-rest");
             rest.setText(word);
             TextFlow flow = new TextFlow(typed, rest);
-            Circle seed = new Circle(4, Color.web("#7bd88f"));
-            HBox content = new HBox(7, seed, flow);
+            javafx.scene.image.ImageView ball = ToyArt.view(Math.floorMod(id * 7, ToyCatalog_SIZE), 34);
+            HBox content = new HBox(6, ball, flow);
             content.setAlignment(Pos.CENTER);
             chip = new StackPane(content);
             chip.getStyleClass().add("word-chip");
@@ -82,7 +84,7 @@ public class TypingView extends GameView {
     }
 
     public TypingView(Session session, Runnable onBack) {
-        super(session, "풀뽑기 타자 퀴즈", onBack);
+        super(session, "왁스 깨기 타자 퀴즈", onBack);
         buildField();
 
         input.setPromptText("떨어지는 단어를 입력하고 Enter");
@@ -102,8 +104,8 @@ public class TypingView extends GameView {
         board.getChildren().add(input);
         stage.getChildren().add(board);
 
-        showLobby("풀뽑기 타자 퀴즈",
-                "하늘에서 풀 씨앗(단어)이 떨어져요.\n땅에 닿기 전에 똑같이 입력하고 Enter를 누르면 뽑을 수 있어요.\n"
+        showLobby("왁스 깨기 타자 퀴즈",
+                "하늘에서 단어가 적힌 왁뿌볼이 떨어져요.\n바닥에 닿기 전에 똑같이 입력하고 Enter를 누르면 '파삭' 깨져요.\n"
                         + "같은 단어는 먼저 친 사람이 1점! 제한 시간이 끝나면 점수가 가장 높은 사람이 우승해요.\n(2명 이상일 때 시작할 수 있어요)",
                 session::startTypingGame);
     }
@@ -165,24 +167,28 @@ public class TypingView extends GameView {
         d.fall.play();
     }
 
-    /** 누군가 뽑았다: 위로 쏙 뽑혀 올라가며 사라진다 */
+    /** 누군가 깼다: 왁스가 파삭 깨지며 조각이 튄다 */
     private void pluck(int id, String who) {
         Drop d = drops.remove(id);
         if (d == null) return;
         if (d.fall != null) d.fall.stop();
         Color c = Theme.avatarColor(who);
-        d.chip.getStyleClass().add("word-chip-hit");
+        double cx = d.chip.getLayoutX() + d.chip.getWidth() / 2, cy = d.chip.getLayoutY() + d.chip.getHeight() / 2;
+        WaxBurst.burst(wordLayer, cx, cy, ToyArt.color(Math.floorMod(id * 7, ToyCatalog_SIZE)), 46);
+        SoundFx.crack();
         Label tag = new Label("+1 " + who);
         tag.getStyleClass().add("float-score");
-        tag.setTextFill(c.brighter());
+        tag.setTextFill(c.deriveColor(0, 1.2, 0.72, 1));
         tag.setLayoutX(d.chip.getLayoutX());
         tag.setLayoutY(d.chip.getLayoutY() - 26);
         wordLayer.getChildren().add(tag);
         Timeline t = new Timeline(
-                new KeyFrame(Anim.ms(120), new KeyValue(d.chip.scaleXProperty(), 1.15, Anim.EASE_OUT),
-                        new KeyValue(d.chip.scaleYProperty(), 1.15, Anim.EASE_OUT)),
-                new KeyFrame(Anim.ms(520), new KeyValue(d.chip.translateYProperty(), -60, Anim.EASE_IN),
-                        new KeyValue(d.chip.opacityProperty(), 0, Anim.EASE_IN),
+                new KeyFrame(Anim.ms(90), new KeyValue(d.chip.scaleXProperty(), 1.25, Anim.EASE_OUT),
+                        new KeyValue(d.chip.scaleYProperty(), 0.8, Anim.EASE_OUT)),
+                new KeyFrame(Anim.ms(220), new KeyValue(d.chip.scaleXProperty(), 1.5, Anim.EASE_IN),
+                        new KeyValue(d.chip.scaleYProperty(), 1.5, Anim.EASE_IN),
+                        new KeyValue(d.chip.opacityProperty(), 0, Anim.EASE_IN)),
+                new KeyFrame(Anim.ms(520),
                         new KeyValue(tag.translateYProperty(), -40, Anim.EASE_OUT)),
                 new KeyFrame(Anim.ms(900), new KeyValue(tag.opacityProperty(), 0)));
         t.setOnFinished(e -> wordLayer.getChildren().removeAll(d.chip, tag));
@@ -190,7 +196,7 @@ public class TypingView extends GameView {
         if (who.equals(session.nickname())) flashInput("typing-input-good");
     }
 
-    /** 아무도 못 뽑았다: 땅에 닿아 시든다 */
+    /** 아무도 못 깼다: 바닥에 닿아 말랑하게 찌그러진다 */
     private void wilt(int id) {
         Drop d = drops.remove(id);
         if (d != null) wiltNode(d);
@@ -199,10 +205,11 @@ public class TypingView extends GameView {
     private void wiltNode(Drop d) {
         if (d.fall != null) d.fall.stop();
         d.chip.getStyleClass().add("word-chip-wilt");
-        Timeline t = new Timeline(new KeyFrame(Anim.ms(600),
-                new KeyValue(d.chip.opacityProperty(), 0, Anim.EASE_IN),
-                new KeyValue(d.chip.scaleYProperty(), 0.6, Anim.EASE_IN),
-                new KeyValue(d.chip.translateYProperty(), 14, Anim.EASE_IN)));
+        Timeline t = new Timeline(
+                new KeyFrame(Anim.ms(160), new KeyValue(d.chip.scaleYProperty(), 0.6, Anim.EASE_OUT),
+                        new KeyValue(d.chip.scaleXProperty(), 1.2, Anim.EASE_OUT),
+                        new KeyValue(d.chip.translateYProperty(), 10, Anim.EASE_OUT)),
+                new KeyFrame(Anim.ms(700), new KeyValue(d.chip.opacityProperty(), 0, Anim.EASE_IN)));
         t.setOnFinished(e -> wordLayer.getChildren().remove(d.chip));
         t.play();
     }
@@ -224,57 +231,88 @@ public class TypingView extends GameView {
         new Timeline(new KeyFrame(Anim.ms(450), e -> input.getStyleClass().remove(style))).play();
     }
 
-    // ===================== 배경: 밤하늘과 풀밭 =====================
+    // ===================== 배경: 파스텔 하늘과 사탕 언덕 =====================
 
     private void buildField() {
         field.setPrefSize(FW, FH);
         field.setMaxSize(FW, FH);
         Rectangle clip = new Rectangle(FW, FH);
-        clip.setArcWidth(40);
-        clip.setArcHeight(40);
+        clip.setArcWidth(44);
+        clip.setArcHeight(44);
         field.setClip(clip);
+        field.setEffect(new DropShadow(26, 0, 8, Color.web("#e7a9cb", 0.45)));
 
         Rectangle sky = new Rectangle(FW, FH);
         sky.setFill(new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#1b2140")), new Stop(0.7, Color.web("#2b2a55")), new Stop(1, Color.web("#3d3367"))));
-        Group stars = new Group();
+                new Stop(0, Color.web("#cfe9ff")), new Stop(0.6, Color.web("#f3e8ff")), new Stop(1, Color.web("#ffe3f0"))));
+        Circle sun = new Circle(FW - 120, 90, 44, Color.web("#fff3b8"));
+        sun.setEffect(new DropShadow(60, Color.web("#ffe08a", 0.9)));
+
         Random r = new Random(7);
-        for (int i = 0; i < 70; i++) {
-            Circle s = new Circle(r.nextDouble() * FW, r.nextDouble() * (GROUND - 80), 0.6 + r.nextDouble() * 1.3,
-                    Color.rgb(255, 255, 255, 0.25 + r.nextDouble() * 0.5));
-            stars.getChildren().add(s);
+        Group clouds = new Group();
+        for (int i = 0; i < 6; i++) {
+            Group cl = cloud(r.nextDouble() * FW, 40 + r.nextDouble() * 220, 0.6 + r.nextDouble() * 0.7);
+            clouds.getChildren().add(cl);
+            Timeline drift = new Timeline(
+                    new KeyFrame(Anim.ms(0), new KeyValue(cl.translateXProperty(), 0)),
+                    new KeyFrame(Anim.ms(9000 + r.nextInt(7000)), new KeyValue(cl.translateXProperty(), 40 + r.nextInt(50), javafx.animation.Interpolator.EASE_BOTH)));
+            drift.setAutoReverse(true);
+            drift.setCycleCount(Timeline.INDEFINITE);
+            drift.play();
+        }
+        Group sparkles = new Group();
+        for (int i = 0; i < 24; i++) {
+            Node star = ToyArt.star(r.nextDouble() * FW, r.nextDouble() * (GROUND - 90), 2 + r.nextDouble() * 3);
+            star.setOpacity(0.6);
+            ((javafx.scene.shape.Shape) star).setFill(Color.WHITE);
+            sparkles.getChildren().add(star);
             Timeline tw = new Timeline(
-                    new KeyFrame(Anim.ms(0), new KeyValue(s.opacityProperty(), 1)),
-                    new KeyFrame(Anim.ms(1200 + r.nextInt(2000)), new KeyValue(s.opacityProperty(), 0.25)));
+                    new KeyFrame(Anim.ms(0), new KeyValue(star.opacityProperty(), 0.9)),
+                    new KeyFrame(Anim.ms(900 + r.nextInt(1600)), new KeyValue(star.opacityProperty(), 0.15)));
             tw.setAutoReverse(true);
             tw.setCycleCount(Timeline.INDEFINITE);
             tw.play();
         }
-        Circle moon = new Circle(FW - 120, 86, 34, Color.web("#fff3c4"));
-        moon.setEffect(new DropShadow(50, Color.web("#fff3c4", 0.6)));
 
-        Path farHill = hill(GROUND - 30, 70, Color.web("#2f5a4a"));
-        Path nearHill = hill(GROUND + 4, 46, Color.web("#3f7d57"));
-        Rectangle soil = new Rectangle(0, GROUND + 40, FW, FH);
-        soil.setFill(Color.web("#3f7d57"));
+        Path farHill = hill(GROUND - 30, 70, Color.web("#c9f2e3"));
+        Path nearHill = hill(GROUND + 4, 46, Color.web("#a3e8cf"));
+        Rectangle ground = new Rectangle(0, GROUND + 40, FW, FH);
+        ground.setFill(Color.web("#a3e8cf"));
         Group grass = new Group();
-        for (int i = 0; i < 90; i++) {
-            double x = r.nextDouble() * FW, h = 8 + r.nextDouble() * 16;
-            CubicCurve blade = new CubicCurve(x, GROUND + 30, x - 2, GROUND + 30 - h / 2, x + 3, GROUND + 30 - h, x + 5 + r.nextDouble() * 4, GROUND + 26 - h);
+        for (int i = 0; i < 80; i++) {
+            double x = r.nextDouble() * FW, h = 8 + r.nextDouble() * 14;
+            CubicCurve blade = new CubicCurve(x, GROUND + 32, x - 2, GROUND + 32 - h / 2, x + 3, GROUND + 32 - h, x + 5 + r.nextDouble() * 4, GROUND + 28 - h);
             blade.setFill(null);
-            blade.setStroke(Color.web(r.nextBoolean() ? "#5fae6e" : "#77c47f", 0.9));
-            blade.setStrokeWidth(2.2);
+            blade.setStroke(Color.web(r.nextBoolean() ? "#7fd8b4" : "#8fe3c3"));
+            blade.setStrokeWidth(2.4);
             blade.setStrokeLineCap(StrokeLineCap.ROUND);
             grass.getChildren().add(blade);
         }
-        Group flowers = new Group();
-        for (int i = 0; i < 9; i++) {
-            double x = 40 + r.nextDouble() * (FW - 80), y = GROUND + 36 + r.nextDouble() * 30;
-            flowers.getChildren().addAll(new Ellipse(x, y, 4, 4), new Circle(x, y, 1.8, Color.web("#ffe08a")));
-            ((Ellipse) flowers.getChildren().get(flowers.getChildren().size() - 2)).setFill(Color.web(i % 2 == 0 ? "#ffb3c8" : "#ffffff"));
+        // 바닥에 흩어진 작은 왁뿌볼들
+        Group toys = new Group();
+        for (int i = 0; i < 7; i++) {
+            javafx.scene.image.ImageView t = ToyArt.view(i % ToyCatalog_SIZE, 30 + r.nextInt(14));
+            t.setLayoutX(40 + i * (FW - 80) / 7 + r.nextInt(40));
+            t.setLayoutY(GROUND + 46 + r.nextInt(26));
+            t.setRotate(r.nextInt(30) - 15);
+            toys.getChildren().add(t);
         }
 
-        field.getChildren().addAll(sky, stars, moon, farHill, wordLayer, nearHill, soil, grass, flowers);
+        field.getChildren().addAll(sky, sun, clouds, sparkles, farHill, wordLayer, nearHill, ground, grass, toys);
+    }
+
+    private static Group cloud(double x, double y, double scale) {
+        Group g = new Group();
+        for (double[] c : new double[][]{{0, 0, 26}, {28, -10, 30}, {58, 0, 24}, {30, 10, 26}}) {
+            Circle p = new Circle(c[0], c[1], c[2], Color.WHITE);
+            g.getChildren().add(p);
+        }
+        g.setOpacity(0.85);
+        g.setLayoutX(x);
+        g.setLayoutY(y);
+        g.setScaleX(scale);
+        g.setScaleY(scale);
+        return g;
     }
 
     private static Path hill(double y, double bump, Color color) {

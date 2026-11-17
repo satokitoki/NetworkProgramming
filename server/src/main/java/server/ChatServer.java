@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 치이카와톡 서버의 시작점.
+ * 왁뿌셔뿌셔 서버의 시작점.
  * 1) 포트를 열고 기다린다.
  * 2) 클라이언트가 접속할 때마다 ClientHandler 스레드를 하나 만든다.
  * 여러 스레드가 동시에 쓰므로 공용 자료구조는 ConcurrentHashMap을 쓴다.

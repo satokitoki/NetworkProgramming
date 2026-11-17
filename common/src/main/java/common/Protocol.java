@@ -31,7 +31,7 @@ public final class Protocol {
     // ----- 대화 -----
     /** C→S→방  CHAT|방이름|닉네임|내용 */
     public static final String CHAT = "CHAT";
-    /** C→S→방  EMOJI|방이름|닉네임|인형번호  (내 도감에 있는 인형만 이모티콘으로 보낼 수 있다) */
+    /** C→S→방  EMOJI|방이름|닉네임|왁뿌볼번호  (내 도감에 있는 왁뿌볼만 이모티콘으로 보낼 수 있다) */
     public static final String EMOJI = "EMOJI";
     /** S→방  SYSTEM|방이름||안내문 (입장·퇴장 알림 등) */
     public static final String SYSTEM = "SYSTEM";
@@ -44,24 +44,24 @@ public final class Protocol {
     /** S→C  ERROR|||이유 */
     public static final String ERROR = "ERROR";
 
-    // ----- 게임: 인형뽑기 (집게) -----
-    // 기계 안 인형 배치와 성공 여부는 서버가 정한다. 같은 방 사람들은 기계 하나를 같이 쓴다.
+    // ----- 게임: 왁뿌 뽑기 (집게) -----
+    // 기계 안 왁뿌볼 배치와 성공 여부는 서버가 정한다. 같은 방 사람들은 기계 하나를 같이 쓴다.
     // 방이름이 비어 있으면 나 혼자 쓰는 기계다.
-    // 좌표: x는 기계 왼쪽 0 ~ 오른쪽 1000, 깊이는 뒤 0 ~ 앞 1000. 인형 = 번호:인형종류:x:깊이
+    // 좌표: x는 기계 왼쪽 0 ~ 오른쪽 1000, 깊이는 뒤 0 ~ 앞 1000. 왁뿌볼 = 번호:왁뿌볼종류:x:깊이
     /** C→S  MACHINE|방이름||   /  S→C  MACHINE|방이름||12:0:540:730,13:2:610:300,...  (기계 전체 상태) */
     public static final String MACHINE = "MACHINE";
-    /** S→방  MACHINE_UPDATE|방이름|뽑은사람|빠진번호;새인형   예) 12;17:1:610:300  (누가 뽑아서 인형이 바뀜) */
+    /** S→방  MACHINE_UPDATE|방이름|뽑은사람|빠진번호;새왁뿌볼   예) 12;17:1:610:300  (누가 뽑아서 왁뿌볼이 바뀜) */
     public static final String MACHINE_UPDATE = "MACHINE_UPDATE";
     /** C→S  CLAW_PLAY|방이름||집게x   (집게를 내린 위치) */
     public static final String CLAW_PLAY = "CLAW_PLAY";
-    /** S→C  CLAW_RESULT|방이름|닉네임|WIN:인형번호:종류:NEW  또는  WIN:인형번호:종류:DUP  또는  MISS:인형번호 (못 닿았으면 -1) */
+    /** S→C  CLAW_RESULT|방이름|닉네임|WIN:왁뿌볼번호:종류:NEW  또는  WIN:왁뿌볼번호:종류:DUP  또는  MISS:왁뿌볼번호 (못 닿았으면 -1) */
     public static final String CLAW_RESULT = "CLAW_RESULT";
-    /** S→방  CLAW_NEWS|방이름|닉네임|종류   (같은 방 사람이 인형을 뽑았다는 소식) */
+    /** S→방  CLAW_NEWS|방이름|닉네임|종류   (같은 방 사람이 왁뿌볼을 뽑았다는 소식) */
     public static final String CLAW_NEWS = "CLAW_NEWS";
     /** C→S  COLLECTION|||   /  S→C  COLLECTION||닉네임|뽑기횟수:성공횟수:종류x개수,...  (예: 3:2:0x1,4x1) */
     public static final String COLLECTION = "COLLECTION";
 
-    // ----- 게임: 풀뽑기 타자 퀴즈 -----
+    // ----- 게임: 왁스 깨기 타자 퀴즈 -----
     /** C→S  TYPING_START|방이름||   /  S→방  TYPING_START|방이름|시작한사람|제한시간초,단어수명초 (예: 60,8) */
     public static final String TYPING_START = "TYPING_START";
     /** S→방  TYPING_WORD|방이름||번호:단어   (새 풀이 자랐다. 화면에 띄우고 수명 동안 떨어지거나 자라게 그린다) */

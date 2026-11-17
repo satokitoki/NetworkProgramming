@@ -28,18 +28,18 @@ public class Session {
     /** 채팅창에 보여줄 한 줄 */
     public enum Kind { CHAT, SYSTEM, EMOJI, NEWS, FORTUNE }
 
-    public record ChatItem(Kind kind, String sender, String text, int dollId, boolean mine, LocalTime time) {}
+    public record ChatItem(Kind kind, String sender, String text, int toyId, boolean mine, LocalTime time) {}
 
-    /** 뽑기 결과. uid는 기계 안 인형 번호(-1이면 아무것도 못 집음), kind는 인형 종류. */
+    /** 뽑기 결과. uid는 기계 안 왁뿌볼 번호(-1이면 아무것도 못 집음), kind는 왁뿌볼 종류. */
     public record ClawResult(boolean win, int uid, int kind, boolean isNew) {}
 
-    /** 기계 안 인형 하나. x: 0~1000, depth: 뒤 0 ~ 앞 1000 */
-    public record MachineDoll(int uid, int kind, int x, int depth) {}
+    /** 기계 안 왁뿌볼 하나. x: 0~1000, depth: 뒤 0 ~ 앞 1000 */
+    public record MachineToy(int uid, int kind, int x, int depth) {}
 
-    /** 인형뽑기 기계 소식을 받는 쪽 (ClawView) */
+    /** 왁뿌 뽑기 기계 소식을 받는 쪽 (ClawView) */
     public interface MachineListener {
-        void snapshot(String room, java.util.List<MachineDoll> dolls);
-        void update(String room, String by, int removedUid, MachineDoll added);
+        void snapshot(String room, java.util.List<MachineToy> toys);
+        void update(String room, String by, int removedUid, MachineToy added);
     }
 
     /** 들어가 있는 방 하나의 상태 */
@@ -63,8 +63,8 @@ public class Session {
     public final StringProperty currentRoom = new SimpleStringProperty("");
 
     /** 도감: 가진 종류, 종류별 개수 */
-    public final ObservableSet<Integer> ownedDolls = FXCollections.observableSet();
-    public final javafx.collections.ObservableMap<Integer, Integer> dollCounts = FXCollections.observableHashMap();
+    public final ObservableSet<Integer> ownedToys = FXCollections.observableSet();
+    public final javafx.collections.ObservableMap<Integer, Integer> toyCounts = FXCollections.observableHashMap();
     public final IntegerProperty plays = new SimpleIntegerProperty();
     public final IntegerProperty wins = new SimpleIntegerProperty();
 
@@ -122,8 +122,8 @@ public class Session {
         if (!text.isBlank() && hasRoom()) send(Protocol.CHAT, currentRoom.get(), "", text);
     }
 
-    public void sendEmoji(int dollId) {
-        if (hasRoom()) send(Protocol.EMOJI, currentRoom.get(), "", String.valueOf(dollId));
+    public void sendEmoji(int toyId) {
+        if (hasRoom()) send(Protocol.EMOJI, currentRoom.get(), "", String.valueOf(toyId));
     }
 
     public void requestFortune() {
@@ -176,8 +176,8 @@ public class Session {
             case Protocol.CLAW_NEWS -> {
                 int id = parseInt(m.getPayload());
                 add(m, Kind.NEWS, "", id);
-                if (!m.getSender().equals(nickname) && common.DollCatalog.isValid(id)) {
-                    noticeListener.accept(m.getSender() + "님이 " + common.DollCatalog.get(id).name() + " 인형을 뽑았어요!");
+                if (!m.getSender().equals(nickname) && common.ToyCatalog.isValid(id)) {
+                    noticeListener.accept(m.getSender() + "님이 " + common.ToyCatalog.withObject(common.ToyCatalog.get(id).name()) + " 뽑았어요!");
                 }
             }
             case Protocol.CLAW_RESULT -> clawListener.accept(parseClaw(m.getPayload()));
@@ -200,9 +200,9 @@ public class Session {
         }
     }
 
-    private void add(Message m, Kind kind, String text, int dollId) {
+    private void add(Message m, Kind kind, String text, int toyId) {
         withRoom(m, r -> {
-            r.items.add(new ChatItem(kind, m.getSender(), text, dollId,
+            r.items.add(new ChatItem(kind, m.getSender(), text, toyId,
                     m.getSender().equals(nickname), LocalTime.now()));
             if (!r.name.equals(currentRoom.get())) r.unread.set(r.unread.get() + 1);
         });
@@ -223,12 +223,12 @@ public class Session {
     }
 
     /** 예) 12:3:540:730 */
-    private static MachineDoll parseDoll(String text) {
+    private static MachineToy parseDoll(String text) {
         String[] p = text.split(":");
-        return new MachineDoll(parseInt(p[0]), parseInt(p[1]), parseInt(p[2]), parseInt(p[3]));
+        return new MachineToy(parseInt(p[0]), parseInt(p[1]), parseInt(p[2]), parseInt(p[3]));
     }
 
-    /** 예) 5:3:0x2,4x1 → 뽑기 5번, 성공 3번, 치이카와 2개, 모몽가 1개 */
+    /** 예) 5:3:0x2,4x1 → 뽑기 5번, 성공 3번, 딸기 왁뿌볼 2개, 솜사탕 구름 1개 */
     private void applyCollection(String payload) {
         String[] p = payload.split(":", 3);
         if (p.length < 2) return;
@@ -238,8 +238,8 @@ public class Session {
             for (String item : split(p[2])) {
                 String[] kc = item.split("x");
                 int kind = parseInt(kc[0]);
-                dollCounts.put(kind, kc.length > 1 ? parseInt(kc[1]) : 1);
-                ownedDolls.add(kind);
+                toyCounts.put(kind, kc.length > 1 ? parseInt(kc[1]) : 1);
+                ownedToys.add(kind);
             }
         }
     }
