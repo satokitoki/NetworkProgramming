@@ -71,6 +71,7 @@ public class Session {
     private final Map<String, RoomState> roomsByName = new HashMap<>();
     private Consumer<ClawResult> clawListener = r -> {};
     private MachineListener machineListener;
+    private Consumer<Message> gameListener = m -> {};
     private Consumer<String> noticeListener = s -> {};
     private Consumer<String> loginListener = s -> {};
 
@@ -80,6 +81,8 @@ public class Session {
 
     public void setClawListener(Consumer<ClawResult> l) { clawListener = l; }
     public void setMachineListener(MachineListener l) { machineListener = l; }
+    /** 화살 게임, 타자 퀴즈 메시지(ARROW_*, TYPING_*)를 그대로 받는다 */
+    public void setGameListener(Consumer<Message> l) { gameListener = l; }
     /** 잠깐 띄웠다 사라지는 알림 (오류, 다른 사람의 획득 소식 등) */
     public void setNoticeListener(Consumer<String> l) { noticeListener = l; }
     /** 로그인 결과: 성공이면 null, 실패면 이유 */
@@ -133,6 +136,19 @@ public class Session {
     /** 집게를 x(0~1000)에 내린다. 결과는 clawListener로 온다. */
     public void playClaw(String room, int x) { send(Protocol.CLAW_PLAY, room, "", String.valueOf(x)); }
 
+    public void startArrowGame() { if (hasRoom()) send(Protocol.ARROW_START, currentRoom.get(), "", ""); }
+
+    /** angle은 도 단위 (90 = 바로 위) */
+    public void shootArrow(double angle) {
+        if (hasRoom()) send(Protocol.ARROW_SHOOT, currentRoom.get(), "", String.valueOf(Math.round(angle * 10)));
+    }
+
+    public void startTypingGame() { if (hasRoom()) send(Protocol.TYPING_START, currentRoom.get(), "", ""); }
+
+    public void sendTypingAnswer(String word) {
+        if (hasRoom() && !word.isBlank()) send(Protocol.TYPING_ANSWER, currentRoom.get(), "", word.trim());
+    }
+
     public RoomState room(String name) { return roomsByName.get(name); }
 
     public boolean hasRoom() { return roomsByName.containsKey(currentRoom.get()); }
@@ -178,7 +194,9 @@ public class Session {
             }
             case Protocol.COLLECTION -> applyCollection(m.getPayload());
             case Protocol.ERROR -> noticeListener.accept(m.getPayload());
-            default -> { /* 아직 화면이 없는 기능(타자 퀴즈 등)은 무시. 안내는 SYSTEM으로 온다. */ }
+            default -> {
+                if (m.getType().startsWith("ARROW_") || m.getType().startsWith("TYPING_")) gameListener.accept(m);
+            }
         }
     }
 

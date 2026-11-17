@@ -47,9 +47,25 @@ public class Room {
 
     public synchronized TypingGame getTypingGame() { return typingGame; }
 
+    // ----- 화살 표적 게임 -----
+    private ArrowGame arrowGame;
+
+    /** 새 화살 게임을 시작한다. 다른 게임이 진행 중이거나 인원이 모자라면 null. */
+    public synchronized ArrowGame startArrowGame(String starter) {
+        if (isGameRunning()) return null;
+        if (members.size() < ArrowGame.MIN_PLAYERS) return null;
+        List<String> players = members.stream().map(ClientHandler::getNickname).toList();
+        arrowGame = new ArrowGame(this, players);
+        arrowGame.start(starter);
+        return arrowGame;
+    }
+
+    public synchronized ArrowGame getArrowGame() { return arrowGame; }
+
     /** 한 방에서는 한 번에 게임 하나만 한다. */
     public synchronized boolean isGameRunning() {
-        return typingGame != null && typingGame.isRunning();
+        return (typingGame != null && typingGame.isRunning())
+                || (arrowGame != null && arrowGame.isRunning());
     }
 
     public int memberCount() { return members.size(); }

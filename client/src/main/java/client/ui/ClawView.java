@@ -133,7 +133,7 @@ public class ClawView extends BorderPane {
         setCenter(body);
 
         machine.setStatusListener(status::setText);
-        machine.setRevealedListener(r -> sync(r.kind()));
+        machine.setRevealedListener(r -> sync(r.kind(), true));
         session.setClawListener(machine::deliverResult);
         session.setMachineListener(new Session.MachineListener() {
             @Override public void snapshot(String room, List<Session.MachineDoll> dolls) {
@@ -144,10 +144,10 @@ public class ClawView extends BorderPane {
                 if (room.equals(machineRoom)) machine.applyUpdate(removedUid, added, by.equals(session.nickname()));
             }
         });
-        session.dollCounts.addListener((javafx.collections.MapChangeListener<Integer, Integer>) c -> { if (!machine.isBusy()) sync(-1); });
-        session.plays.addListener((o, a, b) -> { if (!machine.isBusy()) sync(-1); });
-        machine.busyProperty().addListener((o, was, now) -> { if (!now) sync(-1); });
-        sync(-1);
+        session.dollCounts.addListener((javafx.collections.MapChangeListener<Integer, Integer>) c -> { if (!machine.isBusy()) sync(-1, false); });
+        session.plays.addListener((o, a, b) -> { if (!machine.isBusy()) sync(-1, false); });
+        machine.busyProperty().addListener((o, was, now) -> { if (!now) sync(-1, false); });
+        sync(-1, false);
     }
 
     /** 화면에 들어올 때: 지금 방의 기계를 받아오고 키보드 조작을 켠다 */
@@ -192,7 +192,8 @@ public class ClawView extends BorderPane {
     }
 
     /** 세션의 도감을 화면에 반영한다. highlight 종류는 통통 튀는 효과를 준다. */
-    private void sync(int highlight) {
+    private void sync(int highlight, boolean force) {
+        if (machine.isBusy() && !force) return;
         for (int i = 0; i < slots.length; i++) {
             int count = session.dollCounts.getOrDefault(i, 0);
             int before = shownCounts.getOrDefault(i, 0);

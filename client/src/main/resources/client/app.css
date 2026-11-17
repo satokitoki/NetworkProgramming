@@ -1,69 +1,95 @@
-/* 치이카와톡 다크 테마. 색을 바꾸려면 여기 값만 고치면 된다. */
+/*
+ * 치이카와톡 테마.
+ * 밤하늘 보라색 바탕에 사탕처럼 말랑한 버튼을 얹은 캐주얼 게임 스타일.
+ * 본문은 Pretendard, 제목/버튼/숫자는 동글동글한 Jua 글꼴 (둘 다 OFL, resources/client/fonts).
+ * 색을 바꾸려면 .root 의 변수만 고치면 된다.
+ */
 .root {
-    -bg: #0f1115;
-    -panel: #161920;
-    -panel2: #1c2029;
-    -line: #262b36;
-    -text: #eceef3;
-    -sub: #949bab;
-    -pink: #ff6f9f;
+    -bg: #13111f;
+    -panel: #1c192d;
+    -panel2: #252138;
+    -line: #312c4a;
+    -text: #f4f2fb;
+    -sub: #a6a1c0;
+    -pink: #ff6fa5;
+    -fx-font-family: "Pretendard";
     -fx-font-size: 14px;
     -fx-background-color: -bg;
     -fx-text-fill: -text;
 }
 
-.app-root, .main-view, .claw-view, .login-view { -fx-background-color: -bg; }
+.app-root, .main-view, .claw-view, .game-view {
+    -fx-background-color: linear-gradient(to bottom, #1a1630 0%, #13111f 45%, #100e1a 100%);
+}
 
 .label { -fx-text-fill: -text; }
 .muted { -fx-text-fill: -sub; -fx-font-size: 13px; }
-.error-text { -fx-text-fill: #ff7a8a; -fx-font-size: 13px; }
+.error-text { -fx-text-fill: #ff8597; -fx-font-size: 13px; }
 
-/* ----- 입력칸, 버튼 ----- */
-.text-field {
-    -fx-background-color: -panel2;
-    -fx-background-radius: 12;
-    -fx-border-color: -line;
-    -fx-border-radius: 12;
-    -fx-text-fill: -text;
-    -fx-prompt-text-fill: #687083;
-    -fx-padding: 10 14;
-    -fx-highlight-fill: #ff6f9f88;
+/* 제목·버튼·숫자에 쓰는 동글동글한 글꼴 */
+.login-title, .page-title, .room-title, .card-title, .overlay-title, .empty-title,
+.play-button, .play-button-small, .primary-button, .game-timer, .score-value,
+.dex-count, .dex-name, .rank-number, .rank-score, .float-score, .game-name,
+.news-title, .claw-status, .move-button, .unread-badge, .dex-badge, .rarity-chip {
+    -fx-font-family: "Jua";
+    -fx-font-weight: normal;
 }
-.text-field:focused { -fx-border-color: #ff6f9f99; }
 
+/* ----- 입력칸 ----- */
+.text-field {
+    -fx-background-color: #0f0d1a;
+    -fx-background-radius: 14;
+    -fx-border-color: -line;
+    -fx-border-radius: 14;
+    -fx-border-width: 1.5;
+    -fx-text-fill: -text;
+    -fx-prompt-text-fill: #6c6788;
+    -fx-padding: 11 15;
+    -fx-highlight-fill: #ff6fa588;
+}
+.text-field:focused { -fx-border-color: #ff6fa5; -fx-effect: dropshadow(gaussian, #ff6fa533, 12, 0, 0, 0); }
+
+/* ----- 버튼: 아래쪽에 두께가 있는 '눌리는' 게임 버튼 ----- */
 .button {
     -fx-cursor: hand;
-    -fx-background-radius: 12;
     -fx-text-fill: -text;
     -fx-font-weight: bold;
+    -fx-background-radius: 14;
 }
 
 .primary-button {
-    -fx-background-color: linear-gradient(to bottom, #ff86ae, #f2558c);
-    -fx-padding: 10 18;
+    -fx-background-color: #c33f78, linear-gradient(to bottom, #ff93c0, #ff5f9c);
+    -fx-background-insets: 0, 0 0 4 0;
+    -fx-background-radius: 14;
+    -fx-padding: 9 20 13 20;
+    -fx-font-size: 17px;
     -fx-text-fill: white;
-    -fx-effect: dropshadow(gaussian, #ff6f9f44, 14, 0, 0, 4);
+    -fx-effect: dropshadow(gaussian, #ff5f9c55, 16, 0, 0, 5);
 }
-.primary-button:hover { -fx-background-color: linear-gradient(to bottom, #ff97b9, #f66597); }
-.primary-button:pressed { -fx-scale-x: 0.97; -fx-scale-y: 0.97; }
+.primary-button:hover { -fx-background-color: #c33f78, linear-gradient(to bottom, #ffa3ca, #ff6fa6); }
+.primary-button:pressed { -fx-background-insets: 3 0 0 0, 3 0 1 0; -fx-padding: 12 20 10 20; }
+.primary-button:disabled { -fx-opacity: 0.55; }
 
 .ghost-button {
-    -fx-background-color: -panel2;
-    -fx-border-color: -line;
-    -fx-border-radius: 12;
-    -fx-padding: 8 14;
-    -fx-font-weight: normal;
+    -fx-background-color: #0e0c18, #252138;
+    -fx-background-insets: 0, 0 0 3 0;
+    -fx-background-radius: 12;
+    -fx-padding: 8 15 11 15;
+    -fx-font-weight: bold;
+    -fx-text-fill: #d8d4ea;
 }
-.ghost-button:hover { -fx-background-color: #232835; }
+.ghost-button:hover { -fx-background-color: #0e0c18, #2e2945; }
+.ghost-button:pressed { -fx-background-insets: 2 0 0 0, 2 0 1 0; }
 
 .icon-button {
-    -fx-background-color: -panel2;
-    -fx-border-color: -line;
-    -fx-border-radius: 12;
-    -fx-padding: 6 12;
+    -fx-background-color: #0e0c18, #252138;
+    -fx-background-insets: 0, 0 0 3 0;
+    -fx-background-radius: 12;
+    -fx-padding: 6 12 9 12;
     -fx-font-size: 16px;
 }
-.icon-button:hover { -fx-background-color: #232835; }
+.icon-button:hover { -fx-background-color: #0e0c18, #2e2945; }
+.icon-button:pressed { -fx-background-insets: 2 0 0 0, 2 0 1 0; }
 
 .link-button {
     -fx-background-color: transparent;
@@ -74,52 +100,75 @@
 }
 .link-button:hover { -fx-text-fill: -pink; }
 
-/* 인형뽑기 큰 버튼 */
+/* 인형뽑기 큰 빨간 버튼 */
 .play-button {
-    -fx-background-color: linear-gradient(to bottom, #f05a3e, #c9301f);
-    -fx-background-radius: 18;
+    -fx-background-color: #a8261c, linear-gradient(to bottom, #ff7a5c, #f0412f);
+    -fx-background-insets: 0, 0 0 6 0;
+    -fx-background-radius: 20;
     -fx-text-fill: white;
-    -fx-font-size: 24px;
-    -fx-font-weight: bold;
-    -fx-pref-height: 72;
-    -fx-effect: dropshadow(gaussian, #e0442f66, 22, 0, 0, 8);
+    -fx-font-size: 28px;
+    -fx-pref-height: 76;
+    -fx-padding: 0 0 6 0;
+    -fx-effect: dropshadow(gaussian, #f0412f66, 26, 0, 0, 10);
 }
-.play-button:hover { -fx-background-color: linear-gradient(to bottom, #f46a4f, #d23a27); }
-.play-button:pressed { -fx-scale-x: 0.98; -fx-scale-y: 0.98; }
-.play-button:disabled { -fx-opacity: 0.55; }
+.play-button:hover { -fx-background-color: #a8261c, linear-gradient(to bottom, #ff8a6e, #f5523f); }
+.play-button:pressed { -fx-background-insets: 4 0 0 0, 4 0 2 0; -fx-padding: 4 0 2 0; }
+.play-button:disabled { -fx-opacity: 0.5; }
 
 .play-button-small {
-    -fx-background-color: linear-gradient(to bottom, #f05a3e, #c9301f);
+    -fx-background-color: #a8261c, linear-gradient(to bottom, #ff7a5c, #f0412f);
+    -fx-background-insets: 0, 0 0 4 0;
+    -fx-background-radius: 14;
     -fx-text-fill: white;
-    -fx-padding: 10 14;
+    -fx-font-size: 17px;
+    -fx-padding: 9 14 13 14;
 }
-.play-button-small:hover { -fx-background-color: linear-gradient(to bottom, #f46a4f, #d23a27); }
+.play-button-small:hover { -fx-background-color: #a8261c, linear-gradient(to bottom, #ff8a6e, #f5523f); }
+.play-button-small:pressed { -fx-background-insets: 3 0 0 0, 3 0 1 0; }
+
+.move-button {
+    -fx-background-color: #0e0c18, linear-gradient(to bottom, #332d4d, #262140);
+    -fx-background-insets: 0, 0 0 6 0;
+    -fx-background-radius: 20;
+    -fx-font-size: 24px;
+    -fx-text-fill: #e6e2f5;
+    -fx-pref-width: 76;
+    -fx-pref-height: 76;
+    -fx-padding: 0 0 6 0;
+}
+.move-button:hover { -fx-background-color: #0e0c18, linear-gradient(to bottom, #3c3559, #2d2749); }
+.move-button:pressed { -fx-background-insets: 4 0 0 0, 4 0 2 0; -fx-padding: 4 0 2 0; -fx-text-fill: #ff9cc4; }
 
 /* ----- 로그인 ----- */
 .login-view {
-    -fx-background-color: radial-gradient(center 50% 0%, radius 80%, #2a1d3d, #0f1115);
+    -fx-background-color: radial-gradient(center 50% 0%, radius 90%, #3a2560 0%, #1a1630 45%, #100e1a 100%);
 }
 .login-card {
-    -fx-background-color: #161920ee;
-    -fx-background-radius: 26;
-    -fx-border-color: #2b2f3c;
-    -fx-border-radius: 26;
-    -fx-effect: dropshadow(gaussian, #00000088, 40, 0, 0, 14);
+    -fx-background-color: #1c192df2;
+    -fx-background-radius: 30;
+    -fx-border-color: #3a3456;
+    -fx-border-radius: 30;
+    -fx-border-width: 1.5;
+    -fx-effect: dropshadow(gaussian, #00000099, 50, 0, 0, 18);
 }
-.login-title { -fx-font-size: 30px; -fx-font-weight: bold; }
-.field-label { -fx-text-fill: -sub; -fx-font-size: 12px; }
+.login-title { -fx-font-size: 40px; -fx-text-fill: white; -fx-effect: dropshadow(gaussian, #ff6fa588, 18, 0, 0, 0); }
+.field-label { -fx-text-fill: -sub; -fx-font-size: 12px; -fx-font-weight: bold; }
 
 /* ----- 메인: 사이드바 ----- */
 .sidebar {
-    -fx-background-color: -panel;
+    -fx-background-color: #17142699;
     -fx-border-color: transparent -line transparent transparent;
 }
-.profile { -fx-padding: 0 0 8 2; }
+.profile {
+    -fx-background-color: #221e35;
+    -fx-background-radius: 16;
+    -fx-padding: 10 12;
+}
 .profile-name { -fx-font-size: 15px; -fx-font-weight: bold; }
-.online { -fx-text-fill: #5fd39a; -fx-font-size: 11px; }
-.avatar-letter { -fx-text-fill: #1a1420; -fx-font-weight: bold; -fx-font-size: 14px; }
-.avatar-letter-small { -fx-text-fill: #1a1420; -fx-font-weight: bold; -fx-font-size: 11px; }
-.section-title { -fx-text-fill: -sub; -fx-font-size: 12px; -fx-padding: 6 0 0 2; }
+.online { -fx-text-fill: #6fe3b0; -fx-font-size: 11px; }
+.avatar-letter { -fx-text-fill: #1b1426; -fx-font-weight: bold; -fx-font-size: 14px; }
+.avatar-letter-small { -fx-text-fill: #1b1426; -fx-font-weight: bold; -fx-font-size: 11px; }
+.section-title { -fx-text-fill: -sub; -fx-font-size: 12px; -fx-font-weight: bold; -fx-padding: 8 0 0 4; }
 
 .room-list {
     -fx-background-color: transparent;
@@ -129,85 +178,115 @@
 .room-list .list-cell {
     -fx-background-color: transparent;
     -fx-text-fill: -text;
-    -fx-padding: 10 12;
-    -fx-background-radius: 10;
+    -fx-padding: 11 12;
+    -fx-background-radius: 12;
     -fx-cursor: hand;
 }
 .room-list .list-cell:empty { -fx-background-color: transparent; -fx-cursor: default; }
-.room-list .list-cell:filled:hover { -fx-background-color: #1f2430; }
-.room-list .list-cell:filled:selected { -fx-background-color: #ff6f9f22; }
-.room-list .list-cell:filled:selected .room-name { -fx-text-fill: #ff9cbd; -fx-font-weight: bold; }
+.room-list .list-cell:filled:hover { -fx-background-color: #241f38; }
+.room-list .list-cell:filled:selected {
+    -fx-background-color: linear-gradient(to right, #ff6fa533, #ff6fa50d);
+}
+.room-list .list-cell:filled:selected .room-name { -fx-text-fill: #ffb0cf; -fx-font-weight: bold; }
 .unread-badge {
     -fx-background-color: -pink;
     -fx-background-radius: 10;
     -fx-text-fill: white;
-    -fx-font-size: 11px;
-    -fx-padding: 1 7;
+    -fx-font-size: 12px;
+    -fx-padding: 1 8;
 }
 
 /* ----- 메인: 채팅 ----- */
 .chat-header {
-    -fx-padding: 16 20;
+    -fx-padding: 16 22;
     -fx-border-color: transparent transparent -line transparent;
 }
-.room-title { -fx-font-size: 18px; -fx-font-weight: bold; }
+.room-title { -fx-font-size: 22px; }
 .chat-scroll, .chat-scroll > .viewport { -fx-background-color: transparent; -fx-background: transparent; }
 .messages { -fx-background-color: transparent; }
-.sender { -fx-text-fill: -sub; -fx-font-size: 12px; }
-.time { -fx-text-fill: #6b7283; -fx-font-size: 11px; }
+.sender { -fx-text-fill: -sub; -fx-font-size: 12px; -fx-font-weight: bold; }
+.time { -fx-text-fill: #6c6788; -fx-font-size: 11px; }
 .bubble {
-    -fx-padding: 9 14;
-    -fx-background-radius: 16;
+    -fx-padding: 10 15;
+    -fx-background-radius: 18;
     -fx-font-size: 14px;
 }
-.bubble-other { -fx-background-color: #232834; }
+.bubble-other { -fx-background-color: #262139; -fx-background-radius: 4 18 18 18; }
 .bubble-mine {
-    -fx-background-color: linear-gradient(to bottom right, #ff86ae, #f05c90);
+    -fx-background-color: linear-gradient(to bottom right, #ff93c0, #ff5f9c);
+    -fx-background-radius: 18 4 18 18;
     -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, #ff5f9c33, 10, 0, 0, 3);
 }
 .system-line {
-    -fx-background-color: #1c202a;
+    -fx-background-color: #201c32;
     -fx-background-radius: 12;
     -fx-text-fill: -sub;
     -fx-font-size: 12px;
-    -fx-padding: 4 12;
+    -fx-padding: 5 13;
 }
 .news-card {
-    -fx-background-color: linear-gradient(to right, #2a1f3f, #1f2233);
-    -fx-background-radius: 16;
-    -fx-border-color: #4a3b70;
-    -fx-border-radius: 16;
-    -fx-padding: 10 16;
+    -fx-background-color: linear-gradient(to right, #34245a, #241f3c);
+    -fx-background-radius: 18;
+    -fx-border-color: #5a4890;
+    -fx-border-radius: 18;
+    -fx-border-width: 1.5;
+    -fx-padding: 10 18 10 12;
+    -fx-effect: dropshadow(gaussian, #7b5cff33, 16, 0, 0, 4);
 }
-.fortune-card { -fx-background-color: linear-gradient(to right, #2d2617, #1f2233); -fx-border-color: #6a5a30; }
-.news-title { -fx-font-weight: bold; -fx-font-size: 14px; }
+.fortune-card {
+    -fx-background-color: linear-gradient(to right, #3a2f1a, #241f3c);
+    -fx-border-color: #806a35;
+    -fx-effect: dropshadow(gaussian, #ffc94a22, 16, 0, 0, 4);
+}
+.news-title { -fx-font-size: 16px; }
 .input-bar {
-    -fx-padding: 12 20 16 20;
+    -fx-padding: 12 22 18 22;
     -fx-border-color: -line transparent transparent transparent;
 }
-.empty-title { -fx-font-size: 18px; -fx-font-weight: bold; }
+.empty-title { -fx-font-size: 24px; }
 
 /* ----- 메인: 오른쪽 ----- */
 .card {
-    -fx-background-color: -panel;
-    -fx-background-radius: 18;
-    -fx-border-color: -line;
-    -fx-border-radius: 18;
+    -fx-background-color: linear-gradient(to bottom, #211d34, #1b182b);
+    -fx-background-radius: 20;
+    -fx-border-color: #322c4c;
+    -fx-border-radius: 20;
+    -fx-border-width: 1.5;
 }
-.card-title { -fx-font-size: 15px; -fx-font-weight: bold; }
+.card-title { -fx-font-size: 18px; }
 .claw-preview {
-    -fx-background-color: linear-gradient(to bottom, #3a2550, #22183a);
-    -fx-background-radius: 14;
+    -fx-background-color: radial-gradient(center 50% 100%, radius 90%, #6a3f8f, #2a1d45);
+    -fx-background-radius: 16;
     -fx-padding: 8;
 }
 .user-name { -fx-font-size: 13px; }
 
+.game-row {
+    -fx-background-color: #0e0c18, #262139;
+    -fx-background-insets: 0, 0 0 3 0;
+    -fx-background-radius: 16;
+    -fx-padding: 10 12 13 10;
+    -fx-cursor: hand;
+}
+.game-row:hover { -fx-background-color: #0e0c18, #2f2946; }
+.game-row:pressed { -fx-background-insets: 2 0 0 0, 2 0 1 0; }
+.game-name { -fx-font-size: 16px; }
+.game-chevron { -fx-text-fill: #77729a; -fx-font-size: 22px; }
+.game-icon {
+    -fx-min-width: 42; -fx-min-height: 42; -fx-max-width: 42; -fx-max-height: 42;
+    -fx-background-radius: 13;
+}
+.game-icon-arrow { -fx-background-color: linear-gradient(to bottom right, #4a2c55, #2c2140); }
+.game-icon-typing { -fx-background-color: linear-gradient(to bottom right, #24533a, #1d3330); }
+
 /* 이모티콘 고르기 */
 .popup-card {
-    -fx-background-color: #1c2029;
-    -fx-background-radius: 16;
-    -fx-border-color: #2e3442;
-    -fx-border-radius: 16;
+    -fx-background-color: #221e35;
+    -fx-background-radius: 18;
+    -fx-border-color: #3a3456;
+    -fx-border-radius: 18;
+    -fx-border-width: 1.5;
     -fx-padding: 14;
     -fx-effect: dropshadow(gaussian, #000000aa, 24, 0, 0, 8);
 }
@@ -216,87 +295,148 @@
     -fx-background-radius: 12;
     -fx-padding: 4;
 }
-.emoji-item:hover { -fx-background-color: #2a3040; -fx-scale-x: 1.08; -fx-scale-y: 1.08; }
+.emoji-item:hover { -fx-background-color: #2f2946; -fx-scale-x: 1.08; -fx-scale-y: 1.08; }
 
 /* 토스트 알림 */
 .toast {
-    -fx-background-color: #262b38ee;
-    -fx-background-radius: 20;
-    -fx-border-color: #3a4152;
-    -fx-border-radius: 20;
-    -fx-padding: 10 20;
-    -fx-font-size: 13px;
-    -fx-effect: dropshadow(gaussian, #00000099, 18, 0, 0, 6);
+    -fx-background-color: #2a2540f0;
+    -fx-background-radius: 22;
+    -fx-border-color: #4a4370;
+    -fx-border-radius: 22;
+    -fx-border-width: 1.5;
+    -fx-padding: 11 22;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, #00000099, 20, 0, 0, 6);
 }
 
 /* ----- 인형뽑기 화면 ----- */
-.page-title { -fx-font-size: 24px; -fx-font-weight: bold; }
-.claw-status { -fx-text-fill: #b7bdcc; -fx-font-size: 16px; }
-.dex-count { -fx-font-size: 15px; -fx-font-weight: bold; }
+.page-title { -fx-font-size: 30px; -fx-text-fill: white; }
+.claw-status { -fx-text-fill: #d4cfe8; -fx-font-size: 20px; }
+.dex-count { -fx-font-size: 19px; }
 
 .dex-slot {
     -fx-pref-width: 118;
     -fx-pref-height: 104;
     -fx-min-width: 118;
     -fx-min-height: 104;
-    -fx-background-color: #1d212b;
-    -fx-background-radius: 18;
-    -fx-border-width: 1.5;
-    -fx-border-radius: 18;
+    -fx-background-color: #14111f;
+    -fx-background-radius: 20;
+    -fx-border-width: 2;
+    -fx-border-radius: 20;
 }
+.dex-slot.rarity-common { -fx-border-color: #34304a; }
+.dex-slot.rarity-rare { -fx-border-color: #6b55b0; }
+.dex-slot.rarity-legendary { -fx-border-color: #b8913a; }
+.dex-slot.owned { -fx-background-color: radial-gradient(radius 70%, #3a3456, #1e1a2f); }
+.dex-slot.rarity-rare.owned { -fx-background-color: radial-gradient(radius 70%, #4f3b8c, #1e1a2f); }
+.dex-slot.rarity-legendary.owned { -fx-background-color: radial-gradient(radius 70%, #6b5420, #1e1a2f); }
+.dex-slot.just-got { -fx-effect: dropshadow(gaussian, #ffd36e, 20, 0.35, 0, 0); }
+.dex-question { -fx-text-fill: #3f3a58; -fx-font-size: 36px; -fx-font-family: "Jua"; }
+.dex-name { -fx-font-size: 16px; }
 .dex-badge {
-    -fx-background-color: #ff6f9f;
+    -fx-background-color: -pink;
     -fx-background-radius: 10;
     -fx-text-fill: white;
-    -fx-font-size: 11px;
-    -fx-font-weight: bold;
-    -fx-padding: 1 7;
+    -fx-font-size: 13px;
+    -fx-padding: 0 8 1 8;
 }
-.dex-name { -fx-font-size: 13px; -fx-font-weight: bold; }
-.move-button {
-    -fx-background-color: #232835;
-    -fx-border-color: #313748;
-    -fx-border-radius: 18;
-    -fx-background-radius: 18;
-    -fx-font-size: 20px;
-    -fx-pref-width: 72;
-    -fx-pref-height: 72;
-}
-.move-button:hover { -fx-background-color: #2b3142; }
-.move-button:pressed { -fx-background-color: #ff6f9f44; -fx-scale-x: 0.95; -fx-scale-y: 0.95; }
-.dex-slot.rarity-common { -fx-border-color: #2e333f; }
-.dex-slot.rarity-rare { -fx-border-color: #5a4a8e; }
-.dex-slot.rarity-legendary { -fx-border-color: #8c7337; }
-.dex-slot.owned { -fx-background-color: #262b37; }
-.dex-slot.rarity-rare.owned { -fx-background-color: radial-gradient(radius 70%, #3a2f60, #262b37); }
-.dex-slot.rarity-legendary.owned { -fx-background-color: radial-gradient(radius 70%, #4a3c18, #262b37); }
-.dex-slot.just-got { -fx-effect: dropshadow(gaussian, #ffd76a, 16, 0.3, 0, 0); }
-.dex-question { -fx-text-fill: #464c5b; -fx-font-size: 34px; -fx-font-weight: bold; }
-
-.legend-dot { -fx-pref-width: 10; -fx-pref-height: 10; -fx-max-height: 10; -fx-background-radius: 5; }
-.legend-dot.rarity-common { -fx-background-color: #6b7180; }
-.legend-dot.rarity-rare { -fx-background-color: #9a82ff; }
-.legend-dot.rarity-legendary { -fx-background-color: #ffc94a; }
 
 .rarity-chip {
     -fx-background-radius: 10;
-    -fx-padding: 2 10;
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
+    -fx-padding: 1 10 2 10;
+    -fx-font-size: 13px;
 }
-.rarity-chip.rarity-common { -fx-background-color: #ffffff1f; -fx-text-fill: #d7dbe4; }
-.rarity-chip.rarity-rare { -fx-background-color: #8b6cff33; -fx-text-fill: #c4b4ff; }
-.rarity-chip.rarity-legendary { -fx-background-color: #ffc94a33; -fx-text-fill: #ffd977; }
+.rarity-chip.rarity-common { -fx-background-color: #ffffff1c; -fx-text-fill: #dcd8ea; }
+.rarity-chip.rarity-rare { -fx-background-color: #8b6cff38; -fx-text-fill: #cbbcff; }
+.rarity-chip.rarity-legendary { -fx-background-color: #ffc94a38; -fx-text-fill: #ffdc80; }
+
+/* ----- 미니게임 공통 ----- */
+.game-timer {
+    -fx-background-color: #0e0c18, #252138;
+    -fx-background-insets: 0, 0 0 3 0;
+    -fx-background-radius: 14;
+    -fx-padding: 4 18 7 18;
+    -fx-font-size: 26px;
+    -fx-min-width: 96;
+    -fx-alignment: center;
+}
+.game-timer.urgent { -fx-text-fill: #ff7d8f; -fx-background-color: #5c1a28, #3a1c2c; }
+.score-chip {
+    -fx-background-color: #0e0c18, #252138;
+    -fx-background-insets: 0, 0 0 3 0;
+    -fx-background-radius: 18;
+    -fx-padding: 5 14 8 6;
+}
+.score-chip-me { -fx-background-color: #c33f78, linear-gradient(to bottom, #3d2a4f, #2e2340); }
+.score-name { -fx-font-size: 13px; -fx-font-weight: bold; }
+.score-value { -fx-font-size: 20px; -fx-text-fill: #ffd36e; }
+.game-overlay { -fx-background-color: transparent; }
+.overlay-card {
+    -fx-background-color: linear-gradient(to bottom, #241f3a, #1b182b);
+    -fx-background-radius: 28;
+    -fx-border-color: #3e3760;
+    -fx-border-radius: 28;
+    -fx-border-width: 2;
+    -fx-effect: dropshadow(gaussian, #000000bb, 50, 0, 0, 16);
+}
+.overlay-title { -fx-font-size: 34px; -fx-text-fill: white; }
+.overlay-text { -fx-text-fill: #c9c4de; -fx-font-size: 14px; -fx-text-alignment: center; -fx-line-spacing: 5; }
+.rank-row {
+    -fx-background-color: #2a2540;
+    -fx-background-radius: 14;
+    -fx-padding: 9 16;
+}
+.rank-row-first { -fx-background-color: linear-gradient(to right, #5a4518, #2a2540); }
+.rank-number { -fx-text-fill: #ffd36e; -fx-font-size: 20px; -fx-min-width: 18; }
+.rank-name { -fx-font-size: 14px; -fx-font-weight: bold; }
+.rank-score { -fx-font-size: 20px; }
+.float-score {
+    -fx-font-size: 22px;
+    -fx-effect: dropshadow(gaussian, #000000dd, 8, 0.4, 0, 2);
+}
+
+/* ----- 풀뽑기 타자 퀴즈 ----- */
+.word-chip {
+    -fx-background-color: #d9d2c0, #fffdf6;
+    -fx-background-insets: 0, 0 0 3 0;
+    -fx-background-radius: 16;
+    -fx-padding: 6 15 9 12;
+    -fx-effect: dropshadow(gaussian, #00000070, 14, 0, 0, 6);
+}
+.word-chip-match {
+    -fx-background-color: #e9b94a, #fff4c9;
+    -fx-effect: dropshadow(gaussian, #ffd36ecc, 20, 0.3, 0, 0);
+}
+.word-chip-hit { -fx-background-color: #5fbf7b, #d5f8de; }
+.word-chip-wilt { -fx-background-color: #5e5240, #8a7a62; }
+.word-typed { -fx-fill: #e8467f; -fx-font-size: 19px; -fx-font-family: "Jua"; }
+.word-rest { -fx-fill: #2b2836; -fx-font-size: 19px; -fx-font-family: "Jua"; }
+.typing-input {
+    -fx-background-color: #0d0b16f0;
+    -fx-background-radius: 20;
+    -fx-border-color: #ffffff3a;
+    -fx-border-radius: 20;
+    -fx-border-width: 2;
+    -fx-font-family: "Jua";
+    -fx-font-size: 22px;
+    -fx-padding: 12 22;
+    -fx-alignment: center;
+    -fx-effect: dropshadow(gaussian, #000000aa, 24, 0, 0, 8);
+}
+.typing-input:focused { -fx-border-color: #ff6fa5; }
+.typing-input-good, .typing-input-good:focused { -fx-border-color: #6fe3b0; -fx-effect: dropshadow(gaussian, #6fe3b088, 24, 0.2, 0, 0); }
+.typing-input-bad, .typing-input-bad:focused { -fx-border-color: #ff6b7d; -fx-effect: dropshadow(gaussian, #ff6b7d88, 24, 0.2, 0, 0); }
 
 /* 스크롤바 */
 .scroll-bar { -fx-background-color: transparent; }
-.scroll-bar .thumb { -fx-background-color: #2c3240; -fx-background-radius: 6; }
+.scroll-bar .thumb { -fx-background-color: #352f50; -fx-background-radius: 6; }
 .scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-padding: 0; -fx-opacity: 0; }
 .scroll-bar:vertical { -fx-pref-width: 8; }
 
 .tooltip {
-    -fx-background-color: #262b38;
+    -fx-background-color: #2a2540;
     -fx-text-fill: -text;
-    -fx-background-radius: 8;
+    -fx-background-radius: 10;
     -fx-font-size: 12px;
 }

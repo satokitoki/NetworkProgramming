@@ -132,6 +132,26 @@ public class SmokeTest {
             a.send(Protocol.EMOJI, "치이카와방", "", String.valueOf(dollId));
             check(b.expect(Protocol.EMOJI).getPayload().equals(String.valueOf(dollId)), "뽑은 인형 이모티콘 전송");
 
+            // 화살 게임: 서버 판정이 공용 궤적 계산과 일치하는지
+            a.send(Protocol.ARROW_START, "치이카와방", "", "");
+            String[] layout = b.expect(Protocol.ARROW_START).getPayload().split(";");
+            java.util.List<common.ArrowPhysics.Box> boxes = java.util.Arrays.stream(layout[1].split(",")).map(common.ArrowPhysics.Box::decode).toList();
+            java.util.List<common.ArrowPhysics.Target> targets = java.util.Arrays.stream(layout[2].split(",")).map(common.ArrowPhysics.Target::decode).toList();
+            check(targets.size() == 3, "화살 게임 시작: 표적 3개, 장애물 " + boxes.size() + "개");
+            int hitAngle = -1;
+            for (int ang = 80; ang <= 1720 && hitAngle < 0; ang++) {
+                if (common.ArrowPhysics.trace(ang / 10.0, boxes, targets).hit() != null) hitAngle = ang;
+            }
+            check(hitAngle > 0, "맞는 각도 찾기: " + hitAngle / 10.0 + "도");
+            common.ArrowPhysics.Shot expected = common.ArrowPhysics.trace(hitAngle / 10.0, boxes, targets);
+            a.send(Protocol.ARROW_SHOOT, "치이카와방", "", String.valueOf(hitAngle));
+            Message shot = b.expect(Protocol.ARROW_SHOT);
+            check(shot.getSender().equals("민주") && shot.getPayload().equals(hitAngle + ":" + expected.hit().id() + ":" + expected.score()),
+                    "서버 판정 = 클라이언트 계산 (" + shot.getPayload() + ")");
+            check(b.expect(Protocol.ARROW_TARGET) != null, "맞힌 표적 대신 새 표적");
+            b.send(Protocol.TYPING_START, "치이카와방", "", "");
+            check(b.expect(Protocol.ERROR).getPayload().contains("진행 중"), "게임 중에는 다른 게임 시작 불가");
+
             check(Files.readString(dataFile, StandardCharsets.UTF_8).contains("민주=2:1:" + dollId + "x1"), "도감 파일 저장");
         }
         System.out.println("모든 점검 통과");

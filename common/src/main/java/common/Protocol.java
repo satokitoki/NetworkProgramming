@@ -77,6 +77,17 @@ public final class Protocol {
     /** S→방  TYPING_END|방이름|우승자(공동이면 쉼표)|민주:7,연홍:5 */
     public static final String TYPING_END = "TYPING_END";
 
-    // ----- 게임 (다음 단계에서 구현) -----
-    // ARROW_...
+    // ----- 게임: 화살 튕겨 표적 맞히기 -----
+    // 화살 궤적은 common/ArrowPhysics로 서버와 클라이언트가 똑같이 계산한다. 점수는 서버가 판정한다.
+    /** C→S  ARROW_START|방이름||   /  S→방  ARROW_START|방이름|시작한사람|제한시간초;장애물들;표적들
+     *  장애물 = x:y:너비:높이 (쉼표로 구분), 표적 = 번호:x:y:반지름 (쉼표로 구분) */
+    public static final String ARROW_START = "ARROW_START";
+    /** C→S  ARROW_SHOOT|방이름||각도x10   (예: 900 = 90도, 바로 위) */
+    public static final String ARROW_SHOOT = "ARROW_SHOOT";
+    /** S→방  ARROW_SHOT|방이름|쏜사람|각도x10:맞힌표적번호:점수   (못 맞히면 표적번호 -1, 점수 0) */
+    public static final String ARROW_SHOT = "ARROW_SHOT";
+    /** S→방  ARROW_TARGET|방이름||번호:x:y:반지름   (맞힌 표적 대신 새 표적이 나타남) */
+    public static final String ARROW_TARGET = "ARROW_TARGET";
+    /** S→방  ARROW_END|방이름|우승자(공동이면 쉼표)|민주:7,연홍:5 */
+    public static final String ARROW_END = "ARROW_END";
 }

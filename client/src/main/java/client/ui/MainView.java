@@ -38,6 +38,7 @@ public class MainView extends BorderPane {
 
     private final Session session;
     private final Runnable openClaw;
+    private final Runnable openArrow, openTyping;
 
     private final VBox messages = new VBox(6);
     private final ScrollPane scroll = new ScrollPane(messages);
@@ -60,9 +61,11 @@ public class MainView extends BorderPane {
     };
     private final ListChangeListener<String> userListener = c -> refreshUsers();
 
-    public MainView(Session session, Runnable openClaw) {
+    public MainView(Session session, Runnable openClaw, Runnable openArrow, Runnable openTyping) {
         this.session = session;
         this.openClaw = openClaw;
+        this.openArrow = openArrow;
+        this.openTyping = openTyping;
         getStyleClass().add("main-view");
         setLeft(buildSidebar());
         setCenter(buildCenter());
@@ -440,17 +443,68 @@ public class MainView extends BorderPane {
         clawCard.getStyleClass().add("card");
         clawCard.setPadding(new Insets(14));
 
+        Label gamesTitle = new Label("방 친구들과 미니게임");
+        gamesTitle.getStyleClass().add("card-title");
+        VBox gamesCard = new VBox(10, gamesTitle,
+                gameRow("화살 표적", "벽에 튕겨 맞히기", "game-icon-arrow", openArrow),
+                gameRow("풀뽑기 퀴즈", "단어 타자 대결", "game-icon-typing", openTyping));
+        gamesCard.getStyleClass().add("card");
+        gamesCard.setPadding(new Insets(14));
+
         Label usersTitle = new Label("참여자");
         usersTitle.getStyleClass().add("card-title");
         VBox usersCard = new VBox(10, usersTitle, userList);
         usersCard.getStyleClass().add("card");
         usersCard.setPadding(new Insets(14));
 
-        VBox right = new VBox(14, clawCard, usersCard);
+        VBox right = new VBox(14, clawCard, gamesCard, usersCard);
         right.setPrefWidth(250);
         right.setPadding(new Insets(18, 16, 16, 0));
         right.getStyleClass().add("right-panel");
         return right;
+    }
+
+    /** 미니게임 한 줄: 아이콘, 이름, 설명. 방에 들어가 있어야 열린다. */
+    private Node gameRow(String name, String desc, String iconStyle, Runnable open) {
+        Node icon = gameIcon(iconStyle);
+        Label n = new Label(name);
+        n.getStyleClass().add("game-name");
+        Label d = new Label(desc);
+        d.getStyleClass().add("muted");
+        Label arrow = new Label("›");
+        arrow.getStyleClass().add("game-chevron");
+        Region grow = new Region();
+        HBox.setHgrow(grow, Priority.ALWAYS);
+        HBox row = new HBox(12, icon, new VBox(1, n, d), grow, arrow);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.getStyleClass().add("game-row");
+        row.setOnMouseClicked(e -> open.run());
+        return row;
+    }
+
+    /** 게임 아이콘을 도형으로 그린다 (과녁 / 새싹) */
+    private static Node gameIcon(String style) {
+        StackPane box = new StackPane();
+        box.getStyleClass().addAll("game-icon", style);
+        if (style.endsWith("arrow")) {
+            box.getChildren().addAll(new Circle(13, javafx.scene.paint.Color.web("#ff5d6c")),
+                    new Circle(9, javafx.scene.paint.Color.WHITE), new Circle(5, javafx.scene.paint.Color.web("#ff5d6c")));
+        } else {
+            javafx.scene.shape.Ellipse l1 = new javafx.scene.shape.Ellipse(7, 4);
+            l1.setFill(javafx.scene.paint.Color.web("#7bd88f"));
+            l1.setRotate(-30);
+            l1.setTranslateX(-5);
+            l1.setTranslateY(-4);
+            javafx.scene.shape.Ellipse l2 = new javafx.scene.shape.Ellipse(7, 4);
+            l2.setFill(javafx.scene.paint.Color.web("#5fc074"));
+            l2.setRotate(30);
+            l2.setTranslateX(5);
+            l2.setTranslateY(-6);
+            javafx.scene.shape.Rectangle stem = new javafx.scene.shape.Rectangle(2.4, 12, javafx.scene.paint.Color.web("#5fae6e"));
+            stem.setTranslateY(4);
+            box.getChildren().addAll(stem, l1, l2);
+        }
+        return box;
     }
 
     private void refreshDex() {

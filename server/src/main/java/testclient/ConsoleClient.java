@@ -22,6 +22,8 @@ import java.nio.charset.StandardCharsets;
  *   /machine       인형뽑기 기계 상태 보기 (지금 방의 공용 기계, 방이 없으면 나만의 기계)
  *   /claw 위치     집게를 위치(0~1000)에 내리기 (예: /claw 540)
  *   /dex           내 인형 도감 보기
+ *   /arrow         화살 표적 게임 시작
+ *   /shoot 각도    화살 쏘기 (예: /shoot 75 → 75도, 90이 바로 위)
  *   /typing        풀뽑기 타자 퀴즈 시작 (진행 중에는 입력한 글자가 정답으로 전송됨)
  *   /raw 한줄      프로토콜 문자열을 그대로 보내기 (예: /raw CHAT|방|x|hi)
  *   /quit          종료
@@ -98,6 +100,11 @@ public class ConsoleClient {
                     out.println(new Message(Protocol.CLAW_PLAY, currentRoom, "", input.substring(6).trim()).toLine());
                 } else if (input.equals("/dex")) {
                     out.println(new Message(Protocol.COLLECTION, "", "", "").toLine());
+                } else if (input.equals("/arrow")) {
+                    out.println(new Message(Protocol.ARROW_START, currentRoom, "", "").toLine());
+                } else if (input.startsWith("/shoot ")) {
+                    int angle10 = (int) Math.round(Double.parseDouble(input.substring(7).trim()) * 10);
+                    out.println(new Message(Protocol.ARROW_SHOOT, currentRoom, "", String.valueOf(angle10)).toLine());
                 } else if (input.equals("/typing")) {
                     out.println(new Message(Protocol.TYPING_START, currentRoom, "", "").toLine());
                 } else if (input.startsWith("/raw ")) {

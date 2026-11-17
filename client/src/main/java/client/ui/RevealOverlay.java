@@ -80,7 +80,7 @@ public class RevealOverlay extends Pane {
         VBox text = new VBox(8);
         text.setAlignment(Pos.CENTER);
         Text title = new Text(doll.name() + " 인형 획득!");
-        title.setFont(Font.font(Theme.fontFamily(), FontWeight.EXTRA_BOLD, 28));
+        title.setFont(Theme.display(32));
         title.setFill(Color.WHITE);
         title.setEffect(new DropShadow(12, Color.rgb(0, 0, 0, 0.6)));
         Label chip = new Label(doll.rarity().label + (result.isNew() ? "" : " · 이미 가진 인형"));
@@ -96,7 +96,7 @@ public class RevealOverlay extends Pane {
             badge.setAlignment(Pos.CENTER);
             for (char c : "NEW".toCharArray()) {
                 Text t = new Text(String.valueOf(c));
-                t.setFont(Font.font(Theme.fontFamily(), FontWeight.EXTRA_BOLD, 26));
+                t.setFont(Theme.display(30));
                 t.setFill(Color.web("#6ff0a8"));
                 t.setEffect(new DropShadow(14, Color.web("#2fd17f", 0.7)));
                 badge.getChildren().add(t);

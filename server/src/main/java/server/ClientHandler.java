@@ -72,6 +72,8 @@ public class ClientHandler implements Runnable {
             case Protocol.CLAW_PLAY -> handleClawPlay(msg.getRoom(), msg.getPayload());
             case Protocol.COLLECTION -> sendCollection();
             case Protocol.TYPING_START -> handleTypingStart(msg.getRoom());
+            case Protocol.ARROW_START -> handleArrowStart(msg.getRoom());
+            case Protocol.ARROW_SHOOT -> handleArrowShoot(msg.getRoom(), msg.getPayload());
             case Protocol.TYPING_ANSWER -> handleTypingAnswer(msg.getRoom(), msg.getPayload());
             default -> send(new Message(Protocol.ERROR, "", "", "알 수 없는 메시지 종류: " + msg.getType()));
         }
@@ -229,6 +231,37 @@ public class ClientHandler implements Runnable {
 
     private void sendCollection() {
         send(new Message(Protocol.COLLECTION, "", nickname, server.getCollections().encode(nickname)));
+    }
+
+    // ===== 화살 표적 게임 =====
+
+    private void handleArrowStart(String roomName) {
+        Room room = myRoom(roomName);
+        if (room == null) return;
+        if (room.startArrowGame(nickname) == null) {         // 시작 알림은 ArrowGame.start()가 보낸다
+            String reason = room.isGameRunning()
+                    ? "이미 게임이 진행 중입니다."
+                    : ArrowGame.MIN_PLAYERS + "명 이상 있어야 시작할 수 있습니다.";
+            send(new Message(Protocol.ERROR, roomName, "", reason));
+        }
+    }
+
+    private void handleArrowShoot(String roomName, String payload) {
+        Room room = myRoom(roomName);
+        if (room == null) return;
+        ArrowGame game = room.getArrowGame();
+        int angle;
+        try {
+            angle = Integer.parseInt(payload.trim());
+        } catch (NumberFormatException e) {
+            send(new Message(Protocol.ERROR, roomName, "", "각도가 올바르지 않습니다."));
+            return;
+        }
+        if (game == null) {
+            send(new Message(Protocol.ERROR, roomName, "", "진행 중인 화살 게임이 없습니다."));
+            return;
+        }
+        game.shoot(this, angle);
     }
 
     // ===== 풀뽑기 타자 퀴즈 =====

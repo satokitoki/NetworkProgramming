@@ -362,10 +362,13 @@ public class ClawMachine extends StackPane {
         beforeReveal.setOnFinished(e -> {
             DollCatalog.Doll doll = DollCatalog.get(result.kind());
             statusListener.accept(doll.name() + (result.isNew() ? " — 새 인형!" : " — 하나 더 모았어요"));
-            reveal.show(result, () -> revealedListener.accept(result));
+            // 연출이 끝난 뒤에야 다음 판을 할 수 있다 (도감도 그때 채워진다)
+            reveal.show(result, () -> {
+                revealedListener.accept(result);
+                finish(true);
+            });
         });
         beforeReveal.play();
-        finish(true);
     }
 
     private void liftMiss() {
@@ -606,7 +609,7 @@ public class ClawMachine extends StackPane {
         letters.setAlignment(Pos.CENTER);
         for (char c : "인형뽑기".toCharArray()) {
             Text t = new Text(String.valueOf(c));
-            t.setFont(Font.font(Theme.fontFamily(), FontWeight.EXTRA_BOLD, 30));
+            t.setFont(Theme.display(32));
             t.setFill(Color.WHITE);
             t.setEffect(new DropShadow(0, 0, 2, Color.rgb(140, 20, 70, 0.6)));
             letters.getChildren().add(t);
