@@ -28,8 +28,7 @@ public class LoginView extends StackPane {
         HBox toys = new HBox(-14, ToyArt.view(1, 72), ToyArt.view(5, 92), ToyArt.view(0, 72));
         toys.setAlignment(Pos.BOTTOM_CENTER);
 
-        Label title = new Label("왁뿌셔뿌셔");
-        title.getStyleClass().add("login-title");
+        javafx.scene.layout.StackPane title = Theme.cloudBadge(Theme.candyTitle("왁뿌셔뿌셔", 44), 300, 92);
         Label sub = new Label("말랑하게 채팅하고, 파삭하게 뽑고, 같이 놀자!");
         sub.getStyleClass().add("muted");
 
@@ -54,9 +53,7 @@ public class LoginView extends StackPane {
         card.setAlignment(Pos.CENTER_LEFT);
         card.setMaxWidth(380);
         card.setPadding(new Insets(30, 34, 30, 34));
-        title.setMaxWidth(Double.MAX_VALUE);
         sub.setMaxWidth(Double.MAX_VALUE);
-        title.setAlignment(Pos.CENTER);
         sub.setAlignment(Pos.CENTER);
         getChildren().add(card);
         StackPane.setAlignment(card, Pos.CENTER);

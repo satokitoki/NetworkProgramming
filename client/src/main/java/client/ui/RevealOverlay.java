@@ -79,12 +79,7 @@ public class RevealOverlay extends Pane {
 
         VBox text = new VBox(8);
         text.setAlignment(Pos.CENTER);
-        Text title = new Text(toy.name() + " 획득!");
-        title.setFont(Theme.display(32));
-        title.setFill(Color.web("#ff6fa8"));
-        title.setStroke(Color.WHITE);
-        title.setStrokeWidth(1.5);
-        title.setEffect(new DropShadow(10, Color.rgb(230, 120, 170, 0.45)));
+        javafx.scene.Node title = Theme.candyTitle(toy.name() + " 획득!", 30);
         Label chip = new Label(toy.rarity().label + (result.isNew() ? " · 도감에 추가!" : " · 하나 더 모았어요"));
         chip.getStyleClass().addAll("rarity-chip", "rarity-" + toy.rarity().name().toLowerCase());
         text.getChildren().addAll(title, chip);

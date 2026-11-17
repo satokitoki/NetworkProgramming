@@ -622,23 +622,9 @@ public class ClawMachine extends StackPane {
     }
 
     private Node titlePill() {
-        HBox letters = new HBox(10);
-        letters.setAlignment(Pos.CENTER);
-        for (char c : "왁뿌뽑기".toCharArray()) {
-            Text t = new Text(String.valueOf(c));
-            t.setFont(Theme.display(32));
-            t.setFill(Color.web("#ff6fa8"));
-            t.setEffect(new DropShadow(0, 0, 2, Color.web("#ffd1e5")));
-            letters.getChildren().add(t);
-        }
-        StackPane pill = new StackPane(letters);
-        pill.setPrefSize(250, 58);
-        pill.setMaxSize(250, 58);
-        pill.setStyle("-fx-background-color: #f2d0e2, white; -fx-background-insets: 0, 0 0 4 0;"
-                + "-fx-background-radius: 29; -fx-border-color: #ffb3d4; -fx-border-width: 3; -fx-border-radius: 29;");
-        pill.setEffect(new DropShadow(16, 0, 5, Color.rgb(230, 100, 160, 0.35)));
-        pill.setLayoutX((FW - 250) / 2);
-        pill.setLayoutY(2);
+        javafx.scene.layout.StackPane pill = Theme.cloudBadge(Theme.candyTitle("왁뿌 뽑기", 30), 240, 62);
+        pill.setLayoutX((FW - 240) / 2);
+        pill.setLayoutY(-4);
         return pill;
     }
 }

@@ -447,7 +447,7 @@ public class MainView extends BorderPane {
         gamesTitle.getStyleClass().add("card-title");
         VBox gamesCard = new VBox(10, gamesTitle,
                 gameRow("화살 표적", "벽에 튕겨 맞히기", "game-icon-arrow", openArrow),
-                gameRow("왁스 깨기 퀴즈", "단어 타자 대결", "game-icon-typing", openTyping));
+                gameRow("왁스 깨기", "단어 타자 대결", "game-icon-typing", openTyping));
         gamesCard.getStyleClass().add("card");
         gamesCard.setPadding(new Insets(14));
 

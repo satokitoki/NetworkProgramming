@@ -54,8 +54,7 @@ public class ClawView extends BorderPane {
         back.getStyleClass().add("ghost-button");
         back.setOnAction(e -> onBack.run());
         back.setFocusTraversable(false);
-        Label title = new Label("왁뿌 뽑기");
-        title.getStyleClass().add("page-title");
+        javafx.scene.Node title = Theme.candyTitle("왁뿌 뽑기", 32);
         machineLabel.getStyleClass().add("muted");
         VBox titleBox = new VBox(2, title, machineLabel);
         titleBox.setAlignment(Pos.CENTER);

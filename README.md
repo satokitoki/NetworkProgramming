@@ -69,7 +69,7 @@ IntelliJ에서는 저장소 폴더를 열면 Gradle 프로젝트로 인식합니
 ## 디자인, 글꼴, 소리
 
 - 테마: 파스텔 사탕색. 색과 스타일은 `client/src/main/resources/client/app.css`의 `.root` 변수에서 바꿉니다.
-- 글꼴: 본문 [Pretendard](https://github.com/orioncactus/pretendard), 제목/버튼/숫자 [Jua](https://fonts.google.com/specimen/Jua). 둘 다 SIL Open Font License라 함께 배포할 수 있고, 라이선스 파일이 `client/src/main/resources/client/fonts/`에 있습니다. 컴퓨터에 따로 설치하지 않아도 됩니다.
+- 글꼴: 모든 글자를 [나눔스퀘어라운드](https://hangeul.naver.com/fonts/search?f=nanum)(네이버, SIL Open Font License) 하나로 통일했습니다. 본문은 Bold, 제목·버튼·숫자는 ExtraBold이고, 화면 제목은 글자마다 다른 파스텔색에 진한 보라 테두리를 두른 사탕 글씨(`Theme.candyTitle`)와 구름 배지(`Theme.cloudBadge`)로 꾸몄습니다. 글꼴 파일과 라이선스는 `client/src/main/resources/client/fonts/`에 있어 따로 설치할 필요가 없습니다.
 - 효과음: 왁스가 '파삭' 깨지는 소리, '뿅', '뭉' 소리를 소리 파일 없이 코드(`client/ui/SoundFx.java`)로 만들어 재생합니다.
 
 ## 통신 규약

@@ -51,11 +51,12 @@ public abstract class GameView extends BorderPane {
         back.getStyleClass().add("ghost-button");
         back.setFocusTraversable(false);
         back.setOnAction(e -> onBack.run());
-        Label titleLabel = new Label(title);
-        titleLabel.getStyleClass().add("page-title");
+        javafx.scene.Node titleLabel = Theme.candyTitle(title, 28);
         Label roomLabel = new Label("#" + room);
         roomLabel.getStyleClass().add("muted");
-        VBox titleBox = new VBox(0, titleLabel, roomLabel);
+        VBox titleBox = new VBox(2, titleLabel, roomLabel);
+        titleBox.setAlignment(Pos.CENTER_LEFT);
+        ((javafx.scene.layout.HBox) titleLabel).setAlignment(Pos.CENTER_LEFT);
         timeLabel.getStyleClass().add("game-timer");
         timeLabel.setVisible(false);
         scoreBar.setAlignment(Pos.CENTER_RIGHT);
@@ -86,8 +87,7 @@ public abstract class GameView extends BorderPane {
 
     /** 시작 전 안내 화면 */
     protected void showLobby(String heading, String rules, Runnable onStart) {
-        Label h = new Label(heading);
-        h.getStyleClass().add("overlay-title");
+        javafx.scene.Node h = Theme.candyTitle(heading, 34);
         Label r = new Label(rules);
         r.getStyleClass().add("overlay-text");
         r.setWrapText(true);

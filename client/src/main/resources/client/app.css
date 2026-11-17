@@ -1,7 +1,8 @@
 /*
  * 왁뿌셔뿌셔 테마: 파스텔 사탕색.
  * 딸기우유 바탕에 왁스 코팅처럼 반질반질하고 말랑한 버튼을 얹었다.
- * 본문은 Pretendard, 제목/버튼/숫자는 동글동글한 Jua 글꼴 (둘 다 OFL, resources/client/fonts).
+ * 글꼴은 나눔스퀘어라운드 하나로 통일: 본문 Bold, 제목/버튼/숫자 ExtraBold (OFL, resources/client/fonts).
+ * 굵기는 -fx-font-weight 대신 글꼴 이름으로 고른다 (굵기마다 글꼴 이름이 다르다).
  * 색을 바꾸려면 .root 의 변수만 고치면 된다.
  */
 .root {
@@ -15,7 +16,8 @@
     -butter: #ffd56b;
     -lilac: #b39cff;
     -sky: #8fcfff;
-    -fx-font-family: "Pretendard";
+    -fx-font-family: "NanumSquareRound Bold";
+    -fx-font-weight: normal;
     -fx-font-size: 14px;
     -fx-background-color: #fff5fa;
     -fx-text-fill: -ink;
@@ -27,14 +29,15 @@
 
 .label { -fx-text-fill: -ink; }
 .muted { -fx-text-fill: -sub; -fx-font-size: 13px; }
-.error-text { -fx-text-fill: #e8547f; -fx-font-size: 13px; -fx-font-weight: bold; }
+.error-text { -fx-text-fill: #e8547f; -fx-font-size: 13px; }
 
-/* 제목·버튼·숫자에 쓰는 동글동글한 글꼴 */
+/* 제목·버튼·숫자는 더 굵게 */
 .login-title, .page-title, .room-title, .card-title, .overlay-title, .empty-title,
 .play-button, .play-button-small, .primary-button, .game-timer, .score-value,
 .dex-count, .dex-name, .rank-number, .rank-score, .float-score, .game-name,
-.news-title, .claw-status, .move-button, .unread-badge, .dex-badge, .rarity-chip, .section-title {
-    -fx-font-family: "Jua";
+.news-title, .claw-status, .move-button, .unread-badge, .dex-badge, .rarity-chip, .section-title,
+.profile-name, .sender, .room-name, .field-label, .score-name, .rank-name, .button, .toast, .user-name {
+    -fx-font-family: "NanumSquareRound ExtraBold";
     -fx-font-weight: normal;
 }
 
@@ -57,7 +60,6 @@
 .button {
     -fx-cursor: hand;
     -fx-text-fill: -ink;
-    -fx-font-weight: bold;
     -fx-background-radius: 16;
 }
 
@@ -79,7 +81,6 @@
     -fx-background-insets: 0, 0 0 3 0;
     -fx-background-radius: 14;
     -fx-padding: 8 15 11 15;
-    -fx-font-weight: bold;
     -fx-text-fill: #7a5d86;
 }
 .ghost-button:hover { -fx-background-color: #f0d6e6, #fff3f9; }
@@ -100,7 +101,6 @@
     -fx-background-color: transparent;
     -fx-text-fill: -sub;
     -fx-font-size: 12px;
-    -fx-font-weight: bold;
     -fx-padding: 2 4;
 }
 .link-button:hover { -fx-text-fill: -pink; }
@@ -162,7 +162,7 @@
     -fx-text-fill: #ff6fa8;
     -fx-effect: dropshadow(gaussian, #ffffff, 0, 1, 0, 3);
 }
-.field-label { -fx-text-fill: -sub; -fx-font-size: 12px; -fx-font-weight: bold; }
+.field-label { -fx-text-fill: -sub; -fx-font-size: 12px; }
 
 /* ----- 메인: 사이드바 ----- */
 .sidebar {
@@ -175,10 +175,10 @@
     -fx-background-radius: 20;
     -fx-padding: 10 12;
 }
-.profile-name { -fx-font-size: 15px; -fx-font-weight: bold; }
-.online { -fx-text-fill: #34b98d; -fx-font-size: 11px; -fx-font-weight: bold; }
-.avatar-letter { -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; }
-.avatar-letter-small { -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 11px; }
+.profile-name { -fx-font-size: 15px; }
+.online { -fx-text-fill: #34b98d; -fx-font-size: 11px; }
+.avatar-letter { -fx-text-fill: white; -fx-font-size: 14px; }
+.avatar-letter-small { -fx-text-fill: white; -fx-font-size: 11px; }
 .section-title { -fx-text-fill: #b58fbf; -fx-font-size: 14px; -fx-padding: 8 0 0 4; }
 
 .room-list {
@@ -196,8 +196,8 @@
 .room-list .list-cell:empty { -fx-background-color: transparent; -fx-cursor: default; }
 .room-list .list-cell:filled:hover { -fx-background-color: #fff0f7; }
 .room-list .list-cell:filled:selected { -fx-background-color: linear-gradient(to right, #ffd9ea, #ffeef6); }
-.room-list .list-cell:filled:selected .room-name { -fx-text-fill: #e3508f; -fx-font-weight: bold; }
-.room-name { -fx-font-weight: bold; }
+.room-list .list-cell:filled:selected .room-name { -fx-text-fill: #e3508f; }
+.room-name { }
 .unread-badge {
     -fx-background-color: -pink;
     -fx-background-radius: 10;
@@ -215,7 +215,7 @@
 .room-title { -fx-font-size: 24px; -fx-text-fill: -ink; }
 .chat-scroll, .chat-scroll > .viewport { -fx-background-color: transparent; -fx-background: transparent; }
 .messages { -fx-background-color: transparent; }
-.sender { -fx-text-fill: -sub; -fx-font-size: 12px; -fx-font-weight: bold; }
+.sender { -fx-text-fill: -sub; -fx-font-size: 12px; }
 .time { -fx-text-fill: #c2b2ca; -fx-font-size: 11px; }
 .bubble {
     -fx-padding: 10 15;
@@ -270,7 +270,7 @@
     -fx-background-radius: 18;
     -fx-padding: 8;
 }
-.user-name { -fx-font-size: 13px; -fx-font-weight: bold; }
+.user-name { -fx-font-size: 13px; }
 
 .game-row {
     -fx-background-color: #f2dcea, #fff7fb;
@@ -310,7 +310,6 @@
     -fx-background-radius: 24;
     -fx-padding: 11 22;
     -fx-font-size: 14px;
-    -fx-font-weight: bold;
     -fx-text-fill: -ink;
     -fx-effect: dropshadow(gaussian, #e7a9cb66, 22, 0, 0, 6);
 }
@@ -338,7 +337,7 @@
 .dex-slot.rarity-rare.owned { -fx-background-color: radial-gradient(radius 75%, #ffffff, #eee7ff); }
 .dex-slot.rarity-legendary.owned { -fx-background-color: radial-gradient(radius 75%, #ffffff, #fff3d1); }
 .dex-slot.just-got { -fx-effect: dropshadow(gaussian, #ffc94a, 22, 0.35, 0, 0); }
-.dex-question { -fx-text-fill: #ebcfe0; -fx-font-size: 38px; -fx-font-family: "Jua"; }
+.dex-question { -fx-text-fill: #ebcfe0; -fx-font-size: 38px; -fx-font-family: "NanumSquareRound ExtraBold"; }
 .dex-name { -fx-font-size: 16px; -fx-text-fill: -ink; }
 .dex-badge {
     -fx-background-color: -pink;
@@ -376,7 +375,7 @@
     -fx-padding: 5 14 8 6;
 }
 .score-chip-me { -fx-background-color: #ff9cc6, linear-gradient(to bottom, #fff3f9, #ffe3f0); }
-.score-name { -fx-font-size: 13px; -fx-font-weight: bold; }
+.score-name { -fx-font-size: 13px; }
 .score-value { -fx-font-size: 22px; -fx-text-fill: #ff6fa8; }
 .game-overlay { -fx-background-color: transparent; }
 .overlay-card {
@@ -397,7 +396,7 @@
 .rank-row-first { -fx-background-color: linear-gradient(to right, #fff0c9, #fff7e6); }
 .rank-number { -fx-text-fill: #ff8fbd; -fx-font-size: 22px; -fx-min-width: 18; }
 .rank-row-first .rank-number { -fx-text-fill: #e0a21a; }
-.rank-name { -fx-font-size: 14px; -fx-font-weight: bold; }
+.rank-name { -fx-font-size: 14px; }
 .rank-score { -fx-font-size: 22px; -fx-text-fill: -ink; }
 .float-score {
     -fx-font-size: 24px;
@@ -417,15 +416,15 @@
     -fx-effect: dropshadow(gaussian, #ffc94acc, 20, 0.3, 0, 0);
 }
 .word-chip-wilt { -fx-background-color: #e7dbe3, #f4eef2; }
-.word-typed { -fx-fill: #ff5f9c; -fx-font-size: 20px; -fx-font-family: "Jua"; }
-.word-rest { -fx-fill: #4b3552; -fx-font-size: 20px; -fx-font-family: "Jua"; }
+.word-typed { -fx-fill: #ff5f9c; -fx-font-size: 20px; -fx-font-family: "NanumSquareRound ExtraBold"; }
+.word-rest { -fx-fill: #4b3552; -fx-font-size: 20px; -fx-font-family: "NanumSquareRound ExtraBold"; }
 .typing-input {
     -fx-background-color: #ffffff;
     -fx-background-radius: 22;
     -fx-border-color: #ffc2dc;
     -fx-border-radius: 22;
     -fx-border-width: 3;
-    -fx-font-family: "Jua";
+    -fx-font-family: "NanumSquareRound ExtraBold";
     -fx-font-size: 23px;
     -fx-text-fill: -ink;
     -fx-padding: 11 22;
