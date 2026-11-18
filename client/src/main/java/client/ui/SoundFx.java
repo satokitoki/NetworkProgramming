@@ -12,7 +12,9 @@ import java.util.concurrent.Executors;
  * - crack: 왁스가 깨지는 소리. 부를 때마다 '바스락'(얇은 왁스)과 '쩍'(두꺼운 왁스)을 번갈아 낸다
  * - pop: '뿅' 하고 튀는 소리
  * - squish: '뭉' 하고 눌리는 낮은 소리
- * - bubble: 타자를 칠 때마다 나는 '보글' 소리 (높이가 조금씩 다른 4가지 중 하나)
+ * - key: 타자를 칠 때마다 나는 키보드 소리.
+ *   resources/client/sounds/key-1.wav ~ key-6.wav 가 있으면 그 녹음을 쓰고 (저장소에는 올리지 않는 리소스),
+ *   없으면 키보드처럼 '딸깍'하는 소리를 코드로 만들어 쓴다.
  * 소리 장치가 없는 컴퓨터에서는 조용히 넘어간다.
  */
 public final class SoundFx {
@@ -27,8 +29,8 @@ public final class SoundFx {
     private static volatile boolean enabled = true;
     private static byte[] crackThin, crackThick, pop, squish;
     private static boolean thickNext;
-    private static byte[][] bubbles;
-    private static long lastBubble;
+    private static byte[][] keys;
+    private static long lastKey;
     private static final Random PICK = new Random();
 
     public static void setEnabled(boolean on) { enabled = on; }
@@ -45,17 +47,32 @@ public final class SoundFx {
         thickNext = !thickNext;
     }
 
-    /** 보글: 타자 한 글자마다. 너무 빠르게 겹치지 않도록 25ms 안의 연속 호출은 건너뛴다 */
-    public static synchronized void bubble() {
+    /** 타자 한 글자마다 키보드 소리. 너무 빠르게 겹치지 않도록 25ms 안의 연속 호출은 건너뛴다 */
+    public static synchronized void key() {
         long now = System.currentTimeMillis();
-        if (now - lastBubble < 25) return;
-        lastBubble = now;
-        if (bubbles == null) {
-            double[] pitches = {620, 700, 780, 880};
-            bubbles = new byte[pitches.length][];
-            for (int i = 0; i < pitches.length; i++) bubbles[i] = makeBubble(pitches[i]);
+        if (now - lastKey < 25) return;
+        lastKey = now;
+        if (keys == null) keys = loadKeySounds();
+        play(keys[PICK.nextInt(keys.length)]);
+    }
+
+    /** 녹음 파일(key-1.wav ...)을 읽는다. 하나도 없으면 코드로 만든 소리 6개를 쓴다. */
+    private static byte[][] loadKeySounds() {
+        java.util.List<byte[]> list = new java.util.ArrayList<>();
+        for (int i = 1; i <= 6; i++) {
+            try (java.io.InputStream raw = SoundFx.class.getResourceAsStream("/client/sounds/key-" + i + ".wav")) {
+                if (raw == null) continue;
+                javax.sound.sampled.AudioInputStream in = AudioSystem.getAudioInputStream(new java.io.BufferedInputStream(raw));
+                AudioFormat target = new AudioFormat(RATE, 16, 1, true, false);
+                list.add(AudioSystem.getAudioInputStream(target, in).readAllBytes());
+            } catch (Exception e) {
+                // 읽을 수 없는 파일은 건너뛴다
+            }
         }
-        play(bubbles[PICK.nextInt(bubbles.length)]);
+        if (list.isEmpty()) {
+            for (int i = 0; i < 6; i++) list.add(makeKeyClick(i));
+        }
+        return list.toArray(new byte[0][]);
     }
 
     public static void pop() { play(pop == null ? pop = makePop() : pop); }
@@ -134,26 +151,28 @@ public final class SoundFx {
     }
 
     /**
-     * 보글: 물방울이 올라오며 '퐁' 하는 소리 두 개를 살짝 겹쳐 '보글'처럼 들리게 한다.
-     * 물방울 소리는 높이가 빠르게 올라가면서 금방 사라지는 사인파로 흉내 낸다.
+     * 키보드 '딸깍': 높은 '딸'(아주 짧은 잡음) + 낮은 '깍'(키가 바닥에 닿는 둔탁한 울림).
+     * 실제 기계식 키보드 소리를 분석해 보면 2kHz 이상의 짧은 소리와 100Hz 아래의 울림이 대부분이라 그 둘을 섞었다.
      */
-    private static byte[] makeBubble(double baseHz) {
-        int n = (int) (RATE * 0.13);
+    private static byte[] makeKeyClick(long seed) {
+        Random r = new Random(seed * 31 + 7);
+        int n = (int) (RATE * 0.06);
         double[] s = new double[n];
-        addDrop(s, 0, baseHz, 0.06, 1.0);
-        addDrop(s, (int) (RATE * 0.035), baseHz * 1.35, 0.05, 0.6);
-        return toPcm(s, 0.35);
-    }
-
-    private static void addDrop(double[] s, int start, double hz, double seconds, double amp) {
-        int len = (int) (RATE * seconds);
-        double phase = 0;
-        for (int i = 0; i < len && start + i < s.length; i++) {
-            double t = i / RATE;
-            phase += 2 * Math.PI * hz * (1 + 1.4 * t / seconds) / RATE;      // 높이가 올라간다
-            double env = Math.min(1, t * 900) * Math.exp(-t / (seconds * 0.35));
-            s[start + i] += Math.sin(phase) * env * amp;
+        double prev = 0;
+        int click = (int) (RATE * (0.003 + r.nextDouble() * 0.002));
+        for (int i = 0; i < click; i++) {
+            double noise = r.nextDouble() * 2 - 1;
+            s[i] += (noise - prev * 0.95) * Math.exp(-i / (click * 0.35));
+            prev = noise;
         }
+        double thudHz = 70 + r.nextDouble() * 40, phase = 0;
+        int start = (int) (RATE * 0.004);
+        for (int i = 0; start + i < n; i++) {
+            double t = i / RATE;
+            phase += 2 * Math.PI * thudHz / RATE;
+            s[start + i] += Math.sin(phase) * 0.9 * Math.exp(-t / 0.012) * Math.min(1, t * 2000);
+        }
+        return toPcm(s, 0.5);
     }
 
     /** 뭉: 낮게 떨어지는 사인파 + 약간의 잡음 */

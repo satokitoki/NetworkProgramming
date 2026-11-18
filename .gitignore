@@ -24,3 +24,8 @@ client/src/main/resources/client/fonts/
 docs/screenshots/
 *.ttf
 *.otf
+
+# 효과음 녹음 파일도 리소스라 올리지 않는다 (없으면 코드로 만든 소리를 쓴다)
+client/src/main/resources/client/sounds/
+*.wav
+*.mp3
