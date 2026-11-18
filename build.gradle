@@ -1,0 +1,25 @@
+// 공통 설정: 모든 모듈은 Java 17, UTF-8로 컴파일한다.
+subprojects {
+    apply plugin: 'java'
+
+    repositories {
+        mavenCentral()
+        // 오프라인 테스트용 추가 저장소 (예: -PextraRepo=/usr/share/maven-repo)
+        if (project.hasProperty('extraRepo')) {
+            maven { url = uri(project.property('extraRepo')) }
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = 17
+    }
+
+    // 실행 중인 프로그램의 콘솔 출력을 UTF-8로 내보낸다.
+    // (Windows에서 이걸 안 하면 서버 로그 한글이 '占쏙옙'처럼 깨진다)
+    tasks.withType(JavaExec).configureEach {
+        defaultCharacterEncoding = 'UTF-8'
+        jvmArgs '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8'
+        standardInput = System.in
+    }
+}

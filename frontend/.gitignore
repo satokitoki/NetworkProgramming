@@ -1,7 +1,0 @@
-out/
-*.class
-*.log
-.idea/
-*.iml
-.DS_Store
-Thumbs.db

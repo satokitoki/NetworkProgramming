@@ -1,7 +1,0 @@
-{
-  "version": "0.2.0",
-  "configurations": [
-    {"type": "java", "name": "치이카와톡 서버", "request": "launch", "mainClass": "server.ChatServer", "args": "5000", "cwd": "${workspaceFolder}", "console": "integratedTerminal"},
-    {"type": "java", "name": "치이카와톡 클라이언트", "request": "launch", "mainClass": "chatchat.client.ChatClientMain", "cwd": "${workspaceFolder}"}
-  ]
-}
