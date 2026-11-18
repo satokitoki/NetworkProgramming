@@ -63,7 +63,8 @@ Windows는 `gradlew.bat`, macOS/Linux는 `./gradlew`를 씁니다.
 
 - 테마: 파스텔 사탕색. 색과 스타일은 `client/src/main/resources/client/app.css`의 `.root` 변수에서 바꿉니다.
 - 글꼴: 모든 글자를 [동글(Dongle)](https://fonts.google.com/specimen/Dongle)(SIL Open Font License) 하나로 통일했습니다. 동글은 글자가 작게 보이는 글꼴이라 `Theme.SCALE`만큼 크기를 키워 쓰고, 화면 제목은 글자마다 다른 파스텔색에 진한 보라 테두리를 두른 사탕 글씨(`Theme.candyTitle`)와 구름 배지(`Theme.cloudBadge`)로 꾸몄습니다.
-- 리소스 정책: 글꼴·이미지 같은 리소스 파일은 저작권 문제로 저장소에 올리지 않습니다. 동글 글꼴은 처음 빌드할 때 Gradle(`client/build.gradle`의 `downloadFonts`)이 Google Fonts 공식 저장소에서 자동으로 내려받고, 받지 못하면 설치된 한글 글꼴로 실행됩니다. 왁뿌 그림, 아이콘, 효과음은 모두 코드로 만들어서 별도 파일이 없습니다.
+- 리소스 정책: 글꼴·이미지 같은 리소스 파일은 저작권 문제로 저장소에 올리지 않습니다.
+  - **(임시) 키보드 효과음 `client/src/main/resources/client/sounds/key-1~6.wav`는 팀 작업 편의를 위해 잠시 올려 두었습니다. 최종 제출 전에 반드시 지웁니다.** 파일이 없으면 코드로 만든 '딸깍' 소리가 대신 납니다. 동글 글꼴은 처음 빌드할 때 Gradle(`client/build.gradle`의 `downloadFonts`)이 Google Fonts 공식 저장소에서 자동으로 내려받고, 받지 못하면 설치된 한글 글꼴로 실행됩니다. 왁뿌 그림, 아이콘, 효과음은 모두 코드로 만들어서 별도 파일이 없습니다.
 - 효과음: 왁스가 '파삭' 깨지는 소리, '뿅', '뭉' 소리를 소리 파일 없이 코드(`client/ui/SoundFx.java`)로 만들어 재생합니다.
 
 ## 통신 규약

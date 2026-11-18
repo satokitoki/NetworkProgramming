@@ -25,7 +25,8 @@ docs/screenshots/
 *.ttf
 *.otf
 
-# 효과음 녹음 파일도 리소스라 올리지 않는다 (없으면 코드로 만든 소리를 쓴다)
-client/src/main/resources/client/sounds/
-*.wav
+# 효과음 녹음 파일: 팀 작업 편의를 위해 client/src/main/resources/client/sounds/ 는 임시로 올린다.
+# !! 최종 제출 전에 이 폴더를 저장소에서 지우고 아래 두 줄의 # 을 떼서 다시 막을 것 !!
+# client/src/main/resources/client/sounds/
+# *.wav
 *.mp3
