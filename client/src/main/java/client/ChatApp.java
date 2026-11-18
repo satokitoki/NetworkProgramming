@@ -58,6 +58,7 @@ public class ChatApp extends Application {
 
         Scene scene = new Scene(root, 1180, 780);
         scene.getStylesheets().add(Theme.stylesheet());
+        hideCaretWhileComposing(scene);
         stage.setScene(scene);
         stage.setTitle("왁뿌셔뿌셔");
         // 작업 표시줄/창 아이콘: 기본 자바(Duke) 아이콘 대신 무지개 왁뿌볼
@@ -184,6 +185,25 @@ public class ChatApp extends Application {
         if (isStart) view = openGame(arrow);
         // 게임 화면을 잠시 닫아 둔 상태에서도 점수와 결과는 계속 받아 둔다
         if (view != null) view.handle(m);
+    }
+
+    /**
+     * 한글 입력 중(조합 중)에는 커서(세로 막대)를 숨긴다.
+     * JavaFX는 조합 중인 글자 '앞'에 커서를 그려서 거슬리기 때문에, 조합이 끝날 때까지 감췄다가 다시 보인다.
+     * 장면(scene) 전체에 한 번만 걸어 두면 모든 입력칸에 적용된다.
+     */
+    private static void hideCaretWhileComposing(Scene scene) {
+        scene.addEventFilter(javafx.scene.input.InputMethodEvent.INPUT_METHOD_TEXT_CHANGED, e -> {
+            if (e.getTarget() instanceof javafx.scene.control.TextInputControl field) {
+                boolean composing = !e.getComposed().isEmpty();
+                field.getStyleClass().remove("composing");
+                if (composing) field.getStyleClass().add("composing");
+            }
+        });
+        // 조합 중에 다른 곳을 누르면 커서를 다시 보이게 한다
+        scene.focusOwnerProperty().addListener((o, before, now) -> {
+            if (before != null) before.getStyleClass().remove("composing");
+        });
     }
 
     /** 화면을 부드럽게 바꾼다 (살짝 떠오르며 나타남) */

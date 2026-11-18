@@ -54,6 +54,8 @@
     -fx-highlight-fill: #ffb3d4;
     -fx-highlight-text-fill: -ink;
 }
+/* 한글 조합 중에는 커서를 숨긴다 (ChatApp.hideCaretWhileComposing) */
+.text-field.composing { -fx-display-caret: false; }
 .text-field:focused { -fx-border-color: #ff9cc6; -fx-effect: dropshadow(gaussian, #ff7fb430, 14, 0, 0, 0); }
 
 /* ----- 버튼: 아래쪽에 두께가 있는 말랑한 사탕 버튼 ----- */
