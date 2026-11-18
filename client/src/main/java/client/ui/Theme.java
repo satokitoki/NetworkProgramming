@@ -9,8 +9,6 @@ import java.util.List;
 public final class Theme {
     private Theme() {}
 
-    public static final Color PINK = Color.web("#ff6f9f");
-
     /**
      * 앱 전체 글꼴: 동글 (Dongle, SIL OFL 무료 글꼴, resources/client/fonts).
      * 동글은 같은 크기에서도 글자가 작아 보여서, CSS와 코드의 글자 크기에 SCALE을 곱해 키운다.

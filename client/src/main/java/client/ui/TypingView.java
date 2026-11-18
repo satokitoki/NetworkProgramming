@@ -45,7 +45,7 @@ import java.util.Random;
  */
 public class TypingView extends GameView {
     private static final double FW = 1080, FH = 560, GROUND = FH - 92;
-    private static final int ToyCatalog_SIZE = common.ToyCatalog.size();
+    private static final int TOY_KINDS = common.ToyCatalog.size();
 
     private final Pane field = new Pane();
     private final Pane wordLayer = new Pane();
@@ -66,15 +66,17 @@ public class TypingView extends GameView {
         Drop(int id, String word) {
             this.id = id;
             this.word = word;
-            this.color = ToyArt.color(Math.floorMod(id * 7, ToyCatalog_SIZE));
+            this.color = ToyArt.color(Math.floorMod(id * 7, TOY_KINDS));
             for (Text t : new Text[]{typed, rest}) t.setFont(Theme.display(24));
             typed.setFill(Color.web("#ff4f93"));
             rest.setFill(Color.web("#4b3552"));
             rest.setText(word);
             TextFlow flow = new TextFlow(typed, rest);
 
-            double textW = new Text(word) {{ setFont(Theme.display(24)); }}.getLayoutBounds().getWidth();
-            double textH = new Text(word) {{ setFont(Theme.display(24)); }}.getLayoutBounds().getHeight();
+            Text measure = new Text(word);          // 단어 크기를 재서 말랑이 크기를 정한다
+            measure.setFont(Theme.display(24));
+            double textW = measure.getLayoutBounds().getWidth();
+            double textH = measure.getLayoutBounds().getHeight();
             double w = textW + 80, h = Math.max(56, textH + 24);
             blob = mochi(w, h, color);
 
@@ -339,7 +341,7 @@ public class TypingView extends GameView {
         // 바닥에 흩어진 작은 왁뿌볼들
         Group toys = new Group();
         for (int i = 0; i < 7; i++) {
-            javafx.scene.image.ImageView t = ToyArt.view(i % ToyCatalog_SIZE, 30 + r.nextInt(14));
+            javafx.scene.image.ImageView t = ToyArt.view(i % TOY_KINDS, 30 + r.nextInt(14));
             t.setLayoutX(40 + i * (FW - 80) / 7 + r.nextInt(40));
             t.setLayoutY(GROUND + 46 + r.nextInt(26));
             t.setRotate(r.nextInt(30) - 15);

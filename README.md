@@ -26,7 +26,8 @@ gradlew :server:smokeTest 실제 소켓으로 로그인/채팅/뽑기/화살 게
 ```
 
 Windows는 `gradlew.bat`, macOS/Linux는 `./gradlew`를 씁니다.
-IntelliJ에서는 저장소 폴더를 열면 Gradle 프로젝트로 인식합니다. 오른쪽 Gradle 탭에서 위 작업을 실행할 수 있습니다.
+- IntelliJ: 저장소 폴더를 열면 Gradle 프로젝트로 인식합니다. 오른쪽 Gradle 탭에서 위 작업을 실행합니다.
+- Eclipse: `File → Import → Gradle → Existing Gradle Project`에서 저장소 폴더를 고릅니다. (Eclipse에 기본으로 들어 있는 Buildship 사용) `Gradle Tasks` 창에서 `server > application > run`, `client > application > run`을 실행합니다.
 
 ## 왁뿌 뽑기
 

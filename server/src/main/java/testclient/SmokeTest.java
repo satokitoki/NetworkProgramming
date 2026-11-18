@@ -2,6 +2,7 @@ package testclient;
 
 import common.Message;
 import common.Protocol;
+import common.ToyCatalog;
 import server.ChatServer;
 
 import java.io.BufferedReader;
@@ -110,7 +111,7 @@ public class SmokeTest {
 
             a.send(Protocol.MACHINE, "왁뿌방", "", "");
             String[] toys = a.expect(Protocol.MACHINE).getPayload().split(",");
-            int[] perKind = new int[common.ToyCatalog.size()];
+            int[] perKind = new int[ToyCatalog.size()];
             for (String d : toys) perKind[Integer.parseInt(d.split(":")[1])]++;
             check(java.util.Arrays.stream(perKind).allMatch(c -> c >= 2 && c <= 3), "기계 안에 6종이 2~3개씩 (" + toys.length + "개)");
 

@@ -1,6 +1,5 @@
 package server;
 
-import common.ToyCatalog;
 import common.Message;
 import common.Protocol;
 
@@ -117,21 +116,15 @@ public class ClientHandler implements Runnable {
     }
 
     private void handleRoomMessage(Message msg) {
-        Room room = server.getRoomManager().get(msg.getRoom());
-        if (room == null || !room.contains(this)) {
-            send(new Message(Protocol.ERROR, "", "", "참여하지 않은 방입니다: " + msg.getRoom()));
-            return;
-        }
+        Room room = myRoom(msg.getRoom());
+        if (room == null) return;
         // sender는 서버가 아는 닉네임으로 덮어쓴다
         room.broadcast(new Message(msg.getType(), msg.getRoom(), nickname, msg.getPayload()));
     }
 
     private void handleFortune(String roomName) {
-        Room room = server.getRoomManager().get(roomName);
-        if (room == null || !room.contains(this)) {
-            send(new Message(Protocol.ERROR, "", "", "참여하지 않은 방입니다: " + roomName));
-            return;
-        }
+        Room room = myRoom(roomName);
+        if (room == null) return;
         room.broadcast(new Message(Protocol.FORTUNE, roomName, nickname, FortuneService.todayFortune(nickname)));
     }
 

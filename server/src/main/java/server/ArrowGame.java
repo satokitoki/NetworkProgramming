@@ -9,7 +9,6 @@ import common.Protocol;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -40,7 +39,7 @@ public class ArrowGame {
     private final Room room;
     private final String roomName;
     private final Random random = new Random();
-    private final Map<String, Integer> scores = new LinkedHashMap<>();
+    private final Scoreboard scores;
     private final Map<String, Long> lastShot = new HashMap<>();
     private final List<Box> boxes = new ArrayList<>();
     private final List<Target> targets = new ArrayList<>();
@@ -51,7 +50,7 @@ public class ArrowGame {
     public ArrowGame(Room room, Collection<String> players) {
         this.room = room;
         this.roomName = room.getName();
-        for (String p : players) scores.put(p, 0);
+        this.scores = new Scoreboard(players);
         timer = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "arrow-timer-" + roomName);
             t.setDaemon(true);
@@ -74,7 +73,7 @@ public class ArrowGame {
     /** 화살 발사. angleTimes10은 각도 x10 (예: 900 = 바로 위). */
     public synchronized void shoot(ClientHandler player, int angleTimes10) {
         String nickname = player.getNickname();
-        if (!running || !scores.containsKey(nickname)) {
+        if (!running || !scores.isPlayer(nickname)) {
             player.send(new Message(Protocol.ERROR, roomName, "", "참가 중인 화살 게임이 없습니다."));
             return;
         }
@@ -90,7 +89,7 @@ public class ArrowGame {
             return;
         }
         int points = shot.score();
-        scores.merge(nickname, points, Integer::sum);
+        scores.add(nickname, points);
         targets.remove(shot.hit());
         Target fresh = newTarget();
         targets.add(fresh);
@@ -101,8 +100,8 @@ public class ArrowGame {
     private synchronized void end() {
         if (!running) return;
         running = false;
-        room.broadcast(new Message(Protocol.ARROW_END, roomName, winners(), scoreString()));
-        room.broadcast(new Message(Protocol.SYSTEM, roomName, "", "화살 표적 게임 종료! 우승: " + winners()));
+        room.broadcast(new Message(Protocol.ARROW_END, roomName, scores.winners(), scores.encode()));
+        room.broadcast(new Message(Protocol.SYSTEM, roomName, "", "화살 표적 게임 종료! 우승: " + scores.winners()));
         timer.shutdownNow();
     }
 
@@ -137,15 +136,5 @@ public class ArrowGame {
         return false;
     }
 
-    private String scoreString() {
-        return scores.entrySet().stream()
-                .sorted((a, b) -> b.getValue() - a.getValue())
-                .map(e -> e.getKey() + ":" + e.getValue())
-                .collect(Collectors.joining(","));
-    }
 
-    private String winners() {
-        int best = scores.values().stream().max(Integer::compare).orElse(0);
-        return scores.entrySet().stream().filter(e -> e.getValue() == best).map(Map.Entry::getKey).collect(Collectors.joining(","));
-    }
 }

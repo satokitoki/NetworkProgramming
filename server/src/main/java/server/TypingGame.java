@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
 
 /**
  * 왁스 깨기 타자 퀴즈 한 판. (한컴타자연습 '산성비' 방식)
@@ -45,7 +44,7 @@ public class TypingGame {
 
     private final Room room;
     private final String roomName;
-    private final Map<String, Integer> scores = new LinkedHashMap<>();   // 참가자 → 점수
+    private final Scoreboard scores;
     private final Map<Integer, String> liveWords = new LinkedHashMap<>(); // 떨어지는 중인 왁뿌볼: 번호 → 단어 (심은 순서대로)
     private final List<String> deck = new ArrayList<>();
     private final ScheduledExecutorService timer;
@@ -55,7 +54,7 @@ public class TypingGame {
     public TypingGame(Room room, Collection<String> players) {
         this.room = room;
         this.roomName = room.getName();
-        for (String p : players) scores.put(p, 0);
+        this.scores = new Scoreboard(players);
         this.timer = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "typing-timer-" + roomName);
             t.setDaemon(true);
@@ -102,7 +101,7 @@ public class TypingGame {
     public synchronized void answer(ClientHandler player, String typed) {
         String nickname = player.getNickname();
         String text = typed.trim();
-        if (!running || !scores.containsKey(nickname)) {
+        if (!running || !scores.isPlayer(nickname)) {
             player.send(new Message(Protocol.TYPING_WRONG, roomName, "", text));
             return;
         }
@@ -111,7 +110,7 @@ public class TypingGame {
             Map.Entry<Integer, String> e = it.next();
             if (e.getValue().equals(text)) {
                 it.remove();
-                scores.merge(nickname, 1, Integer::sum);
+                scores.add(nickname, 1);
                 room.broadcast(new Message(Protocol.TYPING_HIT, roomName, nickname, e.getKey() + ":" + e.getValue()));
                 return;
             }
@@ -123,25 +122,12 @@ public class TypingGame {
     private synchronized void end() {
         if (!running) return;
         running = false;
-        room.broadcast(new Message(Protocol.TYPING_END, roomName, winners(), scoreString()));
-        room.broadcast(new Message(Protocol.SYSTEM, roomName, "", "왁스 깨기 타자 퀴즈 종료! 우승: " + winners()));
+        room.broadcast(new Message(Protocol.TYPING_END, roomName, scores.winners(), scores.encode()));
+        room.broadcast(new Message(Protocol.SYSTEM, roomName, "", "왁스 깨기 타자 퀴즈 종료! 우승: " + scores.winners()));
         timer.shutdownNow();
     }
 
     public synchronized boolean isRunning() { return running; }
 
-    private String scoreString() {
-        return scores.entrySet().stream()
-                .sorted((a, b) -> b.getValue() - a.getValue())
-                .map(e -> e.getKey() + ":" + e.getValue())
-                .collect(Collectors.joining(","));
-    }
 
-    private String winners() {
-        int best = scores.values().stream().max(Integer::compare).orElse(0);
-        return scores.entrySet().stream()
-                .filter(e -> e.getValue() == best)
-                .map(Map.Entry::getKey)
-                .collect(Collectors.joining(","));
-    }
 }

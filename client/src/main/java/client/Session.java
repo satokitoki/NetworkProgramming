@@ -3,6 +3,7 @@ package client;
 import client.net.Connection;
 import common.Message;
 import common.Protocol;
+import common.ToyCatalog;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -176,8 +177,8 @@ public class Session {
             case Protocol.CLAW_NEWS -> {
                 int id = parseInt(m.getPayload());
                 add(m, Kind.NEWS, "", id);
-                if (!m.getSender().equals(nickname) && common.ToyCatalog.isValid(id)) {
-                    noticeListener.accept(m.getSender() + "님이 " + common.ToyCatalog.withObject(common.ToyCatalog.get(id).name()) + " 뽑았어요!");
+                if (!m.getSender().equals(nickname) && ToyCatalog.isValid(id)) {
+                    noticeListener.accept(m.getSender() + "님이 " + ToyCatalog.withObject(ToyCatalog.get(id).name()) + " 뽑았어요!");
                 }
             }
             case Protocol.CLAW_RESULT -> clawListener.accept(parseClaw(m.getPayload()));
