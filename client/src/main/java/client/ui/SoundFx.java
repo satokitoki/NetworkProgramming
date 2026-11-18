@@ -9,7 +9,7 @@ import java.util.concurrent.Executors;
 
 /**
  * 왁뿌 효과음. 소리 파일 없이 프로그램이 직접 파형을 만들어 재생한다 (Java 기본 javax.sound 사용).
- * - crack: 왁스가 '파삭' 깨지는 소리 (짧은 잡음 조각들이 빠르게 이어짐)
+ * - crack: 왁스가 깨지는 소리. 부를 때마다 '바스락'(얇은 왁스)과 '쩍'(두꺼운 왁스)을 번갈아 낸다
  * - pop: '뿅' 하고 튀는 소리
  * - squish: '뭉' 하고 눌리는 낮은 소리
  * 소리 장치가 없는 컴퓨터에서는 조용히 넘어간다.
@@ -24,13 +24,22 @@ public final class SoundFx {
         return t;
     });
     private static volatile boolean enabled = true;
-    private static byte[] crack, pop, squish;
+    private static byte[] crackThin, crackThick, pop, squish;
+    private static boolean thickNext;
 
     public static void setEnabled(boolean on) { enabled = on; }
 
     public static boolean isEnabled() { return enabled; }
 
-    public static void crack() { play(crack == null ? crack = makeCrack() : crack); }
+    /** 왁스 깨지는 소리: 바스락 → 쩍 → 바스락 ... 번갈아 낸다 (같은 소리가 반복되면 단조롭기 때문) */
+    public static synchronized void crack() {
+        if (crackThin == null) {
+            crackThin = makeCrackThin();
+            crackThick = makeCrackThick();
+        }
+        play(thickNext ? crackThick : crackThin);
+        thickNext = !thickNext;
+    }
 
     public static void pop() { play(pop == null ? pop = makePop() : pop); }
 
@@ -50,25 +59,48 @@ public final class SoundFx {
         });
     }
 
-    /** 파삭: 여러 개의 아주 짧은 잡음 '톡'을 불규칙하게 겹친다 */
-    private static byte[] makeCrack() {
-        int n = (int) (RATE * 0.22);
+    /** 바스락: 얇은 왁스가 가볍게 부서지는 소리 (아주 짧은 '톡' 소리를 촘촘하게 이어 붙임) */
+    private static byte[] makeCrackThin() {
+        return toPcm(clicks(0.36, 3, 10, 2, 6, 0.9, 0, 0, 1.2, 1), 0.8);
+    }
+
+    /** 쩍: 두꺼운 왁스가 크게 한 번 갈라지고 잔 부스러기가 이어지는 소리 */
+    private static byte[] makeCrackThick() {
+        double[] s = clicks(0.44, 8, 22, 4, 12, 0.5, 900, 0.35, 2.0, 2);
+        Random r = new Random(9);
+        int burst = (int) (RATE * 0.024);
+        for (int i = 0; i < burst && i < s.length; i++) {
+            s[i] += (r.nextDouble() * 2 - 1) * Math.exp(-i / (RATE * 0.007)) * 2.2;   // 처음의 큰 '쩍'
+        }
+        return toPcm(s, 0.8);
+    }
+
+    /**
+     * 짧은 잡음 조각(톡)을 불규칙한 간격으로 이어 붙여 부서지는 소리를 만든다.
+     * gap: 조각 사이 간격(ms), len: 조각 길이(ms), highPass: 클수록 높고 바삭한 소리,
+     * bodyHz/bodyAmount: 조각에 섞는 낮은 울림, decay: 뒤로 갈수록 작아지는 정도
+     */
+    private static double[] clicks(double seconds, double gapMin, double gapMax, double lenMin, double lenMax,
+                                   double highPass, double bodyHz, double bodyAmount, double decay, long seed) {
+        Random r = new Random(seed);
+        int n = (int) (RATE * seconds);
         double[] s = new double[n];
-        Random r = new Random(11);
         double t = 0;
-        while (t < 0.16) {
-            int start = (int) (t * RATE), len = (int) (RATE * (0.004 + r.nextDouble() * 0.01));
-            double amp = 0.9 * (1 - t / 0.2);
+        while (t < seconds * 0.85) {
+            int start = (int) (t * RATE);
+            int len = (int) (RATE * (lenMin + r.nextDouble() * (lenMax - lenMin)) / 1000);
+            double amp = Math.pow(1 - t / seconds, decay) * (0.5 + r.nextDouble() * 0.5);
             double prev = 0;
             for (int i = 0; i < len && start + i < n; i++) {
                 double noise = r.nextDouble() * 2 - 1;
-                double hp = noise - prev * 0.6;                  // 높은 소리만 남겨 바삭하게
+                double crisp = noise - prev * highPass;
                 prev = noise;
-                s[start + i] += hp * amp * Math.exp(-i / (len * 0.35));
+                double body = Math.sin(2 * Math.PI * bodyHz * i / RATE) * bodyAmount;
+                s[start + i] += (crisp + body) * amp * Math.exp(-i / (len * 0.3));
             }
-            t += 0.006 + r.nextDouble() * 0.018;
+            t += (gapMin + r.nextDouble() * (gapMax - gapMin)) / 1000;
         }
-        return toPcm(s, 0.55);
+        return s;
     }
 
     /** 뿅: 높이가 빠르게 올라가는 짧은 사인파 */
@@ -98,10 +130,13 @@ public final class SoundFx {
         return toPcm(s, 0.5);
     }
 
+    /** 가장 큰 소리가 volume이 되도록 맞춰서 16비트 소리 데이터로 바꾼다 */
     private static byte[] toPcm(double[] s, double volume) {
+        double peak = 1e-9;
+        for (double x : s) peak = Math.max(peak, Math.abs(x));
         byte[] out = new byte[s.length * 2];
         for (int i = 0; i < s.length; i++) {
-            int v = (int) Math.max(-32767, Math.min(32767, s[i] * volume * 32767));
+            int v = (int) Math.max(-32767, Math.min(32767, s[i] / peak * volume * 32767));
             out[i * 2] = (byte) v;
             out[i * 2 + 1] = (byte) (v >> 8);
         }
