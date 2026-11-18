@@ -3,10 +3,10 @@ plugins {
 }
 
 // 실행 중인 운영체제에 맞는 JavaFX 라이브러리를 고른다.
-def os = org.gradle.internal.os.OperatingSystem.current()
+def osName = System.getProperty('os.name').toLowerCase()
 def arch = System.getProperty('os.arch')
-def fxPlatform = os.isWindows() ? 'win'
-        : os.isMacOsX() ? (arch == 'aarch64' ? 'mac-aarch64' : 'mac')
+def fxPlatform = osName.contains('win') ? 'win'
+        : osName.contains('mac') ? (arch == 'aarch64' ? 'mac-aarch64' : 'mac')
         : (arch == 'aarch64' ? 'linux-aarch64' : 'linux')
 
 dependencies {

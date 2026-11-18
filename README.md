@@ -24,7 +24,7 @@ docs/     통신 규약 (PROTOCOL.md), 스크린샷
 
 ## 실행 방법
 
-JDK 17 이상이 필요합니다. 처음 실행할 때 Gradle과 JavaFX를 자동으로 내려받습니다.
+JDK 17 이상(17, 21, 25 등)이 필요합니다. 처음 실행할 때 Gradle 9.1과 JavaFX를 자동으로 내려받습니다.
 
 ```
 gradlew :server:run       서버 실행 (포트 5000)
