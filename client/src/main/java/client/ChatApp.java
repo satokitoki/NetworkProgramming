@@ -60,6 +60,10 @@ public class ChatApp extends Application {
         scene.getStylesheets().add(Theme.stylesheet());
         stage.setScene(scene);
         stage.setTitle("왁뿌셔뿌셔");
+        // 작업 표시줄/창 아이콘: 기본 자바(Duke) 아이콘 대신 무지개 왁뿌볼
+        for (int size : new int[]{16, 32, 48, 64, 128, 256}) {
+            stage.getIcons().add(client.ui.ToyArt.image(5, size / 2.0));
+        }
         stage.setMinWidth(1000);
         stage.setMinHeight(720);
         showLogin(null);
