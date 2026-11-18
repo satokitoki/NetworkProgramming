@@ -47,7 +47,9 @@ public class ConsoleClient {
 
     public static void main(String[] args) throws IOException {
         String host = args.length > 0 ? args[0] : "localhost";
-        BufferedReader keyboard = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
+        // 키보드 입력은 운영체제 기본 인코딩으로 읽는다 (Windows 한국어: MS949)
+        String inputEncoding = System.getProperty("stdin.encoding", System.getProperty("native.encoding", "UTF-8"));
+        BufferedReader keyboard = new BufferedReader(new InputStreamReader(System.in, java.nio.charset.Charset.forName(inputEncoding)));
 
         try (Socket socket = connectWithRetry(host)) {
             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));

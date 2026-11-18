@@ -15,8 +15,11 @@ subprojects {
         options.release = 17
     }
 
+    // 실행 중인 프로그램의 콘솔 출력을 UTF-8로 내보낸다.
+    // (Windows에서 이걸 안 하면 서버 로그 한글이 '占쏙옙'처럼 깨진다)
     tasks.withType(JavaExec).configureEach {
         defaultCharacterEncoding = 'UTF-8'
+        jvmArgs '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8'
         standardInput = System.in
     }
 }
