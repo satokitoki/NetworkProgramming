@@ -59,6 +59,7 @@ public class ChatApp extends Application {
         Scene scene = new Scene(root, 1180, 780);
         scene.getStylesheets().add(Theme.stylesheet());
         hideCaretWhileComposing(scene);
+        addInputSounds(scene);
         stage.setScene(scene);
         stage.setTitle("왁뿌셔뿌셔");
         // 작업 표시줄/창 아이콘: 기본 자바(Duke) 아이콘 대신 무지개 왁뿌볼
@@ -203,6 +204,27 @@ public class ChatApp extends Application {
         // 조합 중에 다른 곳을 누르면 커서를 다시 보이게 한다
         scene.focusOwnerProperty().addListener((o, before, now) -> {
             if (before != null) before.getStyleClass().remove("composing");
+        });
+    }
+
+    /**
+     * 효과음: 입력칸에서 타자를 칠 때마다 키보드 소리, 마우스를 누를 때마다 작은 왁스 '바삭'.
+     * 장면(scene) 전체에 걸어 두어서 채팅, 닉네임, 게임 입력칸과 모든 버튼에 똑같이 적용된다.
+     */
+    private static void addInputSounds(Scene scene) {
+        scene.addEventFilter(javafx.scene.input.InputMethodEvent.INPUT_METHOD_TEXT_CHANGED, e -> client.ui.SoundFx.key());
+        scene.addEventFilter(javafx.scene.input.KeyEvent.KEY_TYPED, e -> {
+            if (!(e.getTarget() instanceof javafx.scene.control.TextInputControl)) return;
+            String ch = e.getCharacter();
+            if (!ch.isEmpty() && ch.charAt(0) >= ' ' && ch.charAt(0) != 127) client.ui.SoundFx.key();
+        });
+        scene.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, e -> {
+            if (e.getCode() == javafx.scene.input.KeyCode.BACK_SPACE && e.getTarget() instanceof javafx.scene.control.TextInputControl) {
+                client.ui.SoundFx.key();
+            }
+        });
+        scene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_PRESSED, e -> {
+            if (e.isPrimaryButtonDown()) client.ui.SoundFx.click();
         });
     }
 

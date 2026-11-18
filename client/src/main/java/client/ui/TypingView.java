@@ -138,15 +138,6 @@ public class TypingView extends GameView {
         });
         input.textProperty().addListener((o, a, b) -> drops.values().forEach(d -> d.highlight(b.trim())));
         input.setDisable(true);
-        // 타자를 칠 때마다 키보드 소리. 한글은 조합 중 이벤트로, 영어·숫자는 KEY_TYPED로 알 수 있다.
-        input.addEventFilter(javafx.scene.input.InputMethodEvent.INPUT_METHOD_TEXT_CHANGED, e -> SoundFx.key());
-        input.addEventFilter(javafx.scene.input.KeyEvent.KEY_TYPED, e -> {
-            String ch = e.getCharacter();
-            if (!ch.isEmpty() && ch.charAt(0) >= ' ' && ch.charAt(0) != 127) SoundFx.key();
-        });
-        input.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, e -> {
-            if (e.getCode() == javafx.scene.input.KeyCode.BACK_SPACE) SoundFx.key();
-        });
 
         StackPane board = new StackPane(field);
         board.setMaxSize(FW, FH);

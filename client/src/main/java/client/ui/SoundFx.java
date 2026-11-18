@@ -12,6 +12,7 @@ import java.util.concurrent.Executors;
  * - crack: 왁스가 깨지는 소리. 부를 때마다 '바스락'(얇은 왁스)과 '쩍'(두꺼운 왁스)을 번갈아 낸다
  * - pop: '뿅' 하고 튀는 소리
  * - squish: '뭉' 하고 눌리는 낮은 소리
+ * - click: 마우스를 누를 때마다 나는 작은 '바삭' (왁스 깨지는 소리를 짧게 줄인 것)
  * - key: 타자를 칠 때마다 나는 키보드 소리.
  *   resources/client/sounds/key-1.wav ~ key-6.wav 가 있으면 그 녹음을 쓰고 (저장소에는 올리지 않는 리소스),
  *   없으면 키보드처럼 '딸깍'하는 소리를 코드로 만들어 쓴다.
@@ -29,7 +30,8 @@ public final class SoundFx {
     private static volatile boolean enabled = true;
     private static byte[] crackThin, crackThick, pop, squish;
     private static boolean thickNext;
-    private static byte[][] keys;
+    private static byte[][] keys, clicks;
+    private static boolean warned;
     private static long lastKey;
     private static final Random PICK = new Random();
 
@@ -45,6 +47,15 @@ public final class SoundFx {
         }
         play(thickNext ? crackThick : crackThin);
         thickNext = !thickNext;
+    }
+
+    /** 마우스 클릭마다 작은 왁스 '바삭'. 4가지 중 하나를 골라 같은 소리 반복을 피한다 */
+    public static synchronized void click() {
+        if (clicks == null) {
+            clicks = new byte[4][];
+            for (int i = 0; i < clicks.length; i++) clicks[i] = toPcm(clicks(0.14, 3, 8, 2, 5, 0.85, 0, 0, 1.3, 40 + i), 0.55);
+        }
+        play(clicks[PICK.nextInt(clicks.length)]);
     }
 
     /** 타자 한 글자마다 키보드 소리. 너무 빠르게 겹치지 않도록 25ms 안의 연속 호출은 건너뛴다 */
@@ -87,8 +98,12 @@ public final class SoundFx {
                 clip.open(new AudioFormat(RATE, 16, 1, true, false), pcm, 0, pcm.length);
                 clip.addLineListener(e -> { if (e.getType() == javax.sound.sampled.LineEvent.Type.STOP) clip.close(); });
                 clip.start();
-            } catch (Exception | Error ignored) {
-                // 소리 장치가 없으면 효과음 없이 진행
+            } catch (Exception | Error e) {
+                // 소리 장치가 없으면 효과음 없이 진행한다. 원인을 알 수 있게 처음 한 번만 알려 준다.
+                if (!warned) {
+                    warned = true;
+                    System.err.println("[효과음] 재생 실패: " + e);
+                }
             }
         });
     }
