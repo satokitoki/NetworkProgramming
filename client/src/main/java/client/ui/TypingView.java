@@ -22,6 +22,8 @@ import javafx.scene.paint.CycleMethod;
 import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.Stop;
 import javafx.scene.shape.Circle;
+import javafx.scene.shape.CubicCurveTo;
+import javafx.scene.shape.ClosePath;
 import javafx.scene.shape.CubicCurve;
 import javafx.scene.shape.Ellipse;
 import javafx.scene.shape.Path;
@@ -51,35 +53,73 @@ public class TypingView extends GameView {
     private final Map<Integer, Drop> drops = new HashMap<>();
     private double lifeSeconds = 8;
 
-    /** 떨어지는 단어 하나 */
+    /** 떨어지는 단어 하나: 말랑한 왁뿌 말랑이 위에 단어가 적혀 있다 */
     private static final class Drop {
         final int id;
         final String word;
         final StackPane chip;
+        final Path blob;
         final Text typed = new Text(), rest = new Text();
-        Timeline fall;
+        final Color color;
+        Timeline fall, jiggle;
 
         Drop(int id, String word) {
             this.id = id;
             this.word = word;
-            typed.getStyleClass().add("word-typed");
-            rest.getStyleClass().add("word-rest");
+            this.color = ToyArt.color(Math.floorMod(id * 7, ToyCatalog_SIZE));
+            for (Text t : new Text[]{typed, rest}) t.setFont(Theme.display(24));
+            typed.setFill(Color.web("#ff4f93"));
+            rest.setFill(Color.web("#4b3552"));
             rest.setText(word);
             TextFlow flow = new TextFlow(typed, rest);
-            javafx.scene.image.ImageView ball = ToyArt.view(Math.floorMod(id * 7, ToyCatalog_SIZE), 34);
-            HBox content = new HBox(6, ball, flow);
+
+            double textW = new Text(word) {{ setFont(Theme.display(24)); }}.getLayoutBounds().getWidth();
+            double textH = new Text(word) {{ setFont(Theme.display(24)); }}.getLayoutBounds().getHeight();
+            double w = textW + 80, h = Math.max(56, textH + 24);
+            blob = mochi(w, h, color);
+
+            Group face = new Group(
+                    new Ellipse(4, 0, 2.4, 3), new Ellipse(16, 0, 2.4, 3),
+                    new Ellipse(0, 6, 3.6, 2.1), new Ellipse(20, 6, 3.6, 2.1));
+            ((Ellipse) face.getChildren().get(0)).setFill(Color.web("#4b3552"));
+            ((Ellipse) face.getChildren().get(1)).setFill(Color.web("#4b3552"));
+            ((Ellipse) face.getChildren().get(2)).setFill(Color.web("#ff7fa8", 0.45));
+            ((Ellipse) face.getChildren().get(3)).setFill(Color.web("#ff7fa8", 0.45));
+            flow.setMaxWidth(textW + 4);
+            flow.setPrefWidth(textW + 4);
+            HBox content = new HBox(8, face, flow);       // 왼쪽에 말랑이 얼굴, 오른쪽에 단어
             content.setAlignment(Pos.CENTER);
-            chip = new StackPane(content);
+            flow.setTranslateY(6);   // 동글 글꼴의 윗여백만큼 글자를 살짝 내린다
+
+            chip = new StackPane(blob, content);
+            chip.setPrefSize(w, h);
+            chip.setMaxSize(w, h);
             chip.getStyleClass().add("word-chip");
         }
 
-        /** 입력 중인 글자와 앞부분이 같으면 그만큼 색을 바꾼다 */
+        /** 말랑이 모양: 위는 둥글고 아래는 살짝 퍼진 모찌 모양 + 왁스 광택 */
+        private static Path mochi(double w, double h, Color c) {
+            Path p = new Path(
+                    new MoveTo(w * 0.2, h * 0.04),
+                    new CubicCurveTo(w * 0.45, -h * 0.04, w * 0.55, -h * 0.04, w * 0.8, h * 0.04),
+                    new CubicCurveTo(w * 1.0, h * 0.12, w * 1.03, h * 0.72, w * 0.92, h * 0.9),
+                    new CubicCurveTo(w * 0.8, h * 1.03, w * 0.2, h * 1.03, w * 0.08, h * 0.9),
+                    new CubicCurveTo(-w * 0.03, h * 0.72, 0, h * 0.12, w * 0.2, h * 0.04),
+                    new ClosePath());
+            p.setFill(ToyArt.wax(c));
+            p.setStroke(c.deriveColor(0, 1.1, 0.88, 1));
+            p.setStrokeWidth(2);
+            p.setEffect(new DropShadow(12, 0, 5, c.deriveColor(0, 1, 0.7, 0.45)));
+            return p;
+        }
+
+        /** 입력 중인 글자와 앞부분이 같으면 그만큼 색을 바꾸고 말랑이를 반짝이게 한다 */
         void highlight(String text) {
             int n = !text.isEmpty() && word.startsWith(text) ? text.length() : 0;
             typed.setText(word.substring(0, n));
             rest.setText(word.substring(n));
-            if (n > 0) { if (!chip.getStyleClass().contains("word-chip-match")) chip.getStyleClass().add("word-chip-match"); }
-            else chip.getStyleClass().remove("word-chip-match");
+            blob.setStroke(n > 0 ? Color.web("#ffbf3d") : color.deriveColor(0, 1.1, 0.88, 1));
+            blob.setStrokeWidth(n > 0 ? 4 : 2);
         }
     }
 
@@ -154,9 +194,7 @@ public class TypingView extends GameView {
         drops.put(id, d);
         d.highlight(input.getText().trim());
         wordLayer.getChildren().add(d.chip);
-        d.chip.applyCss();
-        d.chip.layout();
-        double w = Math.max(80, d.chip.prefWidth(-1));
+        double w = d.chip.getPrefWidth();
         double x = 40 + new Random(id * 7919L).nextDouble() * (FW - 80 - w);     // 번호로 위치를 정해서 모두의 화면이 비슷하다
         d.chip.setLayoutX(x);
         d.chip.setLayoutY(-50);
@@ -165,6 +203,14 @@ public class TypingView extends GameView {
                 new KeyFrame(Anim.ms(260), new KeyValue(d.chip.opacityProperty(), 1)),
                 new KeyFrame(Anim.ms(lifeSeconds * 1000), new KeyValue(d.chip.layoutYProperty(), GROUND - 34, javafx.animation.Interpolator.LINEAR)));
         d.fall.play();
+        // 떨어지는 동안 말랑말랑 흔들린다
+        d.jiggle = new Timeline(
+                new KeyFrame(Anim.ms(0), new KeyValue(d.chip.scaleXProperty(), 1), new KeyValue(d.chip.scaleYProperty(), 1)),
+                new KeyFrame(Anim.ms(520), new KeyValue(d.chip.scaleXProperty(), 1.06, javafx.animation.Interpolator.EASE_BOTH),
+                        new KeyValue(d.chip.scaleYProperty(), 0.94, javafx.animation.Interpolator.EASE_BOTH)));
+        d.jiggle.setAutoReverse(true);
+        d.jiggle.setCycleCount(Timeline.INDEFINITE);
+        d.jiggle.play();
     }
 
     /** 누군가 깼다: 왁스가 파삭 깨지며 조각이 튄다 */
@@ -172,9 +218,10 @@ public class TypingView extends GameView {
         Drop d = drops.remove(id);
         if (d == null) return;
         if (d.fall != null) d.fall.stop();
+        if (d.jiggle != null) d.jiggle.stop();
         Color c = Theme.avatarColor(who);
         double cx = d.chip.getLayoutX() + d.chip.getWidth() / 2, cy = d.chip.getLayoutY() + d.chip.getHeight() / 2;
-        WaxBurst.burst(wordLayer, cx, cy, ToyArt.color(Math.floorMod(id * 7, ToyCatalog_SIZE)), 46);
+        WaxBurst.burst(wordLayer, cx, cy, d.color, 52);
         SoundFx.crack();
         Label tag = new Label("+1 " + who);
         tag.getStyleClass().add("float-score");
@@ -204,7 +251,8 @@ public class TypingView extends GameView {
 
     private void wiltNode(Drop d) {
         if (d.fall != null) d.fall.stop();
-        d.chip.getStyleClass().add("word-chip-wilt");
+        if (d.jiggle != null) d.jiggle.stop();
+        d.chip.setOpacity(0.85);
         Timeline t = new Timeline(
                 new KeyFrame(Anim.ms(160), new KeyValue(d.chip.scaleYProperty(), 0.6, Anim.EASE_OUT),
                         new KeyValue(d.chip.scaleXProperty(), 1.2, Anim.EASE_OUT),

@@ -54,9 +54,9 @@ public class ClawView extends BorderPane {
         back.getStyleClass().add("ghost-button");
         back.setOnAction(e -> onBack.run());
         back.setFocusTraversable(false);
-        javafx.scene.Node title = Theme.candyTitle("왁뿌 뽑기", 32);
+        javafx.scene.Node title = Theme.candyTitle("왁뿌 뽑기", 26);
         machineLabel.getStyleClass().add("muted");
-        VBox titleBox = new VBox(2, title, machineLabel);
+        VBox titleBox = new VBox(-6, title, machineLabel);
         titleBox.setAlignment(Pos.CENTER);
         Region spacer = new Region(), spacer2 = new Region(), balance = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -65,11 +65,11 @@ public class ClawView extends BorderPane {
         back.setPrefWidth(110);
         HBox top = new HBox(back, spacer, titleBox, spacer2, balance);
         top.setAlignment(Pos.CENTER);
-        top.setPadding(new Insets(16, 28, 4, 28));
+        top.setPadding(new Insets(6, 28, 0, 28));
         setTop(top);
 
         status.getStyleClass().add("claw-status");
-        VBox left = new VBox(14, machine, status);
+        VBox left = new VBox(4, machine, status);
         left.setAlignment(Pos.TOP_CENTER);
 
         // 조작: ◀ ▶ 는 누르고 있는 동안 움직인다
@@ -95,7 +95,7 @@ public class ClawView extends BorderPane {
 
         GridPane grid = new GridPane();
         grid.setHgap(10);
-        grid.setVgap(10);
+        grid.setVgap(4);
         for (int i = 0; i < slots.length; i++) {
             ToyCatalog.Toy d = ToyCatalog.get(i);
             slots[i] = new StackPane();
@@ -108,27 +108,27 @@ public class ClawView extends BorderPane {
             name.getStyleClass().add("dex-name");
             Label rarity = new Label(d.rarity().label);
             rarity.getStyleClass().addAll("rarity-chip", "rarity-" + d.rarity().name().toLowerCase());
-            VBox cell = new VBox(6, slots[i], name, rarity);
+            VBox cell = new VBox(-2, slots[i], name, rarity);
             cell.setAlignment(Pos.CENTER);
             grid.add(cell, i % 3, i / 3);
         }
 
-        VBox dexCard = new VBox(16, statRow, grid);
+        VBox dexCard = new VBox(8, statRow, grid);
         dexCard.getStyleClass().add("card");
-        dexCard.setPadding(new Insets(18));
+        dexCard.setPadding(new Insets(12, 18, 14, 18));
 
-        Label hint = new Label("모은 왁뿌은 채팅방에서 이모티콘으로 보낼 수 있어요.\n같은 방 친구들과 기계를 같이 써요. 누가 뽑으면 내 화면에서도 왁뿌볼이 사라져요.");
+        Label hint = new Label("모은 왁뿌는 채팅 이모티콘으로 쓸 수 있어요. 같은 방 친구들과 기계를 같이 써요!");
         hint.getStyleClass().add("muted");
         hint.setWrapText(true);
 
-        VBox right = new VBox(14, controls, keys, dexCard, hint);
+        VBox right = new VBox(8, controls, keys, dexCard, hint);
         right.setPrefWidth(420);
         right.setMaxWidth(420);
         right.setPadding(new Insets(6, 0, 0, 0));
 
         HBox body = new HBox(36, left, right);
         body.setAlignment(Pos.TOP_CENTER);
-        body.setPadding(new Insets(12, 28, 28, 28));
+        body.setPadding(new Insets(4, 28, 12, 28));
         setCenter(body);
 
         machine.setStatusListener(status::setText);

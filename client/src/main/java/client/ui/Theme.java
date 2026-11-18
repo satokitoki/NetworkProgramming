@@ -12,15 +12,16 @@ public final class Theme {
     public static final Color PINK = Color.web("#ff6f9f");
 
     /**
-     * 글꼴은 나눔스퀘어라운드 하나로 통일한다 (네이버, SIL OFL. resources/client/fonts).
-     * 동글동글한 획이라 왁뿌 테마와 잘 어울린다. 굵기마다 글꼴 이름이 따로 있어서
-     * 본문은 Bold, 제목·버튼·숫자는 ExtraBold 이름을 쓴다. (-fx-font-weight 대신 글꼴 이름으로 굵기를 고른다)
+     * 앱 전체 글꼴: 동글 (Dongle, SIL OFL 무료 글꼴, resources/client/fonts).
+     * 동글은 같은 크기에서도 글자가 작아 보여서, CSS와 코드의 글자 크기에 SCALE을 곱해 키운다.
      */
-    public static final String BODY = "NanumSquareRound Bold", DISPLAY = "NanumSquareRound ExtraBold";
+    public static final String FAMILY = "Dongle";
+    public static final double SCALE = 1.6;
+    private static final List<String> FONT_FILES = List.of("Dongle-Regular", "Dongle-Bold");
 
     /** 앱 시작 때 한 번: 함께 넣어 둔 글꼴을 등록한다. */
     public static void loadFonts() {
-        for (String f : List.of("NanumSquareRoundB", "NanumSquareRoundEB")) {
+        for (String f : FONT_FILES) {
             try (java.io.InputStream in = Theme.class.getResourceAsStream("/client/fonts/" + f + ".ttf")) {
                 if (in != null) Font.loadFont(in, 14);
             } catch (java.io.IOException ignored) {}
@@ -30,13 +31,33 @@ public final class Theme {
     /** 본문 글꼴 이름 (등록에 실패하면 설치된 한글 글꼴) */
     public static String fontFamily() {
         List<String> installed = Font.getFamilies();
-        return List.of(BODY, "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR")
+        return List.of(FAMILY, "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR")
                 .stream().filter(installed::contains).findFirst().orElse(Font.getDefault().getFamily());
     }
 
-    /** 제목, 큰 버튼, 숫자에 쓰는 굵은 글꼴 */
+    /** 제목, 큰 버튼, 숫자에 쓰는 굵은 글꼴. size는 기준 크기이고 글꼴에 맞게 키운다. */
     public static Font display(double size) {
-        return Font.getFamilies().contains(DISPLAY) ? Font.font(DISPLAY, size) : Font.font(fontFamily(), size);
+        return Font.font(fontFamily(), javafx.scene.text.FontWeight.BOLD, size * SCALE);
+    }
+
+    /** app.css 에 글꼴 이름을 넣고 글자 크기를 글꼴에 맞게 키운 스타일시트 주소 */
+    public static String stylesheet() {
+        try (java.io.InputStream in = Theme.class.getResourceAsStream("/client/app.css")) {
+            String css = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)
+                    .replace("__FONT__", fontFamily());
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(-fx-font-size:\\s*)([0-9.]+)px").matcher(css);
+            StringBuilder out = new StringBuilder();
+            while (m.find()) {
+                m.appendReplacement(out, m.group(1) + String.format(java.util.Locale.ROOT, "%.1f", Double.parseDouble(m.group(2)) * SCALE) + "px");
+            }
+            m.appendTail(out);
+            java.nio.file.Path file = java.nio.file.Files.createTempFile("wakppu-", ".css");
+            file.toFile().deleteOnExit();
+            java.nio.file.Files.writeString(file, out.toString());
+            return file.toUri().toString();
+        } catch (java.io.IOException e) {
+            return Theme.class.getResource("/client/app.css").toExternalForm();
+        }
     }
 
     /** 제목용 사탕 글씨: 글자마다 다른 파스텔색 + 진한 보라 테두리 */

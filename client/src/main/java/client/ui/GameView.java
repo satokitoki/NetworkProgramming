@@ -54,7 +54,7 @@ public abstract class GameView extends BorderPane {
         javafx.scene.Node titleLabel = Theme.candyTitle(title, 28);
         Label roomLabel = new Label("#" + room);
         roomLabel.getStyleClass().add("muted");
-        VBox titleBox = new VBox(2, titleLabel, roomLabel);
+        VBox titleBox = new VBox(-6, titleLabel, roomLabel);
         titleBox.setAlignment(Pos.CENTER_LEFT);
         ((javafx.scene.layout.HBox) titleLabel).setAlignment(Pos.CENTER_LEFT);
         timeLabel.getStyleClass().add("game-timer");

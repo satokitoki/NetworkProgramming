@@ -57,7 +57,7 @@ public class ChatApp extends Application {
         root.setStyle("-fx-font-family: '" + Theme.fontFamily() + "';");
 
         Scene scene = new Scene(root, 1180, 780);
-        scene.getStylesheets().add(getClass().getResource("/client/app.css").toExternalForm());
+        scene.getStylesheets().add(Theme.stylesheet());
         stage.setScene(scene);
         stage.setTitle("왁뿌셔뿌셔");
         stage.setMinWidth(1000);

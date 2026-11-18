@@ -1,8 +1,9 @@
 /*
  * 왁뿌셔뿌셔 테마: 파스텔 사탕색.
  * 딸기우유 바탕에 왁스 코팅처럼 반질반질하고 말랑한 버튼을 얹었다.
- * 글꼴은 나눔스퀘어라운드 하나로 통일: 본문 Bold, 제목/버튼/숫자 ExtraBold (OFL, resources/client/fonts).
- * 굵기는 -fx-font-weight 대신 글꼴 이름으로 고른다 (굵기마다 글꼴 이름이 다르다).
+ * 글꼴은 동글 하나로 통일한다. 동글은 줄 높이가 커서 위아래 여백(padding)을 작게 잡았다.
+ * "__FONT__" 자리는 실행할 때 Theme 이 고른 글꼴 이름으로 바뀌고,
+ * 글자 크기도 글꼴에 맞게 자동으로 키운다 (Theme.stylesheet). 제목/버튼/숫자는 굵게(bold).
  * 색을 바꾸려면 .root 의 변수만 고치면 된다.
  */
 .root {
@@ -16,7 +17,7 @@
     -butter: #ffd56b;
     -lilac: #b39cff;
     -sky: #8fcfff;
-    -fx-font-family: "NanumSquareRound Bold";
+    -fx-font-family: "__FONT__";
     -fx-font-weight: normal;
     -fx-font-size: 14px;
     -fx-background-color: #fff5fa;
@@ -37,8 +38,7 @@
 .dex-count, .dex-name, .rank-number, .rank-score, .float-score, .game-name,
 .news-title, .claw-status, .move-button, .unread-badge, .dex-badge, .rarity-chip, .section-title,
 .profile-name, .sender, .room-name, .field-label, .score-name, .rank-name, .button, .toast, .user-name {
-    -fx-font-family: "NanumSquareRound ExtraBold";
-    -fx-font-weight: normal;
+    -fx-font-weight: bold;
 }
 
 /* ----- 입력칸 ----- */
@@ -50,7 +50,7 @@
     -fx-border-width: 2;
     -fx-text-fill: -ink;
     -fx-prompt-text-fill: #c4b2cc;
-    -fx-padding: 11 15;
+    -fx-padding: 4 15 4 15;
     -fx-highlight-fill: #ffb3d4;
     -fx-highlight-text-fill: -ink;
 }
@@ -67,20 +67,20 @@
     -fx-background-color: #e3609a, linear-gradient(to bottom, #ffa6cc, #ff7fb4);
     -fx-background-insets: 0, 0 0 4 0;
     -fx-background-radius: 16;
-    -fx-padding: 9 20 13 20;
+    -fx-padding: 4 20 8 20;
     -fx-font-size: 18px;
     -fx-text-fill: white;
     -fx-effect: dropshadow(gaussian, #ff7fb455, 16, 0, 0, 6);
 }
 .primary-button:hover { -fx-background-color: #e3609a, linear-gradient(to bottom, #ffb5d5, #ff8cbd); }
-.primary-button:pressed { -fx-background-insets: 3 0 0 0, 3 0 1 0; -fx-padding: 12 20 10 20; }
+.primary-button:pressed { -fx-background-insets: 3 0 0 0, 3 0 1 0; -fx-padding: 7 20 5 20; }
 .primary-button:disabled { -fx-opacity: 0.5; }
 
 .ghost-button {
     -fx-background-color: #f0d6e6, #ffffff;
     -fx-background-insets: 0, 0 0 3 0;
     -fx-background-radius: 14;
-    -fx-padding: 8 15 11 15;
+    -fx-padding: 3 15 6 15;
     -fx-text-fill: #7a5d86;
 }
 .ghost-button:hover { -fx-background-color: #f0d6e6, #fff3f9; }
@@ -90,7 +90,7 @@
     -fx-background-color: #f0d6e6, #ffffff;
     -fx-background-insets: 0, 0 0 3 0;
     -fx-background-radius: 14;
-    -fx-padding: 5 11 8 11;
+    -fx-padding: 2 11 5 11;
     -fx-font-size: 18px;
     -fx-text-fill: #e3609a;
 }
@@ -101,7 +101,7 @@
     -fx-background-color: transparent;
     -fx-text-fill: -sub;
     -fx-font-size: 12px;
-    -fx-padding: 2 4;
+    -fx-padding: 1 4 1 4;
 }
 .link-button:hover { -fx-text-fill: -pink; }
 
@@ -126,7 +126,7 @@
     -fx-background-radius: 16;
     -fx-text-fill: white;
     -fx-font-size: 18px;
-    -fx-padding: 9 14 13 14;
+    -fx-padding: 4 14 8 14;
 }
 .play-button-small:hover { -fx-background-color: #e3507f, linear-gradient(to bottom, #ffb0ce, #ff7eaa); }
 .play-button-small:pressed { -fx-background-insets: 3 0 0 0, 3 0 1 0; }
@@ -173,23 +173,23 @@
 .profile {
     -fx-background-color: linear-gradient(to right, #ffe6f1, #f1eaff);
     -fx-background-radius: 20;
-    -fx-padding: 10 12;
+    -fx-padding: 4 12 4 12;
 }
 .profile-name { -fx-font-size: 15px; }
 .online { -fx-text-fill: #34b98d; -fx-font-size: 11px; }
 .avatar-letter { -fx-text-fill: white; -fx-font-size: 14px; }
 .avatar-letter-small { -fx-text-fill: white; -fx-font-size: 11px; }
-.section-title { -fx-text-fill: #b58fbf; -fx-font-size: 14px; -fx-padding: 8 0 0 4; }
+.section-title { -fx-text-fill: #b58fbf; -fx-font-size: 14px; -fx-padding: 3 0 0 4; }
 
 .room-list {
     -fx-background-color: transparent;
     -fx-background-insets: 0;
-    -fx-padding: 0;
+    -fx-padding: 0 0 0 0;
 }
 .room-list .list-cell {
     -fx-background-color: transparent;
     -fx-text-fill: -ink;
-    -fx-padding: 11 12;
+    -fx-padding: 4 12 4 12;
     -fx-background-radius: 14;
     -fx-cursor: hand;
 }
@@ -203,12 +203,12 @@
     -fx-background-radius: 10;
     -fx-text-fill: white;
     -fx-font-size: 12px;
-    -fx-padding: 1 8;
+    -fx-padding: 0 8 0 8;
 }
 
 /* ----- 메인: 채팅 ----- */
 .chat-header {
-    -fx-padding: 16 22;
+    -fx-padding: 6 22 6 22;
     -fx-border-color: transparent transparent #f6e2ee transparent;
     -fx-border-width: 0 0 2 0;
 }
@@ -218,7 +218,7 @@
 .sender { -fx-text-fill: -sub; -fx-font-size: 12px; }
 .time { -fx-text-fill: #c2b2ca; -fx-font-size: 11px; }
 .bubble {
-    -fx-padding: 10 15;
+    -fx-padding: 4 15 4 15;
     -fx-background-radius: 20;
     -fx-font-size: 14px;
 }
@@ -238,7 +238,7 @@
     -fx-background-radius: 12;
     -fx-text-fill: -sub;
     -fx-font-size: 12px;
-    -fx-padding: 5 13;
+    -fx-padding: 2 13 2 13;
 }
 .news-card {
     -fx-background-color: linear-gradient(to right, #fff0f7, #f3edff);
@@ -246,13 +246,13 @@
     -fx-border-color: #ffffff;
     -fx-border-radius: 22;
     -fx-border-width: 2;
-    -fx-padding: 10 18 10 12;
+    -fx-padding: 4 18 4 12;
     -fx-effect: dropshadow(gaussian, #c9a3ff40, 18, 0, 0, 5);
 }
 .fortune-card { -fx-background-color: linear-gradient(to right, #fff8e2, #fff0f7); -fx-effect: dropshadow(gaussian, #ffd56b44, 18, 0, 0, 5); }
 .news-title { -fx-font-size: 16px; -fx-text-fill: -ink; }
 .input-bar {
-    -fx-padding: 12 22 18 22;
+    -fx-padding: 5 22 11 22;
     -fx-border-color: #f6e2ee transparent transparent transparent;
     -fx-border-width: 2 0 0 0;
 }
@@ -268,7 +268,7 @@
 .claw-preview {
     -fx-background-color: radial-gradient(center 50% 100%, radius 90%, #ffd3e7, #f1e9ff);
     -fx-background-radius: 18;
-    -fx-padding: 8;
+    -fx-padding: 3 8 3 8;
 }
 .user-name { -fx-font-size: 13px; }
 
@@ -276,7 +276,7 @@
     -fx-background-color: #f2dcea, #fff7fb;
     -fx-background-insets: 0, 0 0 3 0;
     -fx-background-radius: 18;
-    -fx-padding: 10 12 13 10;
+    -fx-padding: 4 12 7 10;
     -fx-cursor: hand;
 }
 .game-row:hover { -fx-background-color: #f2dcea, #ffeff7; }
@@ -294,13 +294,13 @@
 .popup-card {
     -fx-background-color: #ffffff;
     -fx-background-radius: 22;
-    -fx-padding: 14;
+    -fx-padding: 6 14 6 14;
     -fx-effect: dropshadow(gaussian, #d9a0c855, 26, 0, 0, 8);
 }
 .emoji-item {
     -fx-background-color: transparent;
     -fx-background-radius: 14;
-    -fx-padding: 4;
+    -fx-padding: 2 4 2 4;
 }
 .emoji-item:hover { -fx-background-color: #fff0f7; -fx-scale-x: 1.1; -fx-scale-y: 1.1; }
 
@@ -308,7 +308,7 @@
 .toast {
     -fx-background-color: #ffffff;
     -fx-background-radius: 24;
-    -fx-padding: 11 22;
+    -fx-padding: 4 22 4 22;
     -fx-font-size: 14px;
     -fx-text-fill: -ink;
     -fx-effect: dropshadow(gaussian, #e7a9cb66, 22, 0, 0, 6);
@@ -316,14 +316,14 @@
 
 /* ----- 왁뿌 뽑기 화면 ----- */
 .page-title { -fx-font-size: 32px; -fx-text-fill: #ff6fa8; }
-.claw-status { -fx-text-fill: #8b6f98; -fx-font-size: 21px; }
+.claw-status { -fx-text-fill: #8b6f98; -fx-font-size: 19px; }
 .dex-count { -fx-font-size: 20px; -fx-text-fill: -ink; }
 
 .dex-slot {
     -fx-pref-width: 118;
-    -fx-pref-height: 104;
+    -fx-pref-height: 88;
     -fx-min-width: 118;
-    -fx-min-height: 104;
+    -fx-min-height: 88;
     -fx-background-color: #fbf3f8;
     -fx-background-radius: 22;
     -fx-border-width: 2.5;
@@ -337,7 +337,7 @@
 .dex-slot.rarity-rare.owned { -fx-background-color: radial-gradient(radius 75%, #ffffff, #eee7ff); }
 .dex-slot.rarity-legendary.owned { -fx-background-color: radial-gradient(radius 75%, #ffffff, #fff3d1); }
 .dex-slot.just-got { -fx-effect: dropshadow(gaussian, #ffc94a, 22, 0.35, 0, 0); }
-.dex-question { -fx-text-fill: #ebcfe0; -fx-font-size: 38px; -fx-font-family: "NanumSquareRound ExtraBold"; }
+.dex-question { -fx-text-fill: #ebcfe0; -fx-font-size: 38px; -fx-font-weight: bold; }
 .dex-name { -fx-font-size: 16px; -fx-text-fill: -ink; }
 .dex-badge {
     -fx-background-color: -pink;
@@ -349,7 +349,7 @@
 
 .rarity-chip {
     -fx-background-radius: 10;
-    -fx-padding: 1 10 2 10;
+    -fx-padding: 0 10 1 10;
     -fx-font-size: 13px;
 }
 .rarity-chip.rarity-common { -fx-background-color: #ffe3ef; -fx-text-fill: #e3609a; }
@@ -361,7 +361,7 @@
     -fx-background-color: #f0d6e6, #ffffff;
     -fx-background-insets: 0, 0 0 3 0;
     -fx-background-radius: 16;
-    -fx-padding: 4 18 7 18;
+    -fx-padding: 2 18 5 18;
     -fx-font-size: 28px;
     -fx-text-fill: -ink;
     -fx-min-width: 100;
@@ -372,7 +372,7 @@
     -fx-background-color: #f0d6e6, #ffffff;
     -fx-background-insets: 0, 0 0 3 0;
     -fx-background-radius: 20;
-    -fx-padding: 5 14 8 6;
+    -fx-padding: 2 14 5 6;
 }
 .score-chip-me { -fx-background-color: #ff9cc6, linear-gradient(to bottom, #fff3f9, #ffe3f0); }
 .score-name { -fx-font-size: 13px; }
@@ -391,7 +391,7 @@
 .rank-row {
     -fx-background-color: #fbf3f8;
     -fx-background-radius: 16;
-    -fx-padding: 9 16;
+    -fx-padding: 4 16 4 16;
 }
 .rank-row-first { -fx-background-color: linear-gradient(to right, #fff0c9, #fff7e6); }
 .rank-number { -fx-text-fill: #ff8fbd; -fx-font-size: 22px; -fx-min-width: 18; }
@@ -404,30 +404,17 @@
 }
 
 /* ----- 왁스 깨기 타자 퀴즈 ----- */
-.word-chip {
-    -fx-background-color: #f2d7e6, #ffffff;
-    -fx-background-insets: 0, 0 0 3 0;
-    -fx-background-radius: 20;
-    -fx-padding: 4 15 7 6;
-    -fx-effect: dropshadow(gaussian, #c88ab455, 14, 0, 0, 6);
-}
-.word-chip-match {
-    -fx-background-color: #ffbf3d, #fff6d9;
-    -fx-effect: dropshadow(gaussian, #ffc94acc, 20, 0.3, 0, 0);
-}
-.word-chip-wilt { -fx-background-color: #e7dbe3, #f4eef2; }
-.word-typed { -fx-fill: #ff5f9c; -fx-font-size: 20px; -fx-font-family: "NanumSquareRound ExtraBold"; }
-.word-rest { -fx-fill: #4b3552; -fx-font-size: 20px; -fx-font-family: "NanumSquareRound ExtraBold"; }
+.word-chip { -fx-background-color: transparent; }
 .typing-input {
     -fx-background-color: #ffffff;
     -fx-background-radius: 22;
     -fx-border-color: #ffc2dc;
     -fx-border-radius: 22;
     -fx-border-width: 3;
-    -fx-font-family: "NanumSquareRound ExtraBold";
+    -fx-font-weight: bold;
     -fx-font-size: 23px;
     -fx-text-fill: -ink;
-    -fx-padding: 11 22;
+    -fx-padding: 4 22 4 22;
     -fx-alignment: center;
     -fx-effect: dropshadow(gaussian, #c88ab466, 24, 0, 0, 8);
 }
@@ -438,7 +425,7 @@
 /* 스크롤바 */
 .scroll-bar { -fx-background-color: transparent; }
 .scroll-bar .thumb { -fx-background-color: #f3cfe1; -fx-background-radius: 6; }
-.scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-padding: 0; -fx-opacity: 0; }
+.scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-padding: 0 0 0 0; -fx-opacity: 0; }
 .scroll-bar:vertical { -fx-pref-width: 8; }
 
 .tooltip {
