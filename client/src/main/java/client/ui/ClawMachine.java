@@ -295,7 +295,7 @@ public class ClawMachine extends StackPane {
 
     private void afterGrab() {
         ClawResult r = pendingResult;
-        if (target != null) SoundFx.squish();
+        if (target != null) SoundFx.crunch();      // 집게가 왁뿌를 꽉 집으며 '아그작'
         if (r.win()) {
             // 서버가 고른 왁뿌볼이 내가 노린 왁뿌볼과 다르면 (그 사이 다른 사람이 가져가는 등) 서버 결과를 따른다
             PileToy serverToy = pile.get(r.uid());

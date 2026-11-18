@@ -12,6 +12,7 @@ import java.util.concurrent.Executors;
  * - crack: 왁스가 깨지는 소리. 부를 때마다 '바스락'(얇은 왁스)과 '쩍'(두꺼운 왁스)을 번갈아 낸다
  * - pop: '뿅' 하고 튀는 소리
  * - squish: '뭉' 하고 눌리는 낮은 소리
+ * - crunch: 집게가 왁뿌를 꽉 집을 때 나는 '아그작' (굵은 왁스 덩어리가 몇 번 크게 부서짐)
  * - click: 마우스를 누를 때마다 나는 작은 '바삭' (왁스 깨지는 소리를 짧게 줄인 것)
  * - key: 타자를 칠 때마다 나는 키보드 소리.
  *   resources/client/sounds/key-1.wav ~ key-6.wav 가 있으면 그 녹음을 쓰고 (저장소에는 올리지 않는 리소스),
@@ -31,6 +32,7 @@ public final class SoundFx {
     private static byte[] crackThin, crackThick, pop, squish;
     private static boolean thickNext;
     private static byte[][] keys, clicks;
+    private static byte[] crunch;
     private static boolean warned;
     private static long lastKey;
     private static final Random PICK = new Random();
@@ -47,6 +49,12 @@ public final class SoundFx {
         }
         play(thickNext ? crackThick : crackThin);
         thickNext = !thickNext;
+    }
+
+    /** 아그작: 집게로 왁뿌를 집을 때 */
+    public static synchronized void crunch() {
+        if (crunch == null) crunch = makeCrunch();
+        play(crunch);
     }
 
     /** 마우스 클릭마다 작은 왁스 '바삭'. 4가지 중 하나를 골라 같은 소리 반복을 피한다 */
@@ -121,6 +129,24 @@ public final class SoundFx {
         for (int i = 0; i < burst && i < s.length; i++) {
             s[i] += (r.nextDouble() * 2 - 1) * Math.exp(-i / (RATE * 0.007)) * 2.2;   // 처음의 큰 '쩍'
         }
+        return toPcm(s, 0.8);
+    }
+
+    /**
+     * 아그작: 굵은 '아그' 두세 번과 잘게 부서지는 '작'을 이어 붙인다.
+     * 바스락보다 조각 간격이 넓고 낮은 울림(body)을 더 섞어서 묵직하게 들린다.
+     */
+    private static byte[] makeCrunch() {
+        double[] s = new double[(int) (RATE * 0.42)];
+        double[][] bites = {{0.0, 1.0}, {0.07, 0.8}, {0.15, 0.65}};     // 시작 시각(초), 크기
+        for (int k = 0; k < bites.length; k++) {
+            double[] bite = clicks(0.12, 5, 12, 4, 10, 0.45, 520, 0.4, 1.6, 70 + k);
+            int start = (int) (RATE * bites[k][0]);
+            for (int i = 0; i < bite.length && start + i < s.length; i++) s[start + i] += bite[i] * bites[k][1];
+        }
+        double[] tail = clicks(0.2, 3, 9, 2, 6, 0.85, 0, 0, 1.4, 80);    // 마지막에 잘게 부서지는 '작'
+        int start = (int) (RATE * 0.2);
+        for (int i = 0; i < tail.length && start + i < s.length; i++) s[start + i] += tail[i] * 0.45;
         return toPcm(s, 0.8);
     }
 
