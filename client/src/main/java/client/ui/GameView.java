@@ -3,6 +3,7 @@ package client.ui;
 import client.Session;
 import common.Message;
 import javafx.animation.KeyFrame;
+import javafx.animation.Animation;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
 import javafx.geometry.Insets;
@@ -21,6 +22,7 @@ import javafx.scene.shape.Circle;
 import javafx.util.Duration;
 
 import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,10 +43,15 @@ public abstract class GameView extends BorderPane {
     private final StackPane overlay = new StackPane();
     private Timeline countdown;
     private int secondsLeft;
+    private final List<Animation> animations = new ArrayList<>();
 
     protected GameView(Session session, String title, Runnable onBack) {
+        this(session, title, session.currentRoom.get(), onBack);
+    }
+
+    protected GameView(Session session, String title, String room, Runnable onBack) {
         this.session = session;
-        this.room = session.currentRoom.get();
+        this.room = room;
         getStyleClass().add("game-view");
 
         Button back = new Button("‹  채팅으로");
@@ -83,6 +90,24 @@ public abstract class GameView extends BorderPane {
 
     public void onHide(Scene scene) {}
 
+    /** 방 퇴장 또는 연결 종료 때 해당 게임의 진행과 연출을 정리한다. */
+    public void dispose() {
+        playing = false;
+        stopCountdown();
+        animations.forEach(Animation::stop);
+        animations.clear();
+    }
+
+    protected void playAnimation(Animation animation) {
+        animations.add(animation);
+        var onFinished = animation.getOnFinished();
+        animation.setOnFinished(event -> {
+            animations.remove(animation);
+            if (onFinished != null) onFinished.handle(event);
+        });
+        animation.play();
+    }
+
     // ===================== 공통 기능 =====================
 
     /** 시작 전 안내 화면 */
@@ -104,6 +129,8 @@ public abstract class GameView extends BorderPane {
     /** 결과 화면. winners는 쉼표 구분, scoreText는 "민주:7,연홍:5" */
     protected void showResults(String winners, String scoreText, Runnable onRestart) {
         stopCountdown();
+        secondsLeft = 0;
+        timeLabel.setText("종료");
         playing = false;
         Label h = new Label("우승 " + winners.replace(",", ", "));
         h.getStyleClass().add("overlay-title");

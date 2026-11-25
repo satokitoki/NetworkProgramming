@@ -13,6 +13,7 @@ import javafx.animation.SequentialTransition;
 import javafx.animation.Timeline;
 import javafx.application.Application;
 import javafx.application.Platform;
+import javafx.collections.ListChangeListener;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -21,6 +22,8 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * JavaFX 앱. 화면 전환(로그인 → 채팅 ↔ 왁뿌 뽑기)과 알림(토스트)을 맡는다.
@@ -38,6 +41,7 @@ public class ChatApp extends Application {
     private Timeline roomPoll;
     private ClawView clawView;
     private client.ui.GameView gameView;      // 지금 열려 있는 미니게임 (화살/타자)
+    private final Map<String, client.ui.GameView> games = new HashMap<>();
 
     public static void main(String[] args) {
         launch(args);
@@ -74,6 +78,8 @@ public class ChatApp extends Application {
 
     @Override
     public void stop() {
+        clearGames();
+        if (roomPoll != null) roomPoll.stop();
         if (connection != null) connection.close();
     }
 
@@ -113,9 +119,25 @@ public class ChatApp extends Application {
     }
 
     private void onLoggedIn() {
+        clearGames();
         session.setNoticeListener(this::showToast);
         mainView = new MainView(session, this::openClaw, () -> openGame(true), () -> openGame(false));
         session.setGameListener(this::onGameMessage);
+        session.joinedRooms.addListener((ListChangeListener<Session.RoomState>) change -> {
+            while (change.next()) {
+                for (Session.RoomState removed : change.getRemoved()) {
+                    client.ui.GameView view = games.remove(removed.name);
+                    if (view != null) {
+                        view.onHide(stage.getScene());
+                        view.dispose();
+                        if (view == gameView) {
+                            gameView = null;
+                            swap(mainView);
+                        }
+                    }
+                }
+            }
+        });
         clawView = null;
         swap(mainView);
         stage.setTitle("왁뿌셔뿌셔 — " + session.nickname());
@@ -135,10 +157,20 @@ public class ChatApp extends Application {
         session = null;
         if (roomPoll != null) roomPoll.stop();
         if (clawView != null) clawView.onHide(stage.getScene());
+        clearGames();
+        clawView = null;
         showLogin("서버와 연결이 끊어졌어요.");
     }
 
+    private void clearGames() {
+        if (gameView != null) gameView.onHide(stage.getScene());
+        games.values().forEach(client.ui.GameView::dispose);
+        games.clear();
+        gameView = null;
+    }
+
     private void openClaw() {
+        if (gameView != null) gameView.onHide(stage.getScene());
         if (clawView == null) clawView = new ClawView(session, this::closeClaw);
         swap(clawView);
         clawView.onShow(stage.getScene());
@@ -155,20 +187,29 @@ public class ChatApp extends Application {
             showToast("먼저 채팅방에 들어가 주세요. 같은 방 친구들과 함께 하는 게임이에요.");
             return null;
         }
-        boolean same = gameView != null && (arrow ? gameView instanceof client.ui.ArrowView : gameView instanceof client.ui.TypingView)
-                && session.currentRoom.get().equals(gameRoom);
-        if (!same) {
-            if (gameView != null) gameView.onHide(stage.getScene());
-            gameView = arrow ? new client.ui.ArrowView(session, this::closeGame) : new client.ui.TypingView(session, this::closeGame);
-            gameRoom = session.currentRoom.get();
-        }
+        client.ui.GameView view = gameFor(session.currentRoom.get(), arrow);
+        if (gameView != null) gameView.onHide(stage.getScene());
+        gameView = view;
         if (clawView != null) clawView.onHide(stage.getScene());
         swap(gameView);
         gameView.onShow(stage.getScene());
         return gameView;
     }
 
-    private String gameRoom = "";
+    private client.ui.GameView gameFor(String room, boolean arrow) {
+        client.ui.GameView view = games.get(room);
+        boolean same = view != null && (arrow ? view instanceof client.ui.ArrowView : view instanceof client.ui.TypingView);
+        if (!same) {
+            if (view != null) {
+                view.onHide(stage.getScene());
+                view.dispose();
+            }
+            view = arrow ? new client.ui.ArrowView(session, room, this::closeGame)
+                    : new client.ui.TypingView(session, room, this::closeGame);
+            games.put(room, view);
+        }
+        return view;
+    }
 
     private void closeGame() {
         if (gameView != null) gameView.onHide(stage.getScene());
@@ -177,13 +218,14 @@ public class ChatApp extends Application {
 
     /** 게임 메시지: 지금 방의 게임이 시작되면 모두의 화면을 게임으로 바꾼다 */
     private void onGameMessage(common.Message m) {
-        if (!m.getRoom().equals(session.currentRoom.get())) return;
+        if (session == null || session.room(m.getRoom()) == null) return;
         boolean arrow = m.getType().startsWith("ARROW_");
         boolean isStart = m.getType().equals(common.Protocol.ARROW_START) || m.getType().equals(common.Protocol.TYPING_START);
-        boolean matches = gameView != null && gameRoom.equals(m.getRoom())
-                && (arrow ? gameView instanceof client.ui.ArrowView : gameView instanceof client.ui.TypingView);
-        client.ui.GameView view = matches ? gameView : null;
-        if (isStart) view = openGame(arrow);
+        client.ui.GameView view = games.get(m.getRoom());
+        if (isStart) {
+            view = gameFor(m.getRoom(), arrow);
+            if (m.getRoom().equals(session.currentRoom.get())) openGame(arrow);
+        }
         // 게임 화면을 잠시 닫아 둔 상태에서도 점수와 결과는 계속 받아 둔다
         if (view != null) view.handle(m);
     }

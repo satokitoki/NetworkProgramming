@@ -69,7 +69,11 @@ public class ArrowView extends GameView {
     private final EventHandler<KeyEvent> keys = this::onKey;
 
     public ArrowView(Session session, Runnable onBack) {
-        super(session, "화살 표적", onBack);
+        this(session, session.currentRoom.get(), onBack);
+    }
+
+    public ArrowView(Session session, String room, Runnable onBack) {
+        super(session, "화살 표적", room, onBack);
         buildField();
         Group scaled = new Group(field);
         field.getTransforms().add(new Scale(SCALE, SCALE));
@@ -77,7 +81,7 @@ public class ArrowView extends GameView {
         showLobby("화살 표적",
                 "마우스로 조준하고 클릭하면 화살이 날아가요.\n벽과 장애물에 튕겨서 표적을 맞혀 보세요.\n"
                         + "맞히면 1점, 튕긴 횟수만큼 보너스 (최대 +3).\n표적은 먼저 맞힌 사람의 것! 제한 시간 안에 점수를 모아요.",
-                session::startArrowGame);
+                () -> session.startArrowGame(room));
     }
 
     @Override
@@ -107,7 +111,7 @@ public class ArrowView extends GameView {
                 targets.add(t);
                 addTargetNode(t, 650);
             }
-            case Protocol.ARROW_END -> showResults(m.getSender(), m.getPayload(), session::startArrowGame);
+            case Protocol.ARROW_END -> showResults(m.getSender(), m.getPayload(), () -> session.startArrowGame(room));
             default -> { }
         }
     }
@@ -159,15 +163,15 @@ public class ArrowView extends GameView {
         long now = System.currentTimeMillis();
         if (now - lastShotAt < SHOT_COOLDOWN_MS) return;
         lastShotAt = now;
-        session.shootArrow(angle);
+        session.shootArrow(room, angle);
         Timeline r = new Timeline(
                 new KeyFrame(Anim.ms(0), new KeyValue(reload.lengthProperty(), 0)),
                 new KeyFrame(Anim.ms(SHOT_COOLDOWN_MS), new KeyValue(reload.lengthProperty(), 360)));
-        r.play();
+        playAnimation(r);
         Timeline kick = new Timeline(
                 new KeyFrame(Anim.ms(0), new KeyValue(bow.scaleYProperty(), 0.8)),
                 new KeyFrame(Anim.ms(260), new KeyValue(bow.scaleYProperty(), 1, Anim.BACK_OUT)));
-        kick.play();
+        playAnimation(kick);
     }
 
     /** 조준선: 첫 번째 튕김 지점까지 + 조금 더 */
@@ -247,15 +251,15 @@ public class ArrowView extends GameView {
                             new KeyValue(node.scaleYProperty(), 1.5, Anim.EASE_OUT),
                             new KeyValue(node.opacityProperty(), 0, Anim.EASE_OUT)));
                     pop.setOnFinished(ev -> targetLayer.getChildren().remove(node));
-                    pop.play();
+                    playAnimation(pop);
                 }
             }
             Timeline fade = new Timeline(new KeyFrame(Anim.ms(500),
                     new KeyValue(trail.opacityProperty(), 0), new KeyValue(arrow.opacityProperty(), 0)));
             fade.setOnFinished(ev -> effectLayer.getChildren().removeAll(trail, arrow));
-            fade.play();
+            playAnimation(fade);
         });
-        fly.play();
+        playAnimation(fly);
     }
 
     private Group arrowNode(Color color) {
@@ -280,7 +284,7 @@ public class ArrowView extends GameView {
         Timeline t = new Timeline(new KeyFrame(Anim.ms(380),
                 new KeyValue(c.radiusProperty(), 22, Anim.EASE_OUT), new KeyValue(c.opacityProperty(), 0, Anim.EASE_OUT)));
         t.setOnFinished(e -> effectLayer.getChildren().remove(c));
-        t.play();
+        playAnimation(t);
     }
 
     private void burst(Target t, Color color) {
@@ -293,7 +297,7 @@ public class ArrowView extends GameView {
                     new KeyValue(ring.radiusProperty(), t.r() * 2.6, Anim.EASE_OUT),
                     new KeyValue(ring.opacityProperty(), 0, Anim.EASE_OUT)));
             tl.setOnFinished(e -> effectLayer.getChildren().remove(ring));
-            tl.play();
+            playAnimation(tl);
         }
         for (int i = 0; i < 14; i++) {
             double a = Math.PI * 2 * i / 14;
@@ -304,7 +308,7 @@ public class ArrowView extends GameView {
                     new KeyValue(dot.translateYProperty(), Math.sin(a) * 70, Anim.EASE_OUT),
                     new KeyValue(dot.opacityProperty(), 0, Anim.EASE_IN)));
             tl.setOnFinished(e -> effectLayer.getChildren().remove(dot));
-            tl.play();
+            playAnimation(tl);
         }
     }
 
@@ -319,7 +323,7 @@ public class ArrowView extends GameView {
                 new KeyFrame(Anim.ms(900), new KeyValue(l.translateYProperty(), -46, Anim.EASE_OUT)),
                 new KeyFrame(Anim.ms(1300), new KeyValue(l.opacityProperty(), 0, Anim.EASE_IN)));
         t.setOnFinished(e -> effectLayer.getChildren().remove(l));
-        t.play();
+        playAnimation(t);
     }
 
     // ===================== 그림 =====================
@@ -451,8 +455,8 @@ public class ArrowView extends GameView {
                     new KeyFrame(Anim.ms(1800), new KeyValue(g.scaleXProperty(), 1, Interpolator.EASE_BOTH),
                             new KeyValue(g.scaleYProperty(), 1, Interpolator.EASE_BOTH)));
             breathe.setCycleCount(Animation.INDEFINITE);
-            breathe.play();
+            playAnimation(breathe);
         });
-        in.play();
+        playAnimation(in);
     }
 }

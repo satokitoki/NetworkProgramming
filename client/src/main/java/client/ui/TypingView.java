@@ -126,14 +126,18 @@ public class TypingView extends GameView {
     }
 
     public TypingView(Session session, Runnable onBack) {
-        super(session, "왁스 깨기 타자 퀴즈", onBack);
+        this(session, session.currentRoom.get(), onBack);
+    }
+
+    public TypingView(Session session, String room, Runnable onBack) {
+        super(session, "왁스 깨기 타자 퀴즈", room, onBack);
         buildField();
 
         input.setPromptText("떨어지는 단어를 입력하고 Enter");
         input.getStyleClass().add("typing-input");
         input.setMaxWidth(420);
         input.setOnAction(e -> {
-            session.sendTypingAnswer(input.getText());
+            session.sendTypingAnswer(room, input.getText());
             input.clear();
         });
         input.textProperty().addListener((o, a, b) -> drops.values().forEach(d -> d.highlight(b.trim())));
@@ -149,7 +153,7 @@ public class TypingView extends GameView {
         showLobby("왁스 깨기 타자 퀴즈",
                 "하늘에서 단어가 적힌 왁뿌볼이 떨어져요.\n바닥에 닿기 전에 똑같이 입력하고 Enter를 누르면 '파삭' 깨져요.\n"
                         + "같은 단어는 먼저 친 사람이 1점! 제한 시간이 끝나면 점수가 가장 높은 사람이 우승해요.\n(2명 이상일 때 시작할 수 있어요)",
-                session::startTypingGame);
+                () -> session.startTypingGame(room));
     }
 
     // ===================== 서버 메시지 =====================
@@ -160,7 +164,7 @@ public class TypingView extends GameView {
             case Protocol.TYPING_START -> {
                 String[] p = m.getPayload().split(",");
                 lifeSeconds = p.length > 1 ? Double.parseDouble(p[1].trim()) : 8;
-                drops.values().forEach(d -> { if (d.fall != null) d.fall.stop(); });
+                stopDrops();
                 drops.clear();
                 wordLayer.getChildren().clear();
                 beginRound(Integer.parseInt(p[0].trim()));
@@ -183,13 +187,29 @@ public class TypingView extends GameView {
                 input.setDisable(true);
                 drops.values().forEach(this::wiltNode);
                 drops.clear();
-                showResults(m.getSender(), m.getPayload(), session::startTypingGame);
+                showResults(m.getSender(), m.getPayload(), () -> session.startTypingGame(room));
             }
             default -> { }
         }
     }
 
     // ===================== 단어 연출 =====================
+
+    private void stopDrops() {
+        drops.values().forEach(d -> {
+            if (d.fall != null) d.fall.stop();
+            if (d.jiggle != null) d.jiggle.stop();
+        });
+    }
+
+    @Override
+    public void dispose() {
+        super.dispose();
+        input.setDisable(true);
+        stopDrops();
+        drops.clear();
+        wordLayer.getChildren().clear();
+    }
 
     private void spawn(int id, String word) {
         Drop d = new Drop(id, word);
@@ -241,7 +261,7 @@ public class TypingView extends GameView {
                         new KeyValue(tag.translateYProperty(), -40, Anim.EASE_OUT)),
                 new KeyFrame(Anim.ms(900), new KeyValue(tag.opacityProperty(), 0)));
         t.setOnFinished(e -> wordLayer.getChildren().removeAll(d.chip, tag));
-        t.play();
+        playAnimation(t);
         if (who.equals(session.nickname())) flashInput("typing-input-good");
     }
 
@@ -261,7 +281,7 @@ public class TypingView extends GameView {
                         new KeyValue(d.chip.translateYProperty(), 10, Anim.EASE_OUT)),
                 new KeyFrame(Anim.ms(700), new KeyValue(d.chip.opacityProperty(), 0, Anim.EASE_IN)));
         t.setOnFinished(e -> wordLayer.getChildren().remove(d.chip));
-        t.play();
+        playAnimation(t);
     }
 
     private void shake() {
@@ -308,7 +328,7 @@ public class TypingView extends GameView {
                     new KeyFrame(Anim.ms(9000 + r.nextInt(7000)), new KeyValue(cl.translateXProperty(), 40 + r.nextInt(50), javafx.animation.Interpolator.EASE_BOTH)));
             drift.setAutoReverse(true);
             drift.setCycleCount(Timeline.INDEFINITE);
-            drift.play();
+            playAnimation(drift);
         }
         Group sparkles = new Group();
         for (int i = 0; i < 24; i++) {
@@ -321,7 +341,7 @@ public class TypingView extends GameView {
                     new KeyFrame(Anim.ms(900 + r.nextInt(1600)), new KeyValue(star.opacityProperty(), 0.15)));
             tw.setAutoReverse(true);
             tw.setCycleCount(Timeline.INDEFINITE);
-            tw.play();
+            playAnimation(tw);
         }
 
         Path farHill = hill(GROUND - 30, 70, Color.web("#c9f2e3"));
