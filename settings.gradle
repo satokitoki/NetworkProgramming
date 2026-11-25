@@ -1,0 +1,3 @@
+rootProject.name = 'wakppu-syeo-ppusyeo'
+
+include 'common', 'server', 'client'

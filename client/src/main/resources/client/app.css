@@ -1,0 +1,439 @@
+/*
+ * 왁뿌셔뿌셔 테마: 파스텔 사탕색.
+ * 딸기우유 바탕에 왁스 코팅처럼 반질반질하고 말랑한 버튼을 얹었다.
+ * 글꼴은 동글 하나로 통일한다. 동글은 줄 높이가 커서 위아래 여백(padding)을 작게 잡았다.
+ * "__FONT__" 자리는 실행할 때 Theme 이 고른 글꼴 이름으로 바뀌고,
+ * 글자 크기도 글꼴에 맞게 자동으로 키운다 (Theme.stylesheet). 제목/버튼/숫자는 굵게(bold).
+ * 색을 바꾸려면 .root 의 변수만 고치면 된다.
+ */
+.root {
+    -ink: #4b3552;          /* 글자 (진한 자두색) */
+    -sub: #9a86a6;          /* 보조 글자 */
+    -line: #f0dcea;         /* 테두리 */
+    -card: #ffffff;
+    -pink: #ff7fb4;
+    -pink-edge: #e3609a;
+    -mint: #6fdcbf;
+    -butter: #ffd56b;
+    -lilac: #b39cff;
+    -sky: #8fcfff;
+    -fx-font-family: "__FONT__";
+    -fx-font-weight: normal;
+    -fx-font-size: 14px;
+    -fx-background-color: #fff5fa;
+    -fx-text-fill: -ink;
+}
+
+.app-root, .main-view, .claw-view, .game-view {
+    -fx-background-color: linear-gradient(to bottom right, #fff3f9 0%, #fdf2ff 50%, #eef6ff 100%);
+}
+
+.label { -fx-text-fill: -ink; }
+.muted { -fx-text-fill: -sub; -fx-font-size: 13px; }
+.error-text { -fx-text-fill: #e8547f; -fx-font-size: 13px; }
+
+/* 제목·버튼·숫자는 더 굵게 */
+.login-title, .page-title, .room-title, .card-title, .overlay-title, .empty-title,
+.play-button, .play-button-small, .primary-button, .game-timer, .score-value,
+.dex-count, .dex-name, .rank-number, .rank-score, .float-score, .game-name,
+.news-title, .claw-status, .move-button, .unread-badge, .dex-badge, .rarity-chip, .section-title,
+.profile-name, .sender, .room-name, .field-label, .score-name, .rank-name, .button, .toast, .user-name {
+    -fx-font-weight: bold;
+}
+
+/* ----- 입력칸 ----- */
+.text-field {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 16;
+    -fx-border-color: #f0d6e6;
+    -fx-border-radius: 16;
+    -fx-border-width: 2;
+    -fx-text-fill: -ink;
+    -fx-prompt-text-fill: #c4b2cc;
+    -fx-padding: 4 15 4 15;
+    -fx-highlight-fill: #ffb3d4;
+    -fx-highlight-text-fill: -ink;
+}
+/* 한글 조합 중에는 커서를 숨긴다 (ChatApp.hideCaretWhileComposing) */
+.text-field.composing { -fx-display-caret: false; }
+.text-field:focused { -fx-border-color: #ff9cc6; -fx-effect: dropshadow(gaussian, #ff7fb430, 14, 0, 0, 0); }
+
+/* ----- 버튼: 아래쪽에 두께가 있는 말랑한 사탕 버튼 ----- */
+.button {
+    -fx-cursor: hand;
+    -fx-text-fill: -ink;
+    -fx-background-radius: 16;
+}
+
+.primary-button {
+    -fx-background-color: #e3609a, linear-gradient(to bottom, #ffa6cc, #ff7fb4);
+    -fx-background-insets: 0, 0 0 4 0;
+    -fx-background-radius: 16;
+    -fx-padding: 4 20 8 20;
+    -fx-font-size: 18px;
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, #ff7fb455, 16, 0, 0, 6);
+}
+.primary-button:hover { -fx-background-color: #e3609a, linear-gradient(to bottom, #ffb5d5, #ff8cbd); }
+.primary-button:pressed { -fx-background-insets: 3 0 0 0, 3 0 1 0; -fx-padding: 7 20 5 20; }
+.primary-button:disabled { -fx-opacity: 0.5; }
+
+.ghost-button {
+    -fx-background-color: #f0d6e6, #ffffff;
+    -fx-background-insets: 0, 0 0 3 0;
+    -fx-background-radius: 14;
+    -fx-padding: 3 15 6 15;
+    -fx-text-fill: #7a5d86;
+}
+.ghost-button:hover { -fx-background-color: #f0d6e6, #fff3f9; }
+.ghost-button:pressed { -fx-background-insets: 2 0 0 0, 2 0 1 0; }
+
+.icon-button {
+    -fx-background-color: #f0d6e6, #ffffff;
+    -fx-background-insets: 0, 0 0 3 0;
+    -fx-background-radius: 14;
+    -fx-padding: 2 11 5 11;
+    -fx-font-size: 18px;
+    -fx-text-fill: #e3609a;
+}
+.icon-button:hover { -fx-background-color: #f0d6e6, #fff3f9; }
+.icon-button:pressed { -fx-background-insets: 2 0 0 0, 2 0 1 0; }
+
+.link-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: -sub;
+    -fx-font-size: 12px;
+    -fx-padding: 1 4 1 4;
+}
+.link-button:hover { -fx-text-fill: -pink; }
+
+/* 뽑기 큰 버튼: 딸기 사탕 */
+.play-button {
+    -fx-background-color: #e3507f, linear-gradient(to bottom, #ff9fc3 0%, #ff6f9f 100%);
+    -fx-background-insets: 0, 0 0 7 0;
+    -fx-background-radius: 24;
+    -fx-text-fill: white;
+    -fx-font-size: 30px;
+    -fx-pref-height: 80;
+    -fx-padding: 0 0 7 0;
+    -fx-effect: dropshadow(gaussian, #ff6f9f66, 26, 0, 0, 10);
+}
+.play-button:hover { -fx-background-color: #e3507f, linear-gradient(to bottom, #ffb0ce 0%, #ff7eaa 100%); }
+.play-button:pressed { -fx-background-insets: 5 0 0 0, 5 0 2 0; -fx-padding: 5 0 2 0; }
+.play-button:disabled { -fx-opacity: 0.55; }
+
+.play-button-small {
+    -fx-background-color: #e3507f, linear-gradient(to bottom, #ff9fc3, #ff6f9f);
+    -fx-background-insets: 0, 0 0 4 0;
+    -fx-background-radius: 16;
+    -fx-text-fill: white;
+    -fx-font-size: 18px;
+    -fx-padding: 4 14 8 14;
+}
+.play-button-small:hover { -fx-background-color: #e3507f, linear-gradient(to bottom, #ffb0ce, #ff7eaa); }
+.play-button-small:pressed { -fx-background-insets: 3 0 0 0, 3 0 1 0; }
+
+.move-button {
+    -fx-background-color: #b9a3f0, linear-gradient(to bottom, #f3edff, #ddd0ff);
+    -fx-background-insets: 0, 0 0 7 0;
+    -fx-background-radius: 24;
+    -fx-font-size: 26px;
+    -fx-text-fill: #7d62c9;
+    -fx-pref-width: 80;
+    -fx-pref-height: 80;
+    -fx-padding: 0 0 7 0;
+    -fx-effect: dropshadow(gaussian, #b39cff44, 18, 0, 0, 6);
+}
+.move-button:hover { -fx-background-color: #b9a3f0, linear-gradient(to bottom, #f8f4ff, #e6dcff); }
+.move-button:pressed { -fx-background-insets: 5 0 0 0, 5 0 2 0; -fx-padding: 5 0 2 0; }
+
+/* ----- 로그인 ----- */
+.login-view {
+    -fx-background-color: radial-gradient(center 20% 10%, radius 70%, #ffd9ea 0%, #fff3f9 55%, #eaf4ff 100%);
+}
+.login-card {
+    -fx-background-color: #ffffffee;
+    -fx-background-radius: 34;
+    -fx-border-color: #ffffff;
+    -fx-border-radius: 34;
+    -fx-border-width: 3;
+    -fx-effect: dropshadow(gaussian, #ff8fbf40, 60, 0, 0, 22);
+}
+.login-title {
+    -fx-font-size: 46px;
+    -fx-text-fill: #ff6fa8;
+    -fx-effect: dropshadow(gaussian, #ffffff, 0, 1, 0, 3);
+}
+.field-label { -fx-text-fill: -sub; -fx-font-size: 12px; }
+
+/* ----- 메인: 사이드바 ----- */
+.sidebar {
+    -fx-background-color: #ffffffb3;
+    -fx-border-color: transparent #f6e2ee transparent transparent;
+    -fx-border-width: 0 2 0 0;
+}
+.profile {
+    -fx-background-color: linear-gradient(to right, #ffe6f1, #f1eaff);
+    -fx-background-radius: 20;
+    -fx-padding: 4 12 4 12;
+}
+.profile-name { -fx-font-size: 15px; }
+.online { -fx-text-fill: #34b98d; -fx-font-size: 11px; }
+.avatar-letter { -fx-text-fill: white; -fx-font-size: 14px; }
+.avatar-letter-small { -fx-text-fill: white; -fx-font-size: 11px; }
+.section-title { -fx-text-fill: #b58fbf; -fx-font-size: 14px; -fx-padding: 3 0 0 4; }
+
+.room-list {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0 0 0 0;
+}
+.room-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -ink;
+    -fx-padding: 4 12 4 12;
+    -fx-background-radius: 14;
+    -fx-cursor: hand;
+}
+.room-list .list-cell:empty { -fx-background-color: transparent; -fx-cursor: default; }
+.room-list .list-cell:filled:hover { -fx-background-color: #fff0f7; }
+.room-list .list-cell:filled:selected { -fx-background-color: linear-gradient(to right, #ffd9ea, #ffeef6); }
+.room-list .list-cell:filled:selected .room-name { -fx-text-fill: #e3508f; }
+.room-name { }
+.unread-badge {
+    -fx-background-color: -pink;
+    -fx-background-radius: 10;
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-padding: 0 8 0 8;
+}
+
+/* ----- 메인: 채팅 ----- */
+.chat-header {
+    -fx-padding: 6 22 6 22;
+    -fx-border-color: transparent transparent #f6e2ee transparent;
+    -fx-border-width: 0 0 2 0;
+}
+.room-title { -fx-font-size: 24px; -fx-text-fill: -ink; }
+.chat-scroll, .chat-scroll > .viewport { -fx-background-color: transparent; -fx-background: transparent; }
+.messages { -fx-background-color: transparent; }
+.sender { -fx-text-fill: -sub; -fx-font-size: 12px; }
+.time { -fx-text-fill: #c2b2ca; -fx-font-size: 11px; }
+.bubble {
+    -fx-padding: 4 15 4 15;
+    -fx-background-radius: 20;
+    -fx-font-size: 14px;
+}
+.bubble-other {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 6 20 20 20;
+    -fx-effect: dropshadow(gaussian, #d9a8c826, 10, 0, 0, 3);
+}
+.bubble-mine {
+    -fx-background-color: linear-gradient(to bottom right, #ffa6cc, #ff7fb4);
+    -fx-background-radius: 20 6 20 20;
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, #ff7fb440, 10, 0, 0, 3);
+}
+.system-line {
+    -fx-background-color: #ffffffcc;
+    -fx-background-radius: 12;
+    -fx-text-fill: -sub;
+    -fx-font-size: 12px;
+    -fx-padding: 2 13 2 13;
+}
+.news-card {
+    -fx-background-color: linear-gradient(to right, #fff0f7, #f3edff);
+    -fx-background-radius: 22;
+    -fx-border-color: #ffffff;
+    -fx-border-radius: 22;
+    -fx-border-width: 2;
+    -fx-padding: 4 18 4 12;
+    -fx-effect: dropshadow(gaussian, #c9a3ff40, 18, 0, 0, 5);
+}
+.fortune-card { -fx-background-color: linear-gradient(to right, #fff8e2, #fff0f7); -fx-effect: dropshadow(gaussian, #ffd56b44, 18, 0, 0, 5); }
+.news-title { -fx-font-size: 16px; -fx-text-fill: -ink; }
+.input-bar {
+    -fx-padding: 5 22 11 22;
+    -fx-border-color: #f6e2ee transparent transparent transparent;
+    -fx-border-width: 2 0 0 0;
+}
+.empty-title { -fx-font-size: 26px; }
+
+/* ----- 메인: 오른쪽 ----- */
+.card {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 24;
+    -fx-effect: dropshadow(gaussian, #e7a9cb33, 22, 0, 0, 6);
+}
+.card-title { -fx-font-size: 19px; -fx-text-fill: -ink; }
+.claw-preview {
+    -fx-background-color: radial-gradient(center 50% 100%, radius 90%, #ffd3e7, #f1e9ff);
+    -fx-background-radius: 18;
+    -fx-padding: 3 8 3 8;
+}
+.user-name { -fx-font-size: 13px; }
+
+.game-row {
+    -fx-background-color: #f2dcea, #fff7fb;
+    -fx-background-insets: 0, 0 0 3 0;
+    -fx-background-radius: 18;
+    -fx-padding: 4 12 7 10;
+    -fx-cursor: hand;
+}
+.game-row:hover { -fx-background-color: #f2dcea, #ffeff7; }
+.game-row:pressed { -fx-background-insets: 2 0 0 0, 2 0 1 0; }
+.game-name { -fx-font-size: 17px; }
+.game-chevron { -fx-text-fill: #d7a9c6; -fx-font-size: 22px; }
+.game-icon {
+    -fx-min-width: 44; -fx-min-height: 44; -fx-max-width: 44; -fx-max-height: 44;
+    -fx-background-radius: 14;
+}
+.game-icon-arrow { -fx-background-color: linear-gradient(to bottom right, #dff1ff, #c8e6ff); }
+.game-icon-typing { -fx-background-color: linear-gradient(to bottom right, #e0faf1, #c4f0e2); }
+
+/* 이모티콘 고르기 */
+.popup-card {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 22;
+    -fx-padding: 6 14 6 14;
+    -fx-effect: dropshadow(gaussian, #d9a0c855, 26, 0, 0, 8);
+}
+.emoji-item {
+    -fx-background-color: transparent;
+    -fx-background-radius: 14;
+    -fx-padding: 2 4 2 4;
+}
+.emoji-item:hover { -fx-background-color: #fff0f7; -fx-scale-x: 1.1; -fx-scale-y: 1.1; }
+
+/* 토스트 알림 */
+.toast {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 24;
+    -fx-padding: 4 22 4 22;
+    -fx-font-size: 14px;
+    -fx-text-fill: -ink;
+    -fx-effect: dropshadow(gaussian, #e7a9cb66, 22, 0, 0, 6);
+}
+
+/* ----- 왁뿌 뽑기 화면 ----- */
+.page-title { -fx-font-size: 32px; -fx-text-fill: #ff6fa8; }
+.claw-status { -fx-text-fill: #8b6f98; -fx-font-size: 19px; }
+.dex-count { -fx-font-size: 20px; -fx-text-fill: -ink; }
+
+.dex-slot {
+    -fx-pref-width: 118;
+    -fx-pref-height: 88;
+    -fx-min-width: 118;
+    -fx-min-height: 88;
+    -fx-background-color: #fbf3f8;
+    -fx-background-radius: 22;
+    -fx-border-width: 2.5;
+    -fx-border-radius: 22;
+    -fx-border-style: segments(7, 6);
+}
+.dex-slot.rarity-common { -fx-border-color: #f3cfe1; }
+.dex-slot.rarity-rare { -fx-border-color: #cdbcff; }
+.dex-slot.rarity-legendary { -fx-border-color: #ffd987; }
+.dex-slot.owned { -fx-border-style: solid; -fx-background-color: radial-gradient(radius 75%, #ffffff, #ffeaf4); }
+.dex-slot.rarity-rare.owned { -fx-background-color: radial-gradient(radius 75%, #ffffff, #eee7ff); }
+.dex-slot.rarity-legendary.owned { -fx-background-color: radial-gradient(radius 75%, #ffffff, #fff3d1); }
+.dex-slot.just-got { -fx-effect: dropshadow(gaussian, #ffc94a, 22, 0.35, 0, 0); }
+.dex-question { -fx-text-fill: #ebcfe0; -fx-font-size: 38px; -fx-font-weight: bold; }
+.dex-name { -fx-font-size: 16px; -fx-text-fill: -ink; }
+.dex-badge {
+    -fx-background-color: -pink;
+    -fx-background-radius: 10;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-padding: 0 8 1 8;
+}
+
+.rarity-chip {
+    -fx-background-radius: 10;
+    -fx-padding: 0 10 1 10;
+    -fx-font-size: 13px;
+}
+.rarity-chip.rarity-common { -fx-background-color: #ffe3ef; -fx-text-fill: #e3609a; }
+.rarity-chip.rarity-rare { -fx-background-color: #ece5ff; -fx-text-fill: #8a6ae8; }
+.rarity-chip.rarity-legendary { -fx-background-color: #fff0c9; -fx-text-fill: #d69a12; }
+
+/* ----- 미니게임 공통 ----- */
+.game-timer {
+    -fx-background-color: #f0d6e6, #ffffff;
+    -fx-background-insets: 0, 0 0 3 0;
+    -fx-background-radius: 16;
+    -fx-padding: 2 18 5 18;
+    -fx-font-size: 28px;
+    -fx-text-fill: -ink;
+    -fx-min-width: 100;
+    -fx-alignment: center;
+}
+.game-timer.urgent { -fx-text-fill: white; -fx-background-color: #e3507f, #ff7fa8; }
+.score-chip {
+    -fx-background-color: #f0d6e6, #ffffff;
+    -fx-background-insets: 0, 0 0 3 0;
+    -fx-background-radius: 20;
+    -fx-padding: 2 14 5 6;
+}
+.score-chip-me { -fx-background-color: #ff9cc6, linear-gradient(to bottom, #fff3f9, #ffe3f0); }
+.score-name { -fx-font-size: 13px; }
+.score-value { -fx-font-size: 22px; -fx-text-fill: #ff6fa8; }
+.game-overlay { -fx-background-color: transparent; }
+.overlay-card {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 32;
+    -fx-border-color: #ffe0ee;
+    -fx-border-radius: 32;
+    -fx-border-width: 3;
+    -fx-effect: dropshadow(gaussian, #c88ab466, 50, 0, 0, 18);
+}
+.overlay-title { -fx-font-size: 38px; -fx-text-fill: #ff6fa8; }
+.overlay-text { -fx-text-fill: #7d6788; -fx-font-size: 14px; -fx-text-alignment: center; -fx-line-spacing: 5; }
+.rank-row {
+    -fx-background-color: #fbf3f8;
+    -fx-background-radius: 16;
+    -fx-padding: 4 16 4 16;
+}
+.rank-row-first { -fx-background-color: linear-gradient(to right, #fff0c9, #fff7e6); }
+.rank-number { -fx-text-fill: #ff8fbd; -fx-font-size: 22px; -fx-min-width: 18; }
+.rank-row-first .rank-number { -fx-text-fill: #e0a21a; }
+.rank-name { -fx-font-size: 14px; }
+.rank-score { -fx-font-size: 22px; -fx-text-fill: -ink; }
+.float-score {
+    -fx-font-size: 24px;
+    -fx-effect: dropshadow(gaussian, #ffffff, 3, 1, 0, 0);
+}
+
+/* ----- 왁스 깨기 타자 퀴즈 ----- */
+.word-chip { -fx-background-color: transparent; }
+.typing-input {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 22;
+    -fx-border-color: #ffc2dc;
+    -fx-border-radius: 22;
+    -fx-border-width: 3;
+    -fx-font-weight: bold;
+    -fx-font-size: 23px;
+    -fx-text-fill: -ink;
+    -fx-padding: 4 22 4 22;
+    -fx-alignment: center;
+    -fx-effect: dropshadow(gaussian, #c88ab466, 24, 0, 0, 8);
+}
+.typing-input:focused { -fx-border-color: #ff7fb4; }
+.typing-input-good, .typing-input-good:focused { -fx-border-color: #46cfa6; -fx-effect: dropshadow(gaussian, #6fdcbfaa, 24, 0.25, 0, 0); }
+.typing-input-bad, .typing-input-bad:focused { -fx-border-color: #ff5f7e; -fx-effect: dropshadow(gaussian, #ff7f9aaa, 24, 0.25, 0, 0); }
+
+/* 스크롤바 */
+.scroll-bar { -fx-background-color: transparent; }
+.scroll-bar .thumb { -fx-background-color: #f3cfe1; -fx-background-radius: 6; }
+.scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-padding: 0 0 0 0; -fx-opacity: 0; }
+.scroll-bar:vertical { -fx-pref-width: 8; }
+
+.tooltip {
+    -fx-background-color: #ffffff;
+    -fx-text-fill: -ink;
+    -fx-background-radius: 12;
+    -fx-font-size: 12px;
+    -fx-effect: dropshadow(gaussian, #c88ab455, 12, 0, 0, 3);
+}

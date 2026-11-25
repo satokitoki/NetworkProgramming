@@ -1,5 +1,0 @@
-{
-  "java.project.sourcePaths": ["src", "frontend/src"],
-  "java.project.outputPath": "out",
-  "files.encoding": "utf8"
-}
