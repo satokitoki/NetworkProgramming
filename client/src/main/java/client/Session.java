@@ -137,17 +137,33 @@ public class Session {
     /** 집게를 x(0~1000)에 내린다. 결과는 clawListener로 온다. */
     public void playClaw(String room, int x) { send(Protocol.CLAW_PLAY, room, "", String.valueOf(x)); }
 
-    public void startArrowGame() { if (hasRoom()) send(Protocol.ARROW_START, currentRoom.get(), "", ""); }
+    public void startArrowGame() { startArrowGame(currentRoom.get()); }
+
+    public void startArrowGame(String room) {
+        if (roomsByName.containsKey(room)) send(Protocol.ARROW_START, room, "", "");
+    }
 
     /** angle은 도 단위 (90 = 바로 위) */
     public void shootArrow(double angle) {
-        if (hasRoom()) send(Protocol.ARROW_SHOOT, currentRoom.get(), "", String.valueOf(Math.round(angle * 10)));
+        shootArrow(currentRoom.get(), angle);
     }
 
-    public void startTypingGame() { if (hasRoom()) send(Protocol.TYPING_START, currentRoom.get(), "", ""); }
+    public void shootArrow(String room, double angle) {
+        if (roomsByName.containsKey(room)) send(Protocol.ARROW_SHOOT, room, "", String.valueOf(Math.round(angle * 10)));
+    }
+
+    public void startTypingGame() { startTypingGame(currentRoom.get()); }
+
+    public void startTypingGame(String room) {
+        if (roomsByName.containsKey(room)) send(Protocol.TYPING_START, room, "", "");
+    }
 
     public void sendTypingAnswer(String word) {
-        if (hasRoom() && !word.isBlank()) send(Protocol.TYPING_ANSWER, currentRoom.get(), "", word.trim());
+        sendTypingAnswer(currentRoom.get(), word);
+    }
+
+    public void sendTypingAnswer(String room, String word) {
+        if (roomsByName.containsKey(room) && !word.isBlank()) send(Protocol.TYPING_ANSWER, room, "", word.trim());
     }
 
     public RoomState room(String name) { return roomsByName.get(name); }
