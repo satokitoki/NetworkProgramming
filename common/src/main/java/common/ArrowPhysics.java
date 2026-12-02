@@ -3,14 +3,6 @@ package common;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 화살 표적 게임의 화살 궤적 계산. 서버와 클라이언트가 똑같은 코드를 쓴다.
- * 서버는 이 결과로 점수를 판정하고, 클라이언트는 같은 궤적으로 화살 애니메이션을 그린다.
- *
- * 경기장: 가로 W, 세로 H. 왼쪽/오른쪽/위쪽 벽과 장애물(사각형)에 부딪히면 튕긴다. 아래쪽으로 나가면 끝.
- * 화살은 발사대(SHOOTER_X, SHOOTER_Y)에서 각도 angle(도, 0=오른쪽, 90=위쪽)로 날아간다.
- * 가장 먼저 닿은 표적에 맞고, MAX_BOUNCES번까지 튕긴다.
- */
 public final class ArrowPhysics {
     private ArrowPhysics() {}
 
@@ -20,7 +12,6 @@ public final class ArrowPhysics {
     public static final double ARROW_RADIUS = 5;
     private static final double MAX_LENGTH = 4000;
 
-    /** 장애물 (왼쪽 위 x, y, 너비, 높이) */
     public record Box(double x, double y, double w, double h) {
         public String encode() { return (int) x + ":" + (int) y + ":" + (int) w + ":" + (int) h; }
 
@@ -30,7 +21,6 @@ public final class ArrowPhysics {
         }
     }
 
-    /** 표적 (번호, 중심, 반지름) */
     public record Target(int id, double x, double y, double r) {
         public String encode() { return id + ":" + (int) x + ":" + (int) y + ":" + (int) r; }
 
@@ -40,28 +30,26 @@ public final class ArrowPhysics {
         }
     }
 
-    /** 계산 결과: 지나간 점들(시작점 포함), 맞힌 표적(없으면 null), 튕긴 횟수 */
     public record Shot(List<double[]> points, Target hit, int bounces) {
-        /** 점수: 맞히면 1점 + 튕긴 횟수만큼 보너스 */
+
         public int score() { return hit == null ? 0 : 1 + bounces; }
     }
 
-    /** 각도를 허용 범위(위쪽 반원, 8~172도)로 자른다 */
     public static double clampAngle(double angle) { return Math.max(8, Math.min(172, angle)); }
 
     public static Shot trace(double angleDeg, List<Box> boxes, List<Target> targets) {
         double a = Math.toRadians(clampAngle(angleDeg));
         double x = SHOOTER_X, y = SHOOTER_Y;
-        double dx = Math.cos(a), dy = -Math.sin(a);       // 화면 좌표는 아래로 갈수록 y가 크다
+        double dx = Math.cos(a), dy = -Math.sin(a);
         List<double[]> points = new ArrayList<>();
         points.add(new double[]{x, y});
         double travelled = 0;
         int bounces = 0;
 
         while (travelled < MAX_LENGTH) {
-            // 1) 다음 벽/장애물까지의 거리
+
             double tWall = Double.MAX_VALUE;
-            int axis = -1;                                  // 0: 좌우로 튕김(dx 반전), 1: 위아래로 튕김(dy 반전), 2: 바닥으로 나감
+            int axis = -1;
             if (dx < 0) { double t = (ARROW_RADIUS - x) / dx; if (t < tWall) { tWall = t; axis = 0; } }
             if (dx > 0) { double t = (W - ARROW_RADIUS - x) / dx; if (t < tWall) { tWall = t; axis = 0; } }
             if (dy < 0) { double t = (ARROW_RADIUS - y) / dy; if (t < tWall) { tWall = t; axis = 1; } }
@@ -71,7 +59,6 @@ public final class ArrowPhysics {
                 if (hit != null && hit[0] > 1e-6 && hit[0] < tWall) { tWall = hit[0]; axis = (int) hit[1]; }
             }
 
-            // 2) 그 전에 표적에 닿는지
             Target first = null;
             double tTarget = tWall;
             for (Target tg : targets) {
@@ -94,7 +81,6 @@ public final class ArrowPhysics {
         return new Shot(points, null, bounces);
     }
 
-    /** 반직선이 원에 처음 닿는 거리 (없으면 -1) */
     private static double rayCircle(double x, double y, double dx, double dy, double cx, double cy, double r) {
         double fx = x - cx, fy = y - cy;
         double b = fx * dx + fy * dy;
@@ -105,7 +91,6 @@ public final class ArrowPhysics {
         return t >= 0 ? t : -1;
     }
 
-    /** 반직선이 (화살 두께만큼 키운) 사각형에 처음 닿는 거리와 튕기는 방향. 없으면 null. */
     private static double[] rayBox(double x, double y, double dx, double dy, Box b) {
         double minX = b.x() - ARROW_RADIUS, maxX = b.x() + b.w() + ARROW_RADIUS;
         double minY = b.y() - ARROW_RADIUS, maxY = b.y() + b.h() + ARROW_RADIUS;

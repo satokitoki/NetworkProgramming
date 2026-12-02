@@ -21,7 +21,6 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 
-/** 입장 응답을 제어해 UI에 미확인 방이 생기는 회귀와 입력 경계값을 검증한다. */
 public class InputTest {
     private static final class RecordingConnection extends Connection {
         final List<Message> sent = new ArrayList<>();

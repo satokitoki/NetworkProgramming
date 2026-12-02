@@ -25,11 +25,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * 왁뿌 뽑기 화면: 왼쪽은 기계, 오른쪽은 조작 버튼과 내 도감.
- * 같은 방 사람들은 서버의 기계 하나를 같이 쓴다. 방에 없으면 나만의 기계를 쓴다.
- * 서버가 보낸 도감은 바로 반영하지 않고 획득 연출이 끝난 뒤 보여준다 (결과를 미리 들키지 않도록).
- */
 public class ClawView extends BorderPane {
     private final Session session;
     private final ClawMachine machine = new ClawMachine();
@@ -72,7 +67,6 @@ public class ClawView extends BorderPane {
         VBox left = new VBox(4, machine, status);
         left.setAlignment(Pos.TOP_CENTER);
 
-        // 조작: ◀ ▶ 는 누르고 있는 동안 움직인다
         Button moveLeft = holdButton("◀", machine::setMoveLeft);
         Button moveRight = holdButton("▶", machine::setMoveRight);
         dropButton.getStyleClass().add("play-button");
@@ -149,7 +143,6 @@ public class ClawView extends BorderPane {
         sync(-1, false);
     }
 
-    /** 화면에 들어올 때: 지금 방의 기계를 받아오고 키보드 조작을 켠다 */
     public void onShow(Scene scene) {
         String room = session.hasRoom() ? session.currentRoom.get() : "";
         if (!room.equals(machineRoom) || machineLabel.getText().isEmpty()) {
@@ -190,7 +183,6 @@ public class ClawView extends BorderPane {
         return b;
     }
 
-    /** 세션의 도감을 화면에 반영한다. highlight 종류는 통통 튀는 효과를 준다. */
     private void sync(int highlight, boolean force) {
         if (machine.isBusy() && !force) return;
         for (int i = 0; i < slots.length; i++) {

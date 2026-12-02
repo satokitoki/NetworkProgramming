@@ -21,31 +21,21 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-/**
- * 로그인 후의 클라이언트 상태를 모두 들고 있는 곳.
- * 서버 메시지는 handle()에서 받아 상태를 바꾸고, 화면은 이 상태(Observable)를 보고 그린다.
- * 화면 코드는 서버 문자열 형식을 몰라도 되도록 이 클래스가 번역해 준다.
- */
 public class Session {
 
-    /** 채팅창에 보여줄 한 줄 */
     public enum Kind { CHAT, SYSTEM, EMOJI, NEWS, FORTUNE }
 
     public record ChatItem(Kind kind, String sender, String text, int toyId, boolean mine, LocalTime time) {}
 
-    /** 뽑기 결과. uid는 기계 안 왁뿌볼 번호(-1이면 아무것도 못 집음), kind는 왁뿌볼 종류. */
     public record ClawResult(boolean win, int uid, int kind, boolean isNew) {}
 
-    /** 기계 안 왁뿌볼 하나. x: 0~1000, depth: 뒤 0 ~ 앞 1000 */
     public record MachineToy(int uid, int kind, int x, int depth) {}
 
-    /** 왁뿌 뽑기 기계 소식을 받는 쪽 (ClawView) */
     public interface MachineListener {
         void snapshot(String room, java.util.List<MachineToy> toys);
         void update(String room, String by, int removedUid, MachineToy added);
     }
 
-    /** 들어가 있는 방 하나의 상태 */
     public static class RoomState {
         public final String name;
         public final ObservableList<ChatItem> items = FXCollections.observableArrayList();
@@ -58,14 +48,12 @@ public class Session {
     private final Connection connection;
     private String nickname;
 
-    /** 서버에 있는 모든 방 이름 */
     public final ObservableList<String> serverRooms = FXCollections.observableArrayList();
-    /** 내가 들어가 있는 방 (들어간 순서) */
+
     public final ObservableList<RoomState> joinedRooms = FXCollections.observableArrayList();
-    /** 지금 보고 있는 방 이름 (없으면 빈 문자열) */
+
     public final StringProperty currentRoom = new SimpleStringProperty("");
 
-    /** 도감: 가진 종류, 종류별 개수 */
     public final ObservableSet<Integer> ownedToys = FXCollections.observableSet();
     public final javafx.collections.ObservableMap<Integer, Integer> toyCounts = FXCollections.observableHashMap();
     public final IntegerProperty plays = new SimpleIntegerProperty();
@@ -89,14 +77,12 @@ public class Session {
 
     public void setClawListener(Consumer<ClawResult> l) { clawListener = l; }
     public void setMachineListener(MachineListener l) { machineListener = l; }
-    /** 화살 게임, 타자 퀴즈 메시지(ARROW_*, TYPING_*)를 그대로 받는다 */
-    public void setGameListener(Consumer<Message> l) { gameListener = l; }
-    /** 잠깐 띄웠다 사라지는 알림 (오류, 다른 사람의 획득 소식 등) */
-    public void setNoticeListener(Consumer<String> l) { noticeListener = l; }
-    /** 로그인 결과: 성공이면 null, 실패면 이유 */
-    public void setLoginListener(Consumer<String> l) { loginListener = l; }
 
-    // ===================== 보내기 =====================
+    public void setGameListener(Consumer<Message> l) { gameListener = l; }
+
+    public void setNoticeListener(Consumer<String> l) { noticeListener = l; }
+
+    public void setLoginListener(Consumer<String> l) { loginListener = l; }
 
     public void login(String name) {
         name = name.trim();
@@ -159,10 +145,8 @@ public class Session {
         if (hasRoom()) send(Protocol.FORTUNE, currentRoom.get(), "", "");
     }
 
-    /** 기계 상태 요청. room이 빈 문자열이면 나만의 기계. */
     public void requestMachine(String room) { send(Protocol.MACHINE, room, "", ""); }
 
-    /** 집게를 x(0~1000)에 내린다. 결과는 clawListener로 온다. */
     public void playClaw(String room, int x) { send(Protocol.CLAW_PLAY, room, "", String.valueOf(x)); }
 
     public void startArrowGame() { startArrowGame(currentRoom.get()); }
@@ -171,7 +155,6 @@ public class Session {
         if (roomsByName.containsKey(room)) send(Protocol.ARROW_START, room, "", "");
     }
 
-    /** angle은 도 단위 (90 = 바로 위) */
     public void shootArrow(double angle) {
         shootArrow(currentRoom.get(), angle);
     }
@@ -202,10 +185,8 @@ public class Session {
         connection.send(new Message(type, room, sender, payload));
     }
 
-    // ===================== 받기 =====================
-
-    /** 서버 메시지 처리. 항상 JavaFX 화면 스레드에서 불린다. */
     public void handle(Message m) {
+        // 입장 확인 전에 도착한 알림과 게임 메시지는 확인 후에 처리한다.
         List<Message> pending = pendingRooms.get(m.getRoom());
         if (pending != null && !m.getType().equals(Protocol.USER_LIST) && !m.getType().equals(Protocol.ERROR)) {
             pending.add(m);
@@ -245,7 +226,7 @@ public class Session {
             case Protocol.COLLECTION -> applyCollection(m.getPayload());
             case Protocol.ERROR -> {
                 if (m.getRoom().isBlank()) {
-                    // 방 이름을 생략한 기존 오류 응답에도 입장 요청을 재시도할 수 있게 한다.
+
                     pendingRooms.clear();
                     pendingSelection = null;
                 } else if (pendingRooms.remove(m.getRoom()) != null && m.getRoom().equals(pendingSelection)) {
@@ -267,7 +248,8 @@ public class Session {
             RoomState room = new RoomState(m.getRoom());
             room.users.setAll(users);
             roomsByName.put(room.name, room);
-            // 목록 선택 리스너가 바뀌기 전에 사용자가 요청한 방을 기억한다.
+
+            // 목록 선택 리스너가 실행돼도 사용자가 마지막으로 요청한 방을 유지한다.
             String requested = pendingSelection;
             joinedRooms.add(room);
             pendingSelection = requested;
@@ -294,7 +276,6 @@ public class Session {
         if (room != null) action.accept(room);
     }
 
-    /** 예) WIN:12:3:NEW  /  MISS:12  /  MISS:-1 */
     private static ClawResult parseClaw(String payload) {
         String[] p = payload.split(":");
         if (p.length >= 4 && p[0].equals("WIN")) {
@@ -303,13 +284,11 @@ public class Session {
         return new ClawResult(false, p.length > 1 ? parseInt(p[1]) : -1, -1, false);
     }
 
-    /** 예) 12:3:540:730 */
     private static MachineToy parseDoll(String text) {
         String[] p = text.split(":");
         return new MachineToy(parseInt(p[0]), parseInt(p[1]), parseInt(p[2]), parseInt(p[3]));
     }
 
-    /** 예) 5:3:0x2,4x1 → 뽑기 5번, 성공 3번, 딸기 왁뿌볼 2개, 솜사탕 구름 1개 */
     private void applyCollection(String payload) {
         String[] p = payload.split(":", 3);
         if (p.length < 2) return;

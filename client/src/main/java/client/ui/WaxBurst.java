@@ -13,13 +13,11 @@ import javafx.scene.shape.StrokeLineCap;
 
 import java.util.Random;
 
-/** 왁스가 '파삭' 깨지는 연출: 금이 쩍 가고 왁스 조각이 사방으로 튄다 */
 public final class WaxBurst {
     private WaxBurst() {}
 
     private static final Random RANDOM = new Random();
 
-    /** layer 위 (x, y)에서 color 색 왁스가 깨진다. size는 대략적인 반지름. */
     public static void burst(Pane layer, double x, double y, Color color, double size) {
         burst(layer.getChildren(), x, y, color, size);
     }
@@ -32,14 +30,12 @@ public final class WaxBurst {
         Group g = new Group();
         layer.add(g);
 
-        // 1) 하얀 번쩍임
         Circle flash = new Circle(x, y, size * 0.6, Color.rgb(255, 255, 255, 0.9));
         g.getChildren().add(flash);
         new Timeline(new KeyFrame(Anim.ms(260),
                 new KeyValue(flash.radiusProperty(), size * 1.7, Anim.EASE_OUT),
                 new KeyValue(flash.opacityProperty(), 0, Anim.EASE_OUT))).play();
 
-        // 2) 금: 가운데에서 지그재그로 뻗어나가는 선
         for (int i = 0; i < 6; i++) {
             double a = Math.PI * 2 * i / 6 + RANDOM.nextDouble() * 0.5;
             double px = x, py = y;
@@ -64,7 +60,6 @@ public final class WaxBurst {
             }
         }
 
-        // 3) 왁스 조각: 색 조각과 반짝이는 흰 조각이 튀었다가 떨어진다
         Color light = color.interpolate(Color.WHITE, 0.45);
         for (int i = 0; i < 18; i++) {
             Polygon shard = new Polygon();

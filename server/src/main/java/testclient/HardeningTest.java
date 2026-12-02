@@ -22,7 +22,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 
-/** 입력 경계값, 방 입퇴장 경합, 막힌 전송 경로를 실제 서버와 함께 검증한다. */
 public class HardeningTest {
     private static void check(boolean value, String message) {
         SmokeTest.check(value, message);
@@ -113,7 +112,6 @@ public class HardeningTest {
         check(true, "동시 입장·마지막 퇴장 1000회에서 방 일관성 유지");
     }
 
-    /** 운영체제 버퍼 크기에 의존하지 않고 전송이 막히거나 실패한 소켓을 재현한다. */
     private static final class TestSocket extends Socket {
         private final PipedInputStream incoming = new PipedInputStream();
         private final PipedOutputStream requests = new PipedOutputStream(incoming);

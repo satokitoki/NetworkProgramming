@@ -2,7 +2,6 @@ package server;
 
 import java.time.LocalDate;
 
-/** 재미로 보는 오늘의 운세. 같은 사람은 같은 날 같은 운세가 나온다. */
 public class FortuneService {
     private static final String[] FORTUNES = {
             "왁스가 파삭! 오늘은 막혀 있던 일이 시원하게 풀리는 날이에요.",

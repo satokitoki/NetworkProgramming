@@ -12,9 +12,8 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-/** 첫 화면: 서버 주소와 닉네임을 입력한다. */
 public class LoginView extends StackPane {
-    /** 접속 버튼을 눌렀을 때 할 일 */
+
     public interface ConnectHandler { void connect(String host, int port, String nickname); }
 
     private final TextField host = new TextField("localhost");

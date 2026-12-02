@@ -1,15 +1,7 @@
-/*
- * 왁뿌톡 테마: 파스텔 사탕색.
- * 딸기우유 바탕에 왁스 코팅처럼 반질반질하고 말랑한 버튼을 얹었다.
- * 글꼴은 동글 하나로 통일한다. 동글은 줄 높이가 커서 위아래 여백(padding)을 작게 잡았다.
- * "__FONT__" 자리는 실행할 때 Theme 이 고른 글꼴 이름으로 바뀌고,
- * 글자 크기도 글꼴에 맞게 자동으로 키운다 (Theme.stylesheet). 제목/버튼/숫자는 굵게(bold).
- * 색을 바꾸려면 .root 의 변수만 고치면 된다.
- */
 .root {
-    -ink: #4b3552;          /* 글자 (진한 자두색) */
-    -sub: #9a86a6;          /* 보조 글자 */
-    -line: #f0dcea;         /* 테두리 */
+    -ink: #4b3552;
+    -sub: #9a86a6;
+    -line: #f0dcea;
     -card: #ffffff;
     -pink: #ff7fb4;
     -pink-edge: #e3609a;
@@ -32,7 +24,6 @@
 .muted { -fx-text-fill: -sub; -fx-font-size: 13px; }
 .error-text { -fx-text-fill: #e8547f; -fx-font-size: 13px; }
 
-/* 제목·버튼·숫자는 더 굵게 */
 .login-title, .page-title, .room-title, .card-title, .overlay-title, .empty-title,
 .play-button, .play-button-small, .primary-button, .game-timer, .score-value,
 .dex-count, .dex-name, .rank-number, .rank-score, .float-score, .game-name,
@@ -41,7 +32,6 @@
     -fx-font-weight: bold;
 }
 
-/* ----- 입력칸 ----- */
 .text-field {
     -fx-background-color: #ffffff;
     -fx-background-radius: 16;
@@ -54,11 +44,10 @@
     -fx-highlight-fill: #ffb3d4;
     -fx-highlight-text-fill: -ink;
 }
-/* 한글 조합 중에는 커서를 숨긴다 (ChatApp.hideCaretWhileComposing) */
+
 .text-field.composing { -fx-display-caret: false; }
 .text-field:focused { -fx-border-color: #ff9cc6; -fx-effect: dropshadow(gaussian, #ff7fb430, 14, 0, 0, 0); }
 
-/* ----- 버튼: 아래쪽에 두께가 있는 말랑한 사탕 버튼 ----- */
 .button {
     -fx-cursor: hand;
     -fx-text-fill: -ink;
@@ -107,7 +96,6 @@
 }
 .link-button:hover { -fx-text-fill: -pink; }
 
-/* 뽑기 큰 버튼: 딸기 사탕 */
 .play-button {
     -fx-background-color: #e3507f, linear-gradient(to bottom, #ff9fc3 0%, #ff6f9f 100%);
     -fx-background-insets: 0, 0 0 7 0;
@@ -147,7 +135,6 @@
 .move-button:hover { -fx-background-color: #b9a3f0, linear-gradient(to bottom, #f8f4ff, #e6dcff); }
 .move-button:pressed { -fx-background-insets: 5 0 0 0, 5 0 2 0; -fx-padding: 5 0 2 0; }
 
-/* ----- 로그인 ----- */
 .login-view {
     -fx-background-color: radial-gradient(center 20% 10%, radius 70%, #ffd9ea 0%, #fff3f9 55%, #eaf4ff 100%);
 }
@@ -166,7 +153,6 @@
 }
 .field-label { -fx-text-fill: -sub; -fx-font-size: 12px; }
 
-/* ----- 메인: 사이드바 ----- */
 .sidebar {
     -fx-background-color: #ffffffb3;
     -fx-border-color: transparent #f6e2ee transparent transparent;
@@ -208,7 +194,6 @@
     -fx-padding: 0 8 0 8;
 }
 
-/* ----- 메인: 채팅 ----- */
 .chat-header {
     -fx-padding: 6 22 6 22;
     -fx-border-color: transparent transparent #f6e2ee transparent;
@@ -260,7 +245,6 @@
 }
 .empty-title { -fx-font-size: 26px; }
 
-/* ----- 메인: 오른쪽 ----- */
 .card {
     -fx-background-color: #ffffff;
     -fx-background-radius: 24;
@@ -292,7 +276,6 @@
 .game-icon-arrow { -fx-background-color: linear-gradient(to bottom right, #dff1ff, #c8e6ff); }
 .game-icon-typing { -fx-background-color: linear-gradient(to bottom right, #e0faf1, #c4f0e2); }
 
-/* 이모티콘 고르기 */
 .popup-card {
     -fx-background-color: #ffffff;
     -fx-background-radius: 22;
@@ -306,7 +289,6 @@
 }
 .emoji-item:hover { -fx-background-color: #fff0f7; -fx-scale-x: 1.1; -fx-scale-y: 1.1; }
 
-/* 토스트 알림 */
 .toast {
     -fx-background-color: #ffffff;
     -fx-background-radius: 24;
@@ -316,7 +298,6 @@
     -fx-effect: dropshadow(gaussian, #e7a9cb66, 22, 0, 0, 6);
 }
 
-/* ----- 왁뿌 뽑기 화면 ----- */
 .page-title { -fx-font-size: 32px; -fx-text-fill: #ff6fa8; }
 .claw-status { -fx-text-fill: #8b6f98; -fx-font-size: 19px; }
 .dex-count { -fx-font-size: 20px; -fx-text-fill: -ink; }
@@ -358,7 +339,6 @@
 .rarity-chip.rarity-rare { -fx-background-color: #ece5ff; -fx-text-fill: #8a6ae8; }
 .rarity-chip.rarity-legendary { -fx-background-color: #fff0c9; -fx-text-fill: #d69a12; }
 
-/* ----- 미니게임 공통 ----- */
 .game-timer {
     -fx-background-color: #f0d6e6, #ffffff;
     -fx-background-insets: 0, 0 0 3 0;
@@ -405,7 +385,6 @@
     -fx-effect: dropshadow(gaussian, #ffffff, 3, 1, 0, 0);
 }
 
-/* ----- 왁스 깨기 타자 퀴즈 ----- */
 .word-chip { -fx-background-color: transparent; }
 .typing-input {
     -fx-background-color: #ffffff;
@@ -424,7 +403,6 @@
 .typing-input-good, .typing-input-good:focused { -fx-border-color: #46cfa6; -fx-effect: dropshadow(gaussian, #6fdcbfaa, 24, 0.25, 0, 0); }
 .typing-input-bad, .typing-input-bad:focused { -fx-border-color: #ff5f7e; -fx-effect: dropshadow(gaussian, #ff7f9aaa, 24, 0.25, 0, 0); }
 
-/* 스크롤바 */
 .scroll-bar { -fx-background-color: transparent; }
 .scroll-bar .thumb { -fx-background-color: #f3cfe1; -fx-background-radius: 6; }
 .scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-padding: 0 0 0 0; -fx-opacity: 0; }

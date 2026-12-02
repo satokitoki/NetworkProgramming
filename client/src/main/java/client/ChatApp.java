@@ -25,9 +25,6 @@ import javafx.util.Duration;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * JavaFX 앱. 화면 전환(로그인 → 채팅 ↔ 왁뿌 뽑기)과 알림(토스트)을 맡는다.
- */
 public class ChatApp extends Application {
     private final StackPane root = new StackPane();
     private final StackPane content = new StackPane();
@@ -40,7 +37,7 @@ public class ChatApp extends Application {
     private MainView mainView;
     private Timeline roomPoll;
     private ClawView clawView;
-    private client.ui.GameView gameView;      // 지금 열려 있는 미니게임 (화살/타자)
+    private client.ui.GameView gameView;
     private final Map<String, client.ui.GameView> games = new HashMap<>();
 
     public static void main(String[] args) {
@@ -66,7 +63,7 @@ public class ChatApp extends Application {
         addInputSounds(scene);
         stage.setScene(scene);
         stage.setTitle("왁뿌톡 (WakppuTalk)");
-        // 작업 표시줄/창 아이콘: 기본 자바(Duke) 아이콘 대신 무지개 왁뿌볼
+
         for (int size : new int[]{16, 32, 48, 64, 128, 256}) {
             stage.getIcons().add(client.ui.ToyArt.image(5, size / 2.0));
         }
@@ -90,7 +87,6 @@ public class ChatApp extends Application {
         Platform.runLater(login::focus);
     }
 
-    /** 접속은 시간이 걸릴 수 있으므로 별도 스레드에서 한다 */
     private void connect(String host, int port, String nickname) {
         LoginView login = (LoginView) content.getChildren().get(content.getChildren().size() - 1);
         Connection conn = new Connection();
@@ -142,7 +138,6 @@ public class ChatApp extends Application {
         swap(mainView);
         stage.setTitle("왁뿌톡 — " + session.nickname());
 
-        // 다른 사람이 만든 방이 목록에 보이도록 주기적으로 새로 받는다
         if (roomPoll != null) roomPoll.stop();
         roomPoll = new Timeline(new KeyFrame(Duration.seconds(5), e -> {
             if (session != null) session.requestRoomList();
@@ -181,7 +176,6 @@ public class ChatApp extends Application {
         swap(mainView);
     }
 
-    /** 화살(arrow=true) 또는 타자 퀴즈 화면을 연다. 지금 보고 있는 방에서 진행된다. */
     private client.ui.GameView openGame(boolean arrow) {
         if (!session.hasRoom()) {
             showToast("먼저 채팅방에 들어가 주세요. 같은 방 친구들과 함께 하는 게임이에요.");
@@ -216,7 +210,7 @@ public class ChatApp extends Application {
         swap(mainView);
     }
 
-    /** 게임 메시지: 지금 방의 게임이 시작되면 모두의 화면을 게임으로 바꾼다 */
+    // 다른 방을 보고 있어도 참가 중인 게임의 점수와 종료 상태는 갱신한다.
     private void onGameMessage(common.Message m) {
         if (session == null || session.room(m.getRoom()) == null) return;
         boolean arrow = m.getType().startsWith("ARROW_");
@@ -226,15 +220,10 @@ public class ChatApp extends Application {
             view = gameFor(m.getRoom(), arrow);
             if (m.getRoom().equals(session.currentRoom.get())) openGame(arrow);
         }
-        // 게임 화면을 잠시 닫아 둔 상태에서도 점수와 결과는 계속 받아 둔다
+
         if (view != null) view.handle(m);
     }
 
-    /**
-     * 한글 입력 중(조합 중)에는 커서(세로 막대)를 숨긴다.
-     * JavaFX는 조합 중인 글자 '앞'에 커서를 그려서 거슬리기 때문에, 조합이 끝날 때까지 감췄다가 다시 보인다.
-     * 장면(scene) 전체에 한 번만 걸어 두면 모든 입력칸에 적용된다.
-     */
     private static void hideCaretWhileComposing(Scene scene) {
         scene.addEventFilter(javafx.scene.input.InputMethodEvent.INPUT_METHOD_TEXT_CHANGED, e -> {
             if (e.getTarget() instanceof javafx.scene.control.TextInputControl field) {
@@ -243,16 +232,12 @@ public class ChatApp extends Application {
                 if (composing) field.getStyleClass().add("composing");
             }
         });
-        // 조합 중에 다른 곳을 누르면 커서를 다시 보이게 한다
+
         scene.focusOwnerProperty().addListener((o, before, now) -> {
             if (before != null) before.getStyleClass().remove("composing");
         });
     }
 
-    /**
-     * 효과음: 입력칸에서 타자를 칠 때마다 키보드 소리, 마우스를 누를 때마다 작은 왁스 '바삭'.
-     * 장면(scene) 전체에 걸어 두어서 채팅, 닉네임, 게임 입력칸과 모든 버튼에 똑같이 적용된다.
-     */
     private static void addInputSounds(Scene scene) {
         scene.addEventFilter(javafx.scene.input.InputMethodEvent.INPUT_METHOD_TEXT_CHANGED, e -> client.ui.SoundFx.key());
         scene.addEventFilter(javafx.scene.input.KeyEvent.KEY_TYPED, e -> {
@@ -270,7 +255,6 @@ public class ChatApp extends Application {
         });
     }
 
-    /** 화면을 부드럽게 바꾼다 (살짝 떠오르며 나타남) */
     private void swap(Node next) {
         Node prev = content.getChildren().isEmpty() ? null : content.getChildren().get(content.getChildren().size() - 1);
         if (prev == next) return;
@@ -287,7 +271,6 @@ public class ChatApp extends Application {
         in.play();
     }
 
-    /** 위쪽 가운데에 잠깐 떴다 사라지는 알림 */
     private void showToast(String text) {
         toast.setText(text);
         toast.toFront();

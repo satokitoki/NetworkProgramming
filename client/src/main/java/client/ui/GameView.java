@@ -27,10 +27,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * 방 친구들과 함께 하는 미니게임 화면의 공통 틀.
- * 위쪽: 뒤로 가기, 제목, 남은 시간, 점수판 / 가운데: 게임판 + 시작 전 안내, 결과 화면
- */
 public abstract class GameView extends BorderPane {
     protected final Session session;
     protected final String room;
@@ -83,14 +79,13 @@ public abstract class GameView extends BorderPane {
         setCenter(center);
     }
 
-    /** 이 게임 종류의 서버 메시지 (이 방 것만 온다) */
     public abstract void handle(Message m);
 
     public void onShow(Scene scene) {}
 
     public void onHide(Scene scene) {}
 
-    /** 방 퇴장 또는 연결 종료 때 해당 게임의 진행과 연출을 정리한다. */
+    // 재접속 후 이전 게임의 타이머와 애니메이션이 계속 실행되는 일을 막는다.
     public void dispose() {
         playing = false;
         stopCountdown();
@@ -108,9 +103,6 @@ public abstract class GameView extends BorderPane {
         animation.play();
     }
 
-    // ===================== 공통 기능 =====================
-
-    /** 시작 전 안내 화면 */
     protected void showLobby(String heading, String rules, Runnable onStart) {
         javafx.scene.Node h = Theme.candyTitle(heading, 34);
         Label r = new Label(rules);
@@ -126,7 +118,6 @@ public abstract class GameView extends BorderPane {
         showOverlay(card(h, r, start, hint));
     }
 
-    /** 결과 화면. winners는 쉼표 구분, scoreText는 "민주:7,연홍:5" */
     protected void showResults(String winners, String scoreText, Runnable onRestart) {
         stopCountdown();
         secondsLeft = 0;
@@ -170,7 +161,6 @@ public abstract class GameView extends BorderPane {
         animateBlur(0);
     }
 
-    /** 안내/결과 창이 뜨면 뒤의 게임판을 흐리고 어둡게 한다 */
     private final javafx.scene.effect.GaussianBlur blur = new javafx.scene.effect.GaussianBlur(0);
     private final javafx.scene.effect.ColorAdjust dim = new javafx.scene.effect.ColorAdjust();
 
@@ -206,7 +196,6 @@ public abstract class GameView extends BorderPane {
         return box;
     }
 
-    /** 게임 시작: 점수판을 방 참여자로 채우고 시간을 센다 */
     protected void beginRound(int seconds) {
         scores.clear();
         Session.RoomState rs = session.room(room);

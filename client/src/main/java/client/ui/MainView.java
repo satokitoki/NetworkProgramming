@@ -34,7 +34,6 @@ import javafx.stage.Popup;
 
 import java.time.format.DateTimeFormatter;
 
-/** 로그인 후 메인 화면: 왼쪽 방 목록, 가운데 채팅, 오른쪽 게임/참여자 */
 public class MainView extends BorderPane {
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("a h:mm");
 
@@ -78,8 +77,6 @@ public class MainView extends BorderPane {
         session.ownedToys.addListener((SetChangeListener<Integer>) c -> refreshDex());
         refreshDex();
     }
-
-    // ===================== 왼쪽: 방 목록 =====================
 
     private Node buildSidebar() {
         Circle avatar = new Circle(18, Theme.avatarColor(session.nickname()));
@@ -161,7 +158,6 @@ public class MainView extends BorderPane {
         return l;
     }
 
-    /** 방 목록 한 줄: 이름 + 안 읽은 개수 */
     private class RoomCell extends ListCell<RoomState> {
         @Override protected void updateItem(RoomState room, boolean empty) {
             super.updateItem(room, empty);
@@ -184,8 +180,6 @@ public class MainView extends BorderPane {
             setText(null);
         }
     }
-
-    // ===================== 가운데: 채팅 =====================
 
     private Node buildCenter() {
         roomTitle.getStyleClass().add("room-title");
@@ -390,7 +384,6 @@ public class MainView extends BorderPane {
         });
     }
 
-    /** 내가 모은 왁뿌을 이모티콘으로 고른다 */
     private void showEmojiPicker(Button anchor) {
         Popup popup = new Popup();
         popup.setAutoHide(true);
@@ -429,8 +422,6 @@ public class MainView extends BorderPane {
         box.layout();
         popup.setY(b.getMinY() - box.getHeight() - 10);
     }
-
-    // ===================== 오른쪽: 게임, 참여자 =====================
 
     private Node buildRight() {
         StackPane preview = new StackPane();
@@ -472,7 +463,6 @@ public class MainView extends BorderPane {
         return right;
     }
 
-    /** 미니게임 한 줄: 아이콘, 이름, 설명. 방에 들어가 있어야 열린다. */
     private Node gameRow(String name, String desc, String iconStyle, Runnable open) {
         Node icon = gameIcon(iconStyle);
         Label n = new Label(name);
@@ -490,7 +480,6 @@ public class MainView extends BorderPane {
         return row;
     }
 
-    /** 게임 아이콘: 사탕 과녁 / 왁뿌볼 */
     private static Node gameIcon(String style) {
         StackPane box = new StackPane();
         box.getStyleClass().addAll("game-icon", style);

@@ -2,7 +2,6 @@ package common;
 
 import java.util.regex.Pattern;
 
-/** 서버와 클라이언트에서 함께 사용하는 입력 규칙. */
 public final class InputRules {
     public static final int MAX_NICKNAME_LENGTH = 12;
     public static final int MAX_ROOM_NAME_LENGTH = 20;

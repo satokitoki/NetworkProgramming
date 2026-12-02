@@ -17,12 +17,6 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/**
- * 접속한 사용자 한 명을 담당하는 스레드.
- * 소켓에서 한 줄씩 읽어 종류(type)에 따라 처리한다.
- *
- * 중요: 보낸사람(sender)은 클라이언트가 보낸 값을 믿지 않고, 로그인한 닉네임으로 서버가 채운다.
- */
 public class ClientHandler implements Runnable {
     private static final int SEND_QUEUE_CAPACITY = 256;
     private final Socket socket;
@@ -33,7 +27,7 @@ public class ClientHandler implements Runnable {
     private final AtomicBoolean closing = new AtomicBoolean();
     private volatile Thread writerThread;
     private boolean skipLineFeed;
-    private String nickname;                                   // 로그인 전에는 null
+    private String nickname;
     private final Set<String> joinedRooms = ConcurrentHashMap.newKeySet();
 
     public ClientHandler(Socket socket, ChatServer server) {
@@ -44,7 +38,7 @@ public class ClientHandler implements Runnable {
     @Override
     public void run() {
         try {
-            // 한글이 깨지지 않도록 반드시 UTF-8로 읽고 쓴다 (프론트엔드도 똑같이 UTF-8로 맞출 것)
+
             in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
             out = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
             writerThread = new Thread(this::writeMessages, "client-writer-" + socket.getPort());
@@ -65,7 +59,7 @@ public class ClientHandler implements Runnable {
         }
     }
 
-    /** 줄바꿈이 오기 전에도 한도를 검사해 입력 버퍼의 크기를 제한한다. */
+    // 줄바꿈이 오기 전에도 길이를 검사해 수신 버퍼의 크기를 제한한다.
     private String readLine() throws IOException {
         StringBuilder line = new StringBuilder();
         int value;
@@ -111,7 +105,6 @@ public class ClientHandler implements Runnable {
         outgoing.clear();
     }
 
-    /** 메시지 종류별로 처리한다. 새 기능을 만들면 여기에 case를 추가한다. */
     private void handle(Message msg) {
         if (nickname == null && !msg.getType().equals(Protocol.LOGIN)) {
             send(new Message(Protocol.ERROR, "", "", "먼저 로그인하세요."));
@@ -184,7 +177,7 @@ public class ClientHandler implements Runnable {
             send(new Message(Protocol.ERROR, msg.getRoom(), "", InputRules.CHAT_ERROR));
             return;
         }
-        // sender는 서버가 아는 닉네임으로 덮어쓴다
+
         room.broadcast(new Message(msg.getType(), msg.getRoom(), nickname, msg.getPayload()));
     }
 
@@ -194,7 +187,6 @@ public class ClientHandler implements Runnable {
         room.broadcast(new Message(Protocol.FORTUNE, roomName, nickname, FortuneService.todayFortune(nickname)));
     }
 
-    /** 참여 중인 방을 돌려준다. 아니면 오류를 보내고 null. */
     private Room myRoom(String roomName) {
         Room room = server.getRoomManager().get(roomName);
         if (room == null || !room.contains(this)) {
@@ -204,7 +196,6 @@ public class ClientHandler implements Runnable {
         return room;
     }
 
-    /** 이모티콘은 내 도감에 있는 왁뿌볼 번호만 보낼 수 있다. */
     private void handleEmoji(Message msg) {
         Room room = myRoom(msg.getRoom());
         if (room == null) return;
@@ -222,13 +213,9 @@ public class ClientHandler implements Runnable {
         room.broadcast(new Message(Protocol.EMOJI, msg.getRoom(), nickname, String.valueOf(toyId)));
     }
 
-    // ===== 왁뿌 뽑기 =====
-
-    /** 방에 안 들어가 있을 때 쓰는 나만의 기계 */
     private ClawMachine personalMachine;
-    private long lastClawAt = 0;   // 마지막으로 뽑은 시각 (연타 방지). 이 스레드만 쓴다.
+    private long lastClawAt = 0;
 
-    /** 방이름이 있으면 그 방의 공용 기계, 비어 있으면 나만의 기계. 참여하지 않은 방이면 null. */
     private ClawMachine machineFor(String roomName) {
         if (roomName == null || roomName.isBlank()) {
             if (personalMachine == null) personalMachine = new ClawMachine(new java.util.Random());
@@ -277,7 +264,7 @@ public class ClientHandler implements Runnable {
         String update = outcome.touched().uid() + ";" + outcome.added().encode();
         Room room = roomName.isBlank() ? null : server.getRoomManager().get(roomName);
         if (room != null) {
-            // 같은 기계를 보는 모두에게 왁뿌볼이 바뀐 것을 알리고, 획득 소식을 채팅에 띄운다
+
             room.broadcast(new Message(Protocol.MACHINE_UPDATE, roomName, nickname, update));
             room.broadcast(new Message(Protocol.CLAW_NEWS, roomName, nickname, String.valueOf(kind)));
         } else {
@@ -285,19 +272,16 @@ public class ClientHandler implements Runnable {
         }
     }
 
-    /** 같은 사람이 너무 빨리 연속으로 뽑지 못하게 하는 간격 (클라이언트 연출은 약 4초) */
     private static final long COOLDOWN_MS = Long.getLong("claw.cooldown", 2000L);
 
     private void sendCollection() {
         send(new Message(Protocol.COLLECTION, "", nickname, server.getCollections().encode(nickname)));
     }
 
-    // ===== 화살 표적 게임 =====
-
     private void handleArrowStart(String roomName) {
         Room room = myRoom(roomName);
         if (room == null) return;
-        if (room.startArrowGame(nickname) == null) {         // 시작 알림은 ArrowGame.start()가 보낸다
+        if (room.startArrowGame(nickname) == null) {
             String reason = room.isGameRunning()
                     ? "이미 게임이 진행 중입니다."
                     : ArrowGame.MIN_PLAYERS + "명 이상 있어야 시작할 수 있습니다.";
@@ -323,12 +307,10 @@ public class ClientHandler implements Runnable {
         game.shoot(this, angle);
     }
 
-    // ===== 왁스 깨기 타자 퀴즈 =====
-
     private void handleTypingStart(String roomName) {
         Room room = myRoom(roomName);
         if (room == null) return;
-        if (room.startTypingGame(nickname) == null) {       // 시작 알림은 TypingGame.start()가 보낸다
+        if (room.startTypingGame(nickname) == null) {
             String reason = room.isGameRunning()
                     ? "이미 게임이 진행 중입니다."
                     : TypingGame.MIN_PLAYERS + "명 이상 있어야 시작할 수 있습니다.";
@@ -347,14 +329,13 @@ public class ClientHandler implements Runnable {
         game.answer(this, typed);
     }
 
-    /** 방송 중 느린 수신자를 기다리지 않으며, 큐가 가득 차면 읽기 스레드에서 연결을 정리한다. */
+    // 큐가 차면 소켓을 닫고, 방 퇴장 등 상태 정리는 읽기 스레드에서 수행한다.
     public void send(Message message) {
         if (!closing.get() && !outgoing.offer(message.toLine())) closeConnection();
     }
 
     public String getNickname() { return nickname; }
 
-    /** 연결이 끊기면 들어가 있던 방에서 모두 나가고, 닉네임 등록을 지운다. */
     private void cleanup() {
         for (String roomName : Set.copyOf(joinedRooms)) {
             handleExit(roomName);

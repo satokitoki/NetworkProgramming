@@ -43,11 +43,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * 화살 튕겨 표적 맞히기.
- * 마우스로 조준하고 클릭(또는 스페이스)하면 화살을 쏜다. 벽과 장애물에 튕긴 뒤 맞히면 보너스 점수.
- * 화살 궤적은 서버와 같은 ArrowPhysics로 계산하므로, 다른 사람이 쏜 화살도 내 화면에 똑같이 날아간다.
- */
 public class ArrowView extends GameView {
     private static final double SCALE = 0.86;
     private static final double SHOT_COOLDOWN_MS = 700;
@@ -61,7 +56,7 @@ public class ArrowView extends GameView {
     private final Arc reload = new Arc();
 
     private final List<Box> boxes = new ArrayList<>();
-    private final List<Target> targets = new ArrayList<>();       // 서버와 같은 순서로 맞춰 둔 판정용 목록
+    private final List<Target> targets = new ArrayList<>();
     private final Map<Integer, Group> targetNodes = new HashMap<>();
     private double angle = 90;
     private long lastShotAt;
@@ -99,8 +94,6 @@ public class ArrowView extends GameView {
         e.consume();
     }
 
-    // ===================== 서버 메시지 =====================
-
     @Override
     public void handle(Message m) {
         switch (m.getType()) {
@@ -133,7 +126,6 @@ public class ArrowView extends GameView {
         updateAim();
     }
 
-    /** 누군가 쏜 화살: 서버가 판정한 결과를 같은 궤적 계산으로 그린다 */
     private void onShot(String shooter, String payload) {
         String[] p = payload.split(":");
         double a = Integer.parseInt(p[0]) / 10.0;
@@ -143,14 +135,12 @@ public class ArrowView extends GameView {
         Target hit = null;
         if (hitId >= 0) {
             for (Target t : targets) if (t.id() == hitId) hit = t;
-            targets.remove(hit);                         // 판정용 목록은 바로 맞춘다 (다음 화살 계산을 위해)
+            targets.remove(hit);
             addScore(shooter, points);
         }
         flyArrow(shooter, shot.points(), hit, points);
         updateAim();
     }
-
-    // ===================== 조준, 발사 =====================
 
     private void setAngle(double a) {
         angle = ArrowPhysics.clampAngle(a);
@@ -174,7 +164,6 @@ public class ArrowView extends GameView {
         playAnimation(kick);
     }
 
-    /** 조준선: 첫 번째 튕김 지점까지 + 조금 더 */
     private void updateAim() {
         ArrowPhysics.Shot preview = ArrowPhysics.trace(angle, boxes, targets);
         aim.getPoints().clear();
@@ -196,8 +185,6 @@ public class ArrowView extends GameView {
             aim.getPoints().addAll(pt[0], pt[1]);
         }
     }
-
-    // ===================== 화살 애니메이션 =====================
 
     private void flyArrow(String shooter, List<double[]> pts, Target hit, int points) {
         Color color = Theme.avatarColor(shooter);
@@ -326,8 +313,6 @@ public class ArrowView extends GameView {
         playAnimation(t);
     }
 
-    // ===================== 그림 =====================
-
     private void buildField() {
         double w = ArrowPhysics.W, h = ArrowPhysics.H;
         field.setPrefSize(w, h);
@@ -353,7 +338,7 @@ public class ArrowView extends GameView {
         wall.setStroke(Color.WHITE);
         wall.setStrokeWidth(7);
         wall.setEffect(new DropShadow(14, Color.web("#ffa6cc", 0.7)));
-        // 바닥 발판
+
         Rectangle deck = new Rectangle(0, h - 46, w, 46);
         deck.setFill(new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
                 new Stop(0, Color.web("#e8dcff", 0.0)), new Stop(1, Color.web("#e8dcff", 0.95))));
@@ -363,7 +348,6 @@ public class ArrowView extends GameView {
         aim.getStrokeDashArray().addAll(2.0, 10.0);
         aim.setStrokeLineCap(StrokeLineCap.ROUND);
 
-        // 활
         double sx = ArrowPhysics.SHOOTER_X, sy = ArrowPhysics.SHOOTER_Y;
         Arc limb = new Arc(0, 0, 34, 34, 20, 140);
         limb.setType(ArcType.OPEN);
@@ -371,7 +355,7 @@ public class ArrowView extends GameView {
         limb.setStroke(Color.web("#ff8fbd"));
         limb.setStrokeWidth(6);
         limb.setStrokeLineCap(StrokeLineCap.ROUND);
-        Polyline string = new Polyline(-32, -11.6, 0, 6, 32, -11.6);    // 당겨진 시위
+        Polyline string = new Polyline(-32, -11.6, 0, 6, 32, -11.6);
         string.setStroke(Color.web("#b9a3d6"));
         string.setStrokeWidth(1.6);
         Line nocked = new Line(0, 6, 0, -44);
@@ -418,7 +402,7 @@ public class ArrowView extends GameView {
         Rectangle r = new Rectangle(b.x(), b.y(), b.w(), b.h());
         r.setArcWidth(14);
         r.setArcHeight(14);
-        // 사탕 막대처럼 사선 줄무늬
+
         r.setFill(new LinearGradient(0, 0, 12, 12, false, CycleMethod.REPEAT,
                 new Stop(0, Color.web("#ffa6cc")), new Stop(0.5, Color.web("#ffa6cc")),
                 new Stop(0.5, Color.WHITE), new Stop(1, Color.WHITE)));

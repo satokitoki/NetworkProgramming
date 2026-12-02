@@ -10,16 +10,14 @@ application {
     mainClass = 'server.ChatServer'
 }
 
-// 서버 실행 위치를 저장소 루트로 고정한다 (도감 저장 파일: data/collections.txt)
 tasks.named('run') {
     workingDir = rootProject.projectDir
-    // gradlew :server:run -Dclaw.win=100 처럼 준 테스트 옵션을 서버에 넘긴다
+
     systemProperties System.getProperties().findAll { k, v ->
         ['claw.', 'typing.', 'arrow.', 'collection.'].any { k.toString().startsWith(it) }
     }
 }
 
-// 화면 없이 서버를 테스트하는 콘솔 클라이언트:  gradlew :server:console
 tasks.register('console', JavaExec) {
     group = 'application'
     description = '콘솔 테스트 클라이언트 실행'
@@ -27,7 +25,6 @@ tasks.register('console', JavaExec) {
     mainClass = 'testclient.ConsoleClient'
 }
 
-// 서버를 띄워 실제 소켓으로 주요 흐름을 확인하는 자동 점검:  gradlew :server:smokeTest
 tasks.register('smokeTest', JavaExec) {
     group = 'verification'
     description = '실제 소켓으로 로그인/채팅/뽑기 흐름 점검'
