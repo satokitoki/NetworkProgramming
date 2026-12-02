@@ -19,13 +19,8 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
-/**
- * 서버를 임시 포트에 띄우고, 가짜 사용자 2명으로 주요 흐름을 확인한다.
- * 실행: gradlew :server:smokeTest   (실패하면 종료 코드 1)
- */
 public class SmokeTest {
 
-    /** 테스트용 사용자 한 명. 받은 메시지를 큐에 쌓는다. */
     static class Bot implements AutoCloseable {
         final Socket socket;
         final PrintWriter out;
@@ -52,7 +47,6 @@ public class SmokeTest {
             out.println(new Message(type, room, sender, payload).toLine());
         }
 
-        /** 원하는 종류의 메시지가 올 때까지 기다린다 (다른 메시지는 건너뜀). */
         Message expect(String type) throws InterruptedException {
             long deadline = System.currentTimeMillis() + 3000;
             while (System.currentTimeMillis() < deadline) {
@@ -75,7 +69,7 @@ public class SmokeTest {
         Path dataFile = Files.createTempFile("collections", ".txt");
         Files.delete(dataFile);
         System.setProperty("collection.file", dataFile.toString());
-        System.setProperty("claw.win", "100");      // 항상 성공하게 해서 결과를 확인한다
+        System.setProperty("claw.win", "100");
         System.setProperty("claw.cooldown", "0");
 
         int port;
@@ -133,7 +127,6 @@ public class SmokeTest {
             a.send(Protocol.EMOJI, "왁뿌방", "", String.valueOf(toyId));
             check(b.expect(Protocol.EMOJI).getPayload().equals(String.valueOf(toyId)), "뽑은 왁뿌 이모티콘 전송");
 
-            // 화살 게임: 서버 판정이 공용 궤적 계산과 일치하는지
             a.send(Protocol.ARROW_START, "왁뿌방", "", "");
             String[] layout = b.expect(Protocol.ARROW_START).getPayload().split(";");
             java.util.List<common.ArrowPhysics.Box> boxes = java.util.Arrays.stream(layout[1].split(",")).map(common.ArrowPhysics.Box::decode).toList();

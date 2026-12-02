@@ -30,16 +30,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
 
-/**
- * 왁뿌 장난감 그림. 왁스를 입혀 반질반질한 말랑이를 도형으로 직접 그린다 (모두 오리지널 디자인).
- * - 모든 장난감은 100x100 좌표에서 그린 뒤 크기를 맞춘다.
- * - resources/client/toys/{번호}.png 가 있으면 그 이미지를 대신 쓴다.
- * - 같은 장난감을 여러 번 그리지 않도록 이미지로 만들어 캐시해 둔다.
- */
 public final class ToyArt {
     private ToyArt() {}
 
-    /** 장난감마다 대표 색 (깨질 때 파편 색, 이름표 색 등에 쓴다) */
     public static Color color(int id) {
         return switch (id) {
             case 0 -> Color.web("#ff8fb5");
@@ -60,11 +53,8 @@ public final class ToyArt {
         };
     }
 
-    // ===================== 이미지 캐시 =====================
-
     private static final Map<String, Image> CACHE = new HashMap<>();
 
-    /** px 크기의 장난감 이미지. 고해상도 화면에서도 선명하도록 2배로 그린다. 화면 스레드에서 부를 것. */
     public static Image image(int id, double px) {
         int size = (int) Math.ceil(px);
         return CACHE.computeIfAbsent(id + "@" + size, k -> {
@@ -95,8 +85,6 @@ public final class ToyArt {
         }
     }
 
-    // ===================== 그리기 =====================
-
     public static Node build(int id) {
         Group g = new Group();
         Rectangle frame = new Rectangle(100, 100, Color.TRANSPARENT);
@@ -112,7 +100,7 @@ public final class ToyArt {
         };
 
         switch (id) {
-            case 0 -> {                                    // 딸기 왁뿌볼: 씨앗 + 잎사귀 왕관
+            case 0 -> {
                 body.setFill(wax(base));
                 g.getChildren().add(body);
                 Random r = new Random(3);
@@ -132,7 +120,7 @@ public final class ToyArt {
                     g.getChildren().add(leaf);
                 }
             }
-            case 1 -> {                                    // 민트초코 왁뿌볼: 초코칩
+            case 1 -> {
                 body.setFill(wax(base));
                 g.getChildren().add(body);
                 double[][] chips = {{30, 40}, {66, 36}, {74, 62}, {28, 70}, {58, 80}, {44, 30}, {80, 48}};
@@ -147,7 +135,7 @@ public final class ToyArt {
                     g.getChildren().add(chip);
                 }
             }
-            case 2 -> {                                    // 버터 말랑이: 버터 블록 + 녹아내린 버터
+            case 2 -> {
                 body.setFill(wax(base));
                 g.getChildren().add(body);
                 Path drip = new Path(new MoveTo(24, 30),
@@ -160,7 +148,7 @@ public final class ToyArt {
                 drip.setStroke(null);
                 g.getChildren().add(drip);
             }
-            case 3 -> {                                    // 라벤더 젤리볼: 반투명 + 속 기포
+            case 3 -> {
                 body.setFill(new RadialGradient(0, 0, 0.36, 0.3, 0.8, true, CycleMethod.NO_CYCLE,
                         new Stop(0, Color.web("#f3ecff", 0.95)), new Stop(0.5, base.deriveColor(0, 1, 1, 0.82)),
                         new Stop(1, base.deriveColor(0, 1.1, 0.82, 0.92))));
@@ -172,7 +160,7 @@ public final class ToyArt {
                     g.getChildren().add(bubble);
                 }
             }
-            case 4 -> {                                    // 솜사탕 구름: 분홍-하늘 그라데이션
+            case 4 -> {
                 body.setFill(new LinearGradient(0, 0, 1, 1, true, CycleMethod.NO_CYCLE,
                         new Stop(0, Color.web("#ffb8da")), new Stop(1, Color.web("#96cbff"))));
                 g.getChildren().add(body);
@@ -181,7 +169,7 @@ public final class ToyArt {
                         new Stop(0, Color.rgb(255, 255, 255, 0.55)), new Stop(1, Color.rgb(255, 255, 255, 0))));
                 g.getChildren().add(sheen);
             }
-            case 5 -> {                                    // 무지개 왁뿌볼: 무지개 줄무늬 + 반짝이
+            case 5 -> {
                 Group stripes = new Group();
                 String[] rainbow = {"#ff9fb8", "#ffbf8f", "#ffe58a", "#a8ecb0", "#9fd6ff", "#c4aaff"};
                 for (int i = 0; i < rainbow.length; i++) {
@@ -208,7 +196,6 @@ public final class ToyArt {
         return g;
     }
 
-    /** 왁스 코팅 느낌: 왼쪽 위가 밝고 가장자리가 살짝 진한 반질반질한 그라데이션 */
     static Paint wax(Color c) {
         return new RadialGradient(0, 0, 0.36, 0.28, 0.85, true, CycleMethod.NO_CYCLE,
                 new Stop(0, c.interpolate(Color.WHITE, 0.55)),
@@ -216,7 +203,6 @@ public final class ToyArt {
                 new Stop(1, c.deriveColor(-4, 1.1, 0.86, 1)));
     }
 
-    /** 유광 하이라이트와 아래쪽 반사광 */
     private static void addGloss(Group g, int id) {
         Ellipse sheen = new Ellipse(id == 2 ? 36 : 36, id == 2 ? 40 : 36, 13, 7.5);
         sheen.setRotate(-32);

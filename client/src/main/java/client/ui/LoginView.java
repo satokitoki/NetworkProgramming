@@ -1,6 +1,7 @@
 package client.ui;
 
 import common.Protocol;
+import common.InputRules;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -11,9 +12,8 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-/** 첫 화면: 서버 주소와 닉네임을 입력한다. */
 public class LoginView extends StackPane {
-    /** 접속 버튼을 눌렀을 때 할 일 */
+
     public interface ConnectHandler { void connect(String host, int port, String nickname); }
 
     private final TextField host = new TextField("localhost");
@@ -28,7 +28,7 @@ public class LoginView extends StackPane {
         HBox toys = new HBox(-14, ToyArt.view(1, 72), ToyArt.view(5, 92), ToyArt.view(0, 72));
         toys.setAlignment(Pos.BOTTOM_CENTER);
 
-        javafx.scene.layout.StackPane title = Theme.cloudBadge(Theme.candyTitle("왁뿌셔뿌셔", 44), 300, 92);
+        javafx.scene.layout.StackPane title = Theme.cloudBadge(Theme.candyTitle("왁뿌톡", 50), 240, 96);
         Label sub = new Label("말랑하게 채팅하고, 파삭하게 뽑고, 같이 놀자!");
         sub.getStyleClass().add("muted");
 
@@ -62,8 +62,7 @@ public class LoginView extends StackPane {
 
     private void submit(ConnectHandler handler) {
         String name = nickname.getText().trim();
-        if (name.isEmpty()) { showError("닉네임을 입력해 주세요."); return; }
-        if (name.contains("|") || name.contains(",")) { showError("닉네임에 | 와 , 는 쓸 수 없어요."); return; }
+        if (!InputRules.isValidNickname(name)) { showError(InputRules.NICKNAME_ERROR); return; }
         int p;
         try { p = Integer.parseInt(port.getText().trim()); } catch (NumberFormatException e) { showError("포트는 숫자로 입력해 주세요."); return; }
         setBusy(true);

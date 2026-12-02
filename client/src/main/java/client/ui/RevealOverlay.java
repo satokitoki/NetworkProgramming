@@ -29,7 +29,6 @@ import javafx.scene.text.Text;
 
 import java.util.Random;
 
-/** 왁뿌볼을 얻었을 때 유리창 위에 뜨는 연출 (빛줄기 + 왁뿌볼 + 이름) */
 public class RevealOverlay extends Pane {
     private final double w, h;
     private final Random random = new Random();
@@ -167,7 +166,6 @@ public class RevealOverlay extends Pane {
         t.play();
     }
 
-    /** 색종이가 터진다 */
     private void confetti(double cx, double cy) {
         Color[] colors = {Color.web("#ff8fb5"), Color.web("#ffd56b"), Color.web("#8fcfff"), Color.web("#6fdcbf"), Color.web("#b39cff")};
         for (int i = 0; i < 34; i++) {

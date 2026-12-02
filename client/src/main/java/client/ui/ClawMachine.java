@@ -48,27 +48,19 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
-/**
- * 왁뿌 뽑기 기계.
- * - 집게는 사용자가 ←/→ 로 움직이고, drop()으로 내린다.
- * - 기계 안 왁뿌볼 배치는 서버가 보내 준 대로 그린다 (같은 방 사람들은 같은 기계를 본다).
- * - 성공/실패는 서버 결과(deliverResult)를 따른다. 집게가 내려가는 동안 결과가 도착하므로
- *   사용자는 네트워크 지연을 거의 느끼지 못한다.
- */
 public class ClawMachine extends StackPane {
-    // ----- 크기 (픽셀) -----
-    static final double FW = 460, FH = 584;        // 기계 바깥 틀
-    static final double GX = 20, GY = 60;           // 유리창 위치
-    static final double GW = 420, GH = 504;         // 유리창 크기
-    /** 서버 좌표(0~1000) 기준 배출구 오른쪽 끝, 집게가 닿는 범위. 서버 ClawMachine과 같은 값. */
+
+    static final double FW = 460, FH = 584;
+    static final double GX = 20, GY = 60;
+    static final double GW = 420, GH = 504;
+
     private static final int CHUTE_RIGHT = 280, REACH = 95;
     private static final double CHUTE_W = GW * CHUTE_RIGHT / 1000.0, CHUTE_H = 118;
-    private static final double REST_LEN = 26;      // 집게가 쉬는 높이
-    private static final double HOLD_Y = 34;        // 집게 머리에서 잡은 왁뿌볼 윗부분까지
+    private static final double REST_LEN = 26;
+    private static final double HOLD_Y = 34;
     private static final double ARM_IDLE = 0, ARM_OPEN = 20, ARM_CLOSED = -15;
-    private static final double MOVE_SPEED = 230;   // 집게 이동 속도 (픽셀/초)
+    private static final double MOVE_SPEED = 230;
 
-    // ----- 집게 상태 (애니메이션은 이 값들만 바꾼다) -----
     private final DoubleProperty clawX = new SimpleDoubleProperty(GW * 0.62);
     private final DoubleProperty cableLen = new SimpleDoubleProperty(REST_LEN);
     private final DoubleProperty arm = new SimpleDoubleProperty(ARM_IDLE);
@@ -82,7 +74,6 @@ public class ClawMachine extends StackPane {
     private final RevealOverlay reveal = new RevealOverlay(GW, GH);
     private final BooleanProperty busy = new SimpleBooleanProperty(false);
 
-    /** 화면 속 왁뿌볼 하나 */
     private static final class PileToy {
         final MachineToy data;
         final ImageView view;
@@ -91,12 +82,12 @@ public class ClawMachine extends StackPane {
         PileToy(MachineToy data) {
             this.data = data;
             this.x = data.x() / 1000.0 * GW;
-            this.y = GH - 176 + data.depth() / 1000.0 * 112;       // 앞쪽일수록 아래에
-            this.size = 70 + data.depth() / 1000.0 * 26;            // 앞쪽일수록 크게
+            this.y = GH - 176 + data.depth() / 1000.0 * 112;
+            this.size = 70 + data.depth() / 1000.0 * 26;
             this.view = ToyArt.view(data.kind(), size);
             view.setLayoutX(x - size / 2);
             view.setLayoutY(y - size / 2);
-            view.setRotate(Math.floorMod(data.uid() * 37, 19) - 9);  // 번호마다 정해진 기울기
+            view.setRotate(Math.floorMod(data.uid() * 37, 19) - 9);
             view.setEffect(shade(data.depth()));
         }
 
@@ -108,7 +99,6 @@ public class ClawMachine extends StackPane {
 
     private final Map<Integer, PileToy> pile = new LinkedHashMap<>();
 
-    // ----- 진행 중인 한 판 -----
     private ClawResult pendingResult;
     private Runnable afterResult;
     private PileToy target;
@@ -119,7 +109,6 @@ public class ClawMachine extends StackPane {
     private Consumer<String> statusListener = s -> {};
     private Consumer<ClawResult> revealedListener = r -> {};
 
-    // ----- 집게 조작 -----
     private boolean left, right;
     private double velocity;
     private long lastNanos;
@@ -128,13 +117,13 @@ public class ClawMachine extends StackPane {
             double dt = lastNanos == 0 ? 0 : Math.min((now - lastNanos) / 1e9, 0.05);
             lastNanos = now;
             double want = busy.get() ? 0 : (right ? MOVE_SPEED : 0) - (left ? MOVE_SPEED : 0);
-            velocity += (want - velocity) * Math.min(1, dt * 12);      // 부드럽게 가속/감속
+            velocity += (want - velocity) * Math.min(1, dt * 12);
             if (Math.abs(velocity) < 0.5 && want == 0) velocity = 0;
             if (velocity != 0 && !busy.get()) {
                 double x = clawX.get() + velocity * dt;
                 if (x < 34 || x > GW - 34) velocity = 0;
                 clawX.set(Math.max(34, Math.min(GW - 34, x)));
-                sway.set(-velocity / MOVE_SPEED * 3);                // 움직이면 살짝 기울어진다
+                sway.set(-velocity / MOVE_SPEED * 3);
             } else if (!busy.get()) {
                 sway.set(sway.get() * 0.85);
             }
@@ -159,7 +148,6 @@ public class ClawMachine extends StackPane {
         frameShade.setOffsetY(-4);
         frame.setEffect(frameShade);
 
-        // 분홍 틀 위 하얀 물방울 무늬
         Group dots = new Group();
         for (double y = 18; y < FH; y += 34) {
             for (double x = 18 + ((int) (y / 34) % 2) * 17; x < FW; x += 34) {
@@ -190,22 +178,18 @@ public class ClawMachine extends StackPane {
         });
     }
 
-    // ===================== 공개 API =====================
-
     public ReadOnlyBooleanProperty busyProperty() { return busy; }
 
     public boolean isBusy() { return busy.get(); }
 
     public void setStatusListener(Consumer<String> l) { statusListener = l; }
 
-    /** 획득 연출(팝업)이 끝났을 때 */
     public void setRevealedListener(Consumer<ClawResult> l) { revealedListener = l; }
 
     public void setMoveLeft(boolean on) { left = on; }
 
     public void setMoveRight(boolean on) { right = on; }
 
-    /** 서버가 보낸 기계 전체 상태로 다시 그린다 */
     public void setToys(List<MachineToy> toys) {
         pile.clear();
         pileLayer.getChildren().clear();
@@ -219,10 +203,6 @@ public class ClawMachine extends StackPane {
         });
     }
 
-    /**
-     * 누군가 왁뿌볼을 뽑아서 기계가 바뀌었다.
-     * mine이면 내 집게 연출이 왁뿌볼을 치우므로 빠진 왁뿌볼은 건드리지 않고, 새 왁뿌볼은 연출이 끝난 뒤 넣는다.
-     */
     public void applyUpdate(int removedUid, MachineToy added, boolean mine) {
         if (mine && busy.get()) {
             deferredAdds.add(added);
@@ -230,7 +210,7 @@ public class ClawMachine extends StackPane {
         }
         PileToy gone = pile.remove(removedUid);
         if (gone != null && pileLayer.getChildren().contains(gone.view)) {
-            // 다른 사람이 가져간 왁뿌볼: 위로 떠오르며 사라진다
+
             Timeline up = new Timeline(new KeyFrame(Anim.ms(600),
                     new KeyValue(gone.view.translateYProperty(), -70, Anim.EASE_IN),
                     new KeyValue(gone.view.opacityProperty(), 0, Anim.EASE_IN)));
@@ -240,7 +220,6 @@ public class ClawMachine extends StackPane {
         addToy(added, mine ? 300 : 700);
     }
 
-    /** 집게를 지금 위치에 내린다. request는 서버에 보낼 집게 위치(0~1000)를 받는다. 진행 중이면 false. */
     public boolean drop(IntConsumer request) {
         if (busy.get()) return false;
         busy.set(true);
@@ -263,7 +242,7 @@ public class ClawMachine extends StackPane {
                 new ParallelTransition(Anim.to(arm, ARM_OPEN, 220, Anim.EASE_OUT), Anim.to(sway, 0.0, 220, Anim.EASE_OUT)),
                 new ParallelTransition(
                         Anim.to(cableLen, grabLen, 1100, Anim.EASE_IN_OUT),
-                        Anim.to(clawX, targetX, 1100, Anim.EASE_IN_OUT)),   // 집게가 왁뿌볼 쪽으로 살짝 미끄러진다
+                        Anim.to(clawX, targetX, 1100, Anim.EASE_IN_OUT)),
                 Anim.to(arm, ARM_CLOSED, 280, Anim.EASE_IN_OUT),
                 new PauseTransition(Anim.ms(140)));
         seq.setOnFinished(e -> whenResult(this::afterGrab));
@@ -271,7 +250,6 @@ public class ClawMachine extends StackPane {
         return true;
     }
 
-    /** 서버 결과 도착 (null이면 응답 없음) */
     public void deliverResult(ClawResult result) {
         if (!busy.get() || pendingResult != null) return;
         if (timeout != null) timeout.stop();
@@ -283,8 +261,7 @@ public class ClawMachine extends StackPane {
         }
     }
 
-    // ===================== 진행 단계 =====================
-
+    // 응답이 늦으면 다음 연출을 저장해 두고, 결과가 도착한 뒤 이어서 실행한다.
     private void whenResult(Runnable next) {
         if (pendingResult != null) next.run();
         else {
@@ -295,9 +272,9 @@ public class ClawMachine extends StackPane {
 
     private void afterGrab() {
         ClawResult r = pendingResult;
-        if (target != null) SoundFx.crunch();      // 집게가 왁뿌를 꽉 집으며 '아그작'
+        if (target != null) SoundFx.crunch();
         if (r.win()) {
-            // 서버가 고른 왁뿌볼이 내가 노린 왁뿌볼과 다르면 (그 사이 다른 사람이 가져가는 등) 서버 결과를 따른다
+
             PileToy serverToy = pile.get(r.uid());
             if (target == null || target.data.uid() != r.uid()) {
                 if (serverToy != null) pileLayer.getChildren().remove(serverToy.view);
@@ -316,7 +293,6 @@ public class ClawMachine extends StackPane {
         }
     }
 
-    /** 진열된 왁뿌볼을 집게에 매단다 */
     private void attachTarget(int kind) {
         pileLayer.getChildren().remove(target.view);
         if (kind != target.data.kind()) target.view.setImage(ToyArt.image(kind, target.size));
@@ -371,7 +347,7 @@ public class ClawMachine extends StackPane {
         beforeReveal.setOnFinished(e -> {
             ToyCatalog.Toy toy = ToyCatalog.get(result.kind());
             statusListener.accept(toy.name() + (result.isNew() ? " — 새 왁뿌!" : " — 하나 더 모았어요"));
-            // 연출이 끝난 뒤에야 다음 판을 할 수 있다 (도감도 그때 채워진다)
+
             SoundFx.crack();
             reveal.show(result, () -> {
                 revealedListener.accept(result);
@@ -405,7 +381,6 @@ public class ClawMachine extends StackPane {
         rise.play();
     }
 
-    /** 집게에서 미끄러진 왁뿌볼이 제자리로 떨어진다 */
     private void slipBack() {
         double startY = cableLen.get() + HOLD_Y;
         head.getChildren().remove(held);
@@ -439,9 +414,6 @@ public class ClawMachine extends StackPane {
         seq.play();
     }
 
-    // ===================== 진열장 =====================
-
-    /** 집게 아래에서 닿을 왁뿌볼: 범위 안에서 가장 앞쪽 (서버와 같은 규칙) */
     private PileToy pickTarget(double clawPx) {
         double clawUnits = clawPx / GW * 1000;
         PileToy best = null;
@@ -452,7 +424,6 @@ public class ClawMachine extends StackPane {
         return best;
     }
 
-    /** 지금 집게 아래 왁뿌볼을 살짝 밝혀서 조준을 돕는다 */
     private PileToy lastHighlight;
 
     private void highlightTarget() {
@@ -486,7 +457,6 @@ public class ClawMachine extends StackPane {
         in.play();
     }
 
-    /** 뒤쪽 왁뿌볼이 먼저 그려지도록 깊이 순서를 지켜 넣는다 */
     private void insertByDepth(PileToy d) {
         pileLayer.getChildren().remove(d.view);
         int index = 0;
@@ -497,8 +467,6 @@ public class ClawMachine extends StackPane {
         }
         pileLayer.getChildren().add(Math.min(index, pileLayer.getChildren().size()), d.view);
     }
-
-    // ===================== 그림 =====================
 
     private void buildGlass() {
         glass.setPrefSize(GW, GH);
@@ -520,7 +488,6 @@ public class ClawMachine extends StackPane {
         chuteBack.setFill(new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
                 new Stop(0, Color.web("#c8f5e6", 0.6)), new Stop(1, Color.web("#8fe3cb", 0.8))));
 
-        // 조준선: 집게 바로 아래로 희미한 점선
         aimLine.startXProperty().bind(clawX);
         aimLine.endXProperty().bind(clawX);
         aimLine.startYProperty().bind(cableLen.add(92));

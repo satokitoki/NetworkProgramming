@@ -38,11 +38,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
 
-/**
- * 왁스 깨기 타자 퀴즈 (한컴타자연습 '산성비' 방식).
- * 서버가 보낸 단어가 하늘에서 떨어진다. 땅에 닿기 전에 정확히 입력하면 뽑고 1점.
- * 같은 단어는 먼저 친 사람만 점수를 얻는다 (서버 판정).
- */
 public class TypingView extends GameView {
     private static final double FW = 1080, FH = 560, GROUND = FH - 92;
     private static final int TOY_KINDS = common.ToyCatalog.size();
@@ -53,7 +48,6 @@ public class TypingView extends GameView {
     private final Map<Integer, Drop> drops = new HashMap<>();
     private double lifeSeconds = 8;
 
-    /** 떨어지는 단어 하나: 말랑한 왁뿌 말랑이 위에 단어가 적혀 있다 */
     private static final class Drop {
         final int id;
         final String word;
@@ -73,7 +67,7 @@ public class TypingView extends GameView {
             rest.setText(word);
             TextFlow flow = new TextFlow(typed, rest);
 
-            Text measure = new Text(word);          // 단어 크기를 재서 말랑이 크기를 정한다
+            Text measure = new Text(word);
             measure.setFont(Theme.display(24));
             double textW = measure.getLayoutBounds().getWidth();
             double textH = measure.getLayoutBounds().getHeight();
@@ -89,9 +83,9 @@ public class TypingView extends GameView {
             ((Ellipse) face.getChildren().get(3)).setFill(Color.web("#ff7fa8", 0.45));
             flow.setMaxWidth(textW + 4);
             flow.setPrefWidth(textW + 4);
-            HBox content = new HBox(8, face, flow);       // 왼쪽에 말랑이 얼굴, 오른쪽에 단어
+            HBox content = new HBox(8, face, flow);
             content.setAlignment(Pos.CENTER);
-            flow.setTranslateY(6);   // 동글 글꼴의 윗여백만큼 글자를 살짝 내린다
+            flow.setTranslateY(6);
 
             chip = new StackPane(blob, content);
             chip.setPrefSize(w, h);
@@ -99,7 +93,6 @@ public class TypingView extends GameView {
             chip.getStyleClass().add("word-chip");
         }
 
-        /** 말랑이 모양: 위는 둥글고 아래는 살짝 퍼진 모찌 모양 + 왁스 광택 */
         private static Path mochi(double w, double h, Color c) {
             Path p = new Path(
                     new MoveTo(w * 0.2, h * 0.04),
@@ -115,7 +108,6 @@ public class TypingView extends GameView {
             return p;
         }
 
-        /** 입력 중인 글자와 앞부분이 같으면 그만큼 색을 바꾸고 말랑이를 반짝이게 한다 */
         void highlight(String text) {
             int n = !text.isEmpty() && word.startsWith(text) ? text.length() : 0;
             typed.setText(word.substring(0, n));
@@ -156,8 +148,6 @@ public class TypingView extends GameView {
                 () -> session.startTypingGame(room));
     }
 
-    // ===================== 서버 메시지 =====================
-
     @Override
     public void handle(Message m) {
         switch (m.getType()) {
@@ -193,8 +183,6 @@ public class TypingView extends GameView {
         }
     }
 
-    // ===================== 단어 연출 =====================
-
     private void stopDrops() {
         drops.values().forEach(d -> {
             if (d.fall != null) d.fall.stop();
@@ -203,6 +191,7 @@ public class TypingView extends GameView {
     }
 
     @Override
+    // 연결 종료 때 입력과 단어의 낙하 및 반복 연출도 함께 정리한다.
     public void dispose() {
         super.dispose();
         input.setDisable(true);
@@ -217,7 +206,7 @@ public class TypingView extends GameView {
         d.highlight(input.getText().trim());
         wordLayer.getChildren().add(d.chip);
         double w = d.chip.getPrefWidth();
-        double x = 40 + new Random(id * 7919L).nextDouble() * (FW - 80 - w);     // 번호로 위치를 정해서 모두의 화면이 비슷하다
+        double x = 40 + new Random(id * 7919L).nextDouble() * (FW - 80 - w);
         d.chip.setLayoutX(x);
         d.chip.setLayoutY(-50);
         d.chip.setOpacity(0);
@@ -225,7 +214,7 @@ public class TypingView extends GameView {
                 new KeyFrame(Anim.ms(260), new KeyValue(d.chip.opacityProperty(), 1)),
                 new KeyFrame(Anim.ms(lifeSeconds * 1000), new KeyValue(d.chip.layoutYProperty(), GROUND - 34, javafx.animation.Interpolator.LINEAR)));
         d.fall.play();
-        // 떨어지는 동안 말랑말랑 흔들린다
+
         d.jiggle = new Timeline(
                 new KeyFrame(Anim.ms(0), new KeyValue(d.chip.scaleXProperty(), 1), new KeyValue(d.chip.scaleYProperty(), 1)),
                 new KeyFrame(Anim.ms(520), new KeyValue(d.chip.scaleXProperty(), 1.06, javafx.animation.Interpolator.EASE_BOTH),
@@ -235,7 +224,6 @@ public class TypingView extends GameView {
         d.jiggle.play();
     }
 
-    /** 누군가 깼다: 왁스가 파삭 깨지며 조각이 튄다 */
     private void pluck(int id, String who) {
         Drop d = drops.remove(id);
         if (d == null) return;
@@ -265,7 +253,6 @@ public class TypingView extends GameView {
         if (who.equals(session.nickname())) flashInput("typing-input-good");
     }
 
-    /** 아무도 못 깼다: 바닥에 닿아 말랑하게 찌그러진다 */
     private void wilt(int id) {
         Drop d = drops.remove(id);
         if (d != null) wiltNode(d);
@@ -300,8 +287,6 @@ public class TypingView extends GameView {
         input.getStyleClass().add(style);
         new Timeline(new KeyFrame(Anim.ms(450), e -> input.getStyleClass().remove(style))).play();
     }
-
-    // ===================== 배경: 파스텔 하늘과 사탕 언덕 =====================
 
     private void buildField() {
         field.setPrefSize(FW, FH);
@@ -358,7 +343,7 @@ public class TypingView extends GameView {
             blade.setStrokeLineCap(StrokeLineCap.ROUND);
             grass.getChildren().add(blade);
         }
-        // 바닥에 흩어진 작은 왁뿌볼들
+
         Group toys = new Group();
         for (int i = 0; i < 7; i++) {
             javafx.scene.image.ImageView t = ToyArt.view(i % TOY_KINDS, 30 + r.nextInt(14));

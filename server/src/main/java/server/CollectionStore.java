@@ -9,20 +9,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-/**
- * 사용자별 왁뿌볼 도감을 파일에 저장한다. 서버를 껐다 켜도 도감이 남는다.
- * 파일 형식 (한 줄에 한 명):  닉네임=뽑기횟수:성공횟수:종류x개수,...
- * 예)  민주=5:3:0x2,4x1   (딸기 왁뿌볼 2개, 솜사탕 구름 1개)
- * 여러 스레드가 동시에 부르므로 모든 메서드를 synchronized로 한다.
- */
 public class CollectionStore {
-    /** 한 사람의 기록 */
+
     public static class Record {
         int plays;
         int wins;
-        final TreeMap<Integer, Integer> toys = new TreeMap<>();   // 종류 → 개수
+        final TreeMap<Integer, Integer> toys = new TreeMap<>();
 
-        /** 프로토콜로 보낼 문자열. 예) 5:3:0x2,4x1 */
         public String encode() {
             List<String> items = new ArrayList<>();
             toys.forEach((kind, count) -> items.add(kind + "x" + count));
@@ -53,7 +46,6 @@ public class CollectionStore {
         load();
     }
 
-    /** 뽑기 결과를 기록한다. toyId가 -1이면 실패. 처음 얻은 왁뿌볼이면 true. */
     public synchronized boolean recordPlay(String nickname, int toyId) {
         Record r = records.computeIfAbsent(nickname, k -> new Record());
         r.plays++;
@@ -72,7 +64,6 @@ public class CollectionStore {
         return r != null && r.toys.containsKey(toyId);
     }
 
-    /** 프로토콜로 보낼 도감 문자열 */
     public synchronized String encode(String nickname) {
         Record r = records.get(nickname);
         return r == null ? "0:0:" : r.encode();

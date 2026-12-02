@@ -1,6 +1,7 @@
-# 🍬 왁뿌셔뿌셔
+# 왁뿌톡 (WakppuTalk)
 
-**Java 소켓으로 만든 왁뿌(왁스 뿌시기) 테마 채팅 + 미니게임 앱**
+**Java 소켓으로 만든 왁뿌(왁스 뿌시기) 테마 채팅 앱**
+방 친구들과 실시간으로 대화하고, 왁뿌를 뽑아 이모티콘으로 보내고, 같이 미니게임을 즐깁니다.
 한성대학교 네트워크프로그래밍 텀프로젝트 · 팀 ChatChat
 
 | 이름 | 역할 |
@@ -38,6 +39,12 @@ IDE에서 실행하려면:
 - **IntelliJ**: 저장소 폴더를 열면 Gradle 프로젝트로 인식합니다. 오른쪽 Gradle 탭에서 `server > application > run`, `client > application > run`을 실행합니다.
 - **Eclipse**: `File → Import → Gradle → Existing Gradle Project`로 저장소 폴더를 고른 뒤, `Gradle Tasks` 창에서 같은 작업을 실행합니다.
 
+## 입력 규칙
+
+- 닉네임은 한글, 영문, 숫자, 밑줄로 1~12자, 방 이름은 같은 문자로 1~20자 입력합니다.
+- 새 방은 서버에서 내 참여를 확인한 뒤 참여 중인 방 목록에 표시됩니다.
+- 채팅은 최대 200자이며 입력창에 현재 글자 수가 표시됩니다. 서버에서도 길이를 검사합니다.
+
 ## 친구와 원격으로 하기
 
 `localhost`는 "지금 이 컴퓨터"라는 뜻이라, 다른 컴퓨터의 친구는 **서버를 켠 컴퓨터의 주소**를 넣어야 합니다.
@@ -56,7 +63,7 @@ IDE에서 실행하려면:
 
 ### 왁뿌 뽑기
 
-- ←/→ 키(또는 ◀ ▶ 버튼)로 집게를 움직이고, 스페이스(또는 '여기서 뽑기!')로 내립니다.
+- ←/→ 키(또는 화면의 좌우 버튼)로 집게를 움직이고, 스페이스(또는 '여기서 뽑기!')로 내립니다.
 - 기계 안에는 왁뿌 6종이 2~3개씩 들어 있습니다. 집게는 가장 앞에 있는 왁뿌볼부터 닿습니다.
 - 왁뿌볼 중앙에 맞출수록 잘 잡힙니다(정중앙 85%). 레어와 전설은 더 잘 미끄러집니다.
 - 누가 뽑으면 같은 방 모두의 화면에서 그 왁뿌볼이 사라지고, 모자란 종류로 새로 채워집니다.
@@ -82,7 +89,7 @@ IDE에서 실행하려면:
 ## 구조
 
 ```
-common/   서버와 클라이언트가 같이 쓰는 코드: Message, Protocol, ToyCatalog, ArrowPhysics
+common/   서버와 클라이언트가 같이 쓰는 코드: Message, Protocol, InputRules, ToyCatalog, ArrowPhysics
 server/   서버: ChatServer, ClientHandler, Room, RoomManager, ClawMachine,
           CollectionStore, ArrowGame, TypingGame, Scoreboard
           + testclient: 콘솔 클라이언트(ConsoleClient), 자동 점검(SmokeTest)
@@ -119,6 +126,8 @@ docs/     통신 규약(PROTOCOL.md)
 
 ```
 gradlew :server:smokeTest   실제 소켓으로 로그인·채팅·뽑기·화살 게임 흐름을 자동 점검 (19개 항목)
+gradlew :server:hardeningTest 입력 경계값·방 입퇴장 경합·느린 수신자와 전송 실패 점검
+gradlew :client:inputTest    JavaFX 입력 제한과 서버 확인 후 방 입장 처리 점검
 gradlew :server:console     화면 없이 서버에 접속하는 콘솔 클라이언트
 ```
 

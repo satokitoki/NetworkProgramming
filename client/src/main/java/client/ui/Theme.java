@@ -5,19 +5,13 @@ import javafx.scene.text.Font;
 
 import java.util.List;
 
-/** 색과 글꼴을 한곳에서 관리한다. 세부 스타일은 resources/client/app.css 에 있다. */
 public final class Theme {
     private Theme() {}
 
-    /**
-     * 앱 전체 글꼴: 동글 (Dongle, SIL OFL 무료 글꼴, resources/client/fonts).
-     * 동글은 같은 크기에서도 글자가 작아 보여서, CSS와 코드의 글자 크기에 SCALE을 곱해 키운다.
-     */
     public static final String FAMILY = "Dongle";
     public static final double SCALE = 1.6;
     private static final List<String> FONT_FILES = List.of("Dongle-Regular", "Dongle-Bold");
 
-    /** 앱 시작 때 한 번: 함께 넣어 둔 글꼴을 등록한다. */
     public static void loadFonts() {
         for (String f : FONT_FILES) {
             try (java.io.InputStream in = Theme.class.getResourceAsStream("/client/fonts/" + f + ".ttf")) {
@@ -26,19 +20,16 @@ public final class Theme {
         }
     }
 
-    /** 본문 글꼴 이름 (등록에 실패하면 설치된 한글 글꼴) */
     public static String fontFamily() {
         List<String> installed = Font.getFamilies();
         return List.of(FAMILY, "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR")
                 .stream().filter(installed::contains).findFirst().orElse(Font.getDefault().getFamily());
     }
 
-    /** 제목, 큰 버튼, 숫자에 쓰는 굵은 글꼴. size는 기준 크기이고 글꼴에 맞게 키운다. */
     public static Font display(double size) {
         return Font.font(fontFamily(), javafx.scene.text.FontWeight.BOLD, size * SCALE);
     }
 
-    /** app.css 에 글꼴 이름을 넣고 글자 크기를 글꼴에 맞게 키운 스타일시트 주소 */
     public static String stylesheet() {
         try (java.io.InputStream in = Theme.class.getResourceAsStream("/client/app.css")) {
             String css = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)
@@ -58,7 +49,6 @@ public final class Theme {
         }
     }
 
-    /** 제목용 사탕 글씨: 글자마다 다른 파스텔색 + 진한 보라 테두리 */
     private static final Color[] CANDY = {Color.web("#c6ee5c"), Color.web("#c48cff"), Color.web("#ff7ac4"),
             Color.web("#5fdcc6"), Color.web("#ffd24a"), Color.web("#ff9a6b"), Color.web("#8ec5ff")};
     public static final Color OUTLINE = Color.web("#3d2f8f");
@@ -86,9 +76,8 @@ public final class Theme {
         return box;
     }
 
-    /** 몽글몽글한 구름 말풍선 배지 (가장자리가 물결 모양) + 작은 꽃 장식 */
     public static javafx.scene.layout.StackPane cloudBadge(javafx.scene.Node content, double w, double h) {
-        // 사각형 둘레를 따라 바깥으로 볼록한 반원을 이어 붙여 구름 모양을 만든다
+
         double r = h * 0.2;
         double[][] corners = {{r, r}, {w - r, r}, {w - r, h - r}, {r, h - r}, {r, r}};
         javafx.scene.shape.Path cloud = new javafx.scene.shape.Path(new javafx.scene.shape.MoveTo(r, r));
@@ -139,7 +128,6 @@ public final class Theme {
         return g;
     }
 
-    /** 닉네임마다 정해진 프로필 색 */
     public static Color avatarColor(String name) {
         Color[] palette = {Color.web("#ff8fb8"), Color.web("#7fbfff"), Color.web("#f5b443"), Color.web("#4fcda4"),
                 Color.web("#a98bff"), Color.web("#ff9a74"), Color.web("#4cc7c9")};

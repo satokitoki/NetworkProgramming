@@ -2,7 +2,6 @@ plugins {
     id 'application'
 }
 
-// 실행 중인 운영체제에 맞는 JavaFX 라이브러리를 고른다.
 def osName = System.getProperty('os.name').toLowerCase()
 def arch = System.getProperty('os.arch')
 def fxPlatform = osName.contains('win') ? 'win'
@@ -16,10 +15,6 @@ dependencies {
     }
 }
 
-// ===== 글꼴 자동 다운로드 =====
-// 글꼴 같은 리소스 파일은 저작권 문제로 저장소에 올리지 않는다.
-// 대신 빌드할 때 Google Fonts 공식 저장소에서 동글(Dongle, SIL OFL) 글꼴을 내려받아 프로그램에 넣는다.
-// 받지 못해도 빌드는 계속되고, 앱은 설치된 한글 글꼴(맑은 고딕 등)로 대신 보여준다.
 def fontDir = layout.buildDirectory.dir('generated/fonts')
 def fontFiles = [
         'Dongle-Regular.ttf': 'https://raw.githubusercontent.com/google/fonts/main/ofl/dongle/Dongle-Regular.ttf',
@@ -52,6 +47,13 @@ sourceSets.main.resources.srcDir(fontDir)
 tasks.named('processResources') { dependsOn downloadFonts }
 
 application {
-    // Launcher는 Application을 상속하지 않는 시작 클래스다 (클래스패스 실행 시 필요).
+
     mainClass = 'client.Launcher'
+}
+
+tasks.register('inputTest', JavaExec) {
+    group = 'verification'
+    description = 'JavaFX 입력 검증과 서버 확인 후 방 입장 처리 점검'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'client.InputTest'
 }
