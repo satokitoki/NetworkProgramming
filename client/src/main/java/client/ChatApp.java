@@ -65,7 +65,7 @@ public class ChatApp extends Application {
         hideCaretWhileComposing(scene);
         addInputSounds(scene);
         stage.setScene(scene);
-        stage.setTitle("왁뿌셔뿌셔");
+        stage.setTitle("왁뿌톡 (WakppuTalk)");
         // 작업 표시줄/창 아이콘: 기본 자바(Duke) 아이콘 대신 무지개 왁뿌볼
         for (int size : new int[]{16, 32, 48, 64, 128, 256}) {
             stage.getIcons().add(client.ui.ToyArt.image(5, size / 2.0));
@@ -140,7 +140,7 @@ public class ChatApp extends Application {
         });
         clawView = null;
         swap(mainView);
-        stage.setTitle("왁뿌셔뿌셔 — " + session.nickname());
+        stage.setTitle("왁뿌톡 — " + session.nickname());
 
         // 다른 사람이 만든 방이 목록에 보이도록 주기적으로 새로 받는다
         if (roomPoll != null) roomPoll.stop();
