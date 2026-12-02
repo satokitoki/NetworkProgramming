@@ -4,6 +4,7 @@ import client.Session;
 import client.Session.ChatItem;
 import client.Session.RoomState;
 import common.ToyCatalog;
+import common.InputRules;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
@@ -20,6 +21,7 @@ import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
@@ -127,8 +129,8 @@ public class MainView extends BorderPane {
         add.getStyleClass().add("icon-button");
         Runnable create = () -> {
             String text = newRoom.getText().trim();
-            if (text.isEmpty() || text.contains("|") || text.contains(",")) return;
             session.joinRoom(text);
+            if (!InputRules.isValidRoomName(text)) return;
             newRoom.clear();
             session.requestRoomList();
         };
@@ -212,12 +214,18 @@ public class MainView extends BorderPane {
         emoji.getStyleClass().add("icon-button");
         emoji.setOnAction(e -> showEmojiPicker(emoji));
         input.setPromptText("메시지를 입력하세요");
+        input.setTextFormatter(new TextFormatter<String>(change ->
+                InputRules.chatLength(change.getControlNewText()) <= InputRules.MAX_CHAT_LENGTH ? change : null));
+        Label characterCount = new Label("0 / " + InputRules.MAX_CHAT_LENGTH);
+        characterCount.getStyleClass().add("muted");
+        input.textProperty().addListener((o, before, after) ->
+                characterCount.setText(InputRules.chatLength(after) + " / " + InputRules.MAX_CHAT_LENGTH));
         input.setOnAction(e -> send());
         HBox.setHgrow(input, Priority.ALWAYS);
         Button sendButton = new Button("보내기");
         sendButton.getStyleClass().add("primary-button");
         sendButton.setOnAction(e -> send());
-        HBox inputBar = new HBox(10, emoji, input, sendButton);
+        HBox inputBar = new HBox(10, emoji, input, characterCount, sendButton);
         inputBar.setAlignment(Pos.CENTER);
         inputBar.getStyleClass().add("input-bar");
 

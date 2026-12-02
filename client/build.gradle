@@ -55,3 +55,10 @@ application {
     // Launcher는 Application을 상속하지 않는 시작 클래스다 (클래스패스 실행 시 필요).
     mainClass = 'client.Launcher'
 }
+
+tasks.register('inputTest', JavaExec) {
+    group = 'verification'
+    description = 'JavaFX 입력 검증과 서버 확인 후 방 입장 처리 점검'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'client.InputTest'
+}

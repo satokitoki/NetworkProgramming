@@ -4,6 +4,7 @@ import client.net.Connection;
 import common.Message;
 import common.Protocol;
 import common.ToyCatalog;
+import common.InputRules;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -14,6 +15,7 @@ import javafx.collections.ObservableSet;
 
 import java.time.LocalTime;
 import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -70,13 +72,18 @@ public class Session {
     public final IntegerProperty wins = new SimpleIntegerProperty();
 
     private final Map<String, RoomState> roomsByName = new HashMap<>();
+    private final Map<String, List<Message>> pendingRooms = new HashMap<>();
+    private String pendingSelection;
     private Consumer<ClawResult> clawListener = r -> {};
     private MachineListener machineListener;
     private Consumer<Message> gameListener = m -> {};
     private Consumer<String> noticeListener = s -> {};
     private Consumer<String> loginListener = s -> {};
 
-    public Session(Connection connection) { this.connection = connection; }
+    public Session(Connection connection) {
+        this.connection = connection;
+        currentRoom.addListener((o, before, after) -> pendingSelection = null);
+    }
 
     public String nickname() { return nickname; }
 
@@ -91,23 +98,40 @@ public class Session {
 
     // ===================== 보내기 =====================
 
-    public void login(String name) { send(Protocol.LOGIN, "", name, ""); }
+    public void login(String name) {
+        name = name.trim();
+        if (!InputRules.isValidNickname(name)) {
+            loginListener.accept(InputRules.NICKNAME_ERROR);
+            return;
+        }
+        send(Protocol.LOGIN, "", name, "");
+    }
 
     public void requestRoomList() { send(Protocol.ROOM_LIST, "", "", ""); }
 
     public void joinRoom(String name) {
         name = name.trim();
-        if (name.isEmpty()) return;
-        if (!roomsByName.containsKey(name)) {
-            RoomState room = new RoomState(name);
-            roomsByName.put(name, room);
-            joinedRooms.add(room);
+        if (!InputRules.isValidRoomName(name)) {
+            noticeListener.accept(InputRules.ROOM_NAME_ERROR);
+            return;
+        }
+        if (roomsByName.containsKey(name)) {
+            pendingSelection = null;
+            currentRoom.set(name);
+            return;
+        }
+        pendingSelection = name;
+        if (!pendingRooms.containsKey(name)) {
+            pendingRooms.put(name, new ArrayList<>());
             send(Protocol.ROOM_JOIN, name, "", "");
         }
-        currentRoom.set(name);
     }
 
     public void leaveRoom(String name) {
+        if (pendingRooms.remove(name) != null) {
+            if (name.equals(pendingSelection)) pendingSelection = null;
+            send(Protocol.ROOM_EXIT, name, "", "");
+        }
         RoomState room = roomsByName.remove(name);
         if (room == null) return;
         int index = joinedRooms.indexOf(room);
@@ -120,6 +144,10 @@ public class Session {
     }
 
     public void sendChat(String text) {
+        if (InputRules.chatLength(text) > InputRules.MAX_CHAT_LENGTH) {
+            noticeListener.accept(InputRules.CHAT_ERROR);
+            return;
+        }
         if (!text.isBlank() && hasRoom()) send(Protocol.CHAT, currentRoom.get(), "", text);
     }
 
@@ -178,6 +206,11 @@ public class Session {
 
     /** 서버 메시지 처리. 항상 JavaFX 화면 스레드에서 불린다. */
     public void handle(Message m) {
+        List<Message> pending = pendingRooms.get(m.getRoom());
+        if (pending != null && !m.getType().equals(Protocol.USER_LIST) && !m.getType().equals(Protocol.ERROR)) {
+            pending.add(m);
+            return;
+        }
         switch (m.getType()) {
             case Protocol.LOGIN_OK -> {
                 nickname = m.getSender();
@@ -185,7 +218,7 @@ public class Session {
             }
             case Protocol.LOGIN_FAIL -> loginListener.accept(m.getPayload());
             case Protocol.ROOM_LIST -> serverRooms.setAll(split(m.getPayload()));
-            case Protocol.USER_LIST -> withRoom(m, r -> r.users.setAll(split(m.getPayload())));
+            case Protocol.USER_LIST -> acceptRoom(m);
             case Protocol.CHAT -> add(m, Kind.CHAT, m.getPayload(), -1);
             case Protocol.SYSTEM -> add(m, Kind.SYSTEM, m.getPayload(), -1);
             case Protocol.FORTUNE -> add(m, Kind.FORTUNE, m.getPayload(), -1);
@@ -210,10 +243,41 @@ public class Session {
                 }
             }
             case Protocol.COLLECTION -> applyCollection(m.getPayload());
-            case Protocol.ERROR -> noticeListener.accept(m.getPayload());
+            case Protocol.ERROR -> {
+                if (m.getRoom().isBlank()) {
+                    // 방 이름을 생략한 기존 오류 응답에도 입장 요청을 재시도할 수 있게 한다.
+                    pendingRooms.clear();
+                    pendingSelection = null;
+                } else if (pendingRooms.remove(m.getRoom()) != null && m.getRoom().equals(pendingSelection)) {
+                    pendingSelection = null;
+                }
+                noticeListener.accept(m.getPayload());
+            }
             default -> {
                 if (m.getType().startsWith("ARROW_") || m.getType().startsWith("TYPING_")) gameListener.accept(m);
             }
+        }
+    }
+
+    private void acceptRoom(Message m) {
+        List<String> users = split(m.getPayload());
+        if (pendingRooms.containsKey(m.getRoom())) {
+            if (!users.contains(nickname)) return;
+            List<Message> buffered = pendingRooms.remove(m.getRoom());
+            RoomState room = new RoomState(m.getRoom());
+            room.users.setAll(users);
+            roomsByName.put(room.name, room);
+            // 목록 선택 리스너가 바뀌기 전에 사용자가 요청한 방을 기억한다.
+            String requested = pendingSelection;
+            joinedRooms.add(room);
+            pendingSelection = requested;
+            if (room.name.equals(requested)) {
+                currentRoom.set(room.name);
+                pendingSelection = null;
+            }
+            buffered.forEach(this::handle);
+        } else {
+            withRoom(m, room -> room.users.setAll(users));
         }
     }
 

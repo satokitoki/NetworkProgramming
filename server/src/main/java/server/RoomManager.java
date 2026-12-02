@@ -9,14 +9,14 @@ public class RoomManager {
     private final Map<String, Room> rooms = new ConcurrentHashMap<>();
 
     /** 방에 들어간다. 방이 없으면 새로 만든다. */
-    public Room join(String roomName, ClientHandler handler) {
+    public synchronized Room join(String roomName, ClientHandler handler) {
         Room room = rooms.computeIfAbsent(roomName, Room::new);
         room.add(handler);
         return room;
     }
 
     /** 방에서 나간다. 방이 비면 지운다. 나간 방을 돌려준다(없으면 null). */
-    public Room leave(String roomName, ClientHandler handler) {
+    public synchronized Room leave(String roomName, ClientHandler handler) {
         Room room = rooms.get(roomName);
         if (room == null) return null;
         room.remove(handler);

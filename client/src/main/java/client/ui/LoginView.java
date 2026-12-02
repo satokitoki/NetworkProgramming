@@ -1,6 +1,7 @@
 package client.ui;
 
 import common.Protocol;
+import common.InputRules;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -62,8 +63,7 @@ public class LoginView extends StackPane {
 
     private void submit(ConnectHandler handler) {
         String name = nickname.getText().trim();
-        if (name.isEmpty()) { showError("닉네임을 입력해 주세요."); return; }
-        if (name.contains("|") || name.contains(",")) { showError("닉네임에 | 와 , 는 쓸 수 없어요."); return; }
+        if (!InputRules.isValidNickname(name)) { showError(InputRules.NICKNAME_ERROR); return; }
         int p;
         try { p = Integer.parseInt(port.getText().trim()); } catch (NumberFormatException e) { showError("포트는 숫자로 입력해 주세요."); return; }
         setBusy(true);

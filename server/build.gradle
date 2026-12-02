@@ -34,3 +34,10 @@ tasks.register('smokeTest', JavaExec) {
     classpath = sourceSets.main.runtimeClasspath
     mainClass = 'testclient.SmokeTest'
 }
+
+tasks.register('hardeningTest', JavaExec) {
+    group = 'verification'
+    description = '입력 경계값, 방 입퇴장 경합, 느린 수신자와 전송 실패 점검'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'testclient.HardeningTest'
+}
