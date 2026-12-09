@@ -6,8 +6,8 @@
 
 | 이름 | 역할 |
 |---|---|
-| 김민주 | 백엔드 (Java TCP 서버, 게임 판정, 도감 저장) |
-| 차연홍 | 프론트엔드 (JavaFX 클라이언트, 화면·애니메이션) |
+| 김민주 | 서버 (Java TCP 통신, 게임 판정, 도감 저장) |
+| 차연홍 | 클라이언트 (JavaFX 화면, 입력·수신 처리, 애니메이션) |
 
 ## 무엇을 할 수 있나요
 
@@ -21,7 +21,7 @@
 
 ## 빠른 시작
 
-**필요한 것**: JDK 17 이상(17, 21, 25 모두 됨), 인터넷 연결(처음 실행할 때 Gradle·JavaFX·글꼴을 자동으로 받음)
+**필요한 것**: JDK 17 이상(17, 21, 25 모두 됨), 인터넷 연결(처음 실행할 때 Gradle·JavaFX를 자동으로 받음, 글꼴은 프로젝트에 포함)
 
 1. 저장소를 받습니다. (GitHub Desktop의 Clone 또는 `git clone`)
 2. 저장소 폴더에서 터미널을 열고 **서버**를 켭니다. 이 창은 닫지 마세요.
@@ -34,6 +34,7 @@
    gradlew.bat :client:run
    ```
 4. 닉네임을 넣고 접속합니다. 서버가 같은 컴퓨터에 있으면 서버 주소는 `localhost` 그대로 둡니다.
+5. 메인 목록에서 방을 더블클릭하면 방별 대화창이 열립니다. 뽑기·미니게임·도감·소리 설정도 별도 창으로 열립니다. 대화창을 닫아도 방 참여는 유지되며, 방에서 나가려면 대화창의 나가기를 누릅니다.
 
 IDE에서 실행하려면:
 - **IntelliJ**: 저장소 폴더를 열면 Gradle 프로젝트로 인식합니다. 오른쪽 Gradle 탭에서 `server > application > run`, `client > application > run`을 실행합니다.
@@ -81,7 +82,7 @@ IDE에서 실행하려면:
 
 ### 방 친구들과 미니게임
 
-채팅방 오른쪽 '방 친구들과 미니게임'에서 시작합니다. 누군가 시작하면 같은 방 사람 모두의 화면이 게임으로 바뀝니다. 한 방에서는 한 번에 게임 하나만 할 수 있습니다.
+메인창 하단 바로가기나 대화창의 '같이 놀기' 메뉴·도구 버튼으로 게임창을 엽니다. 누군가 시작하면 해당 방의 대화창을 열어 둔 사용자에게 게임창이 열리고, 서버가 보낸 진행·점수·종료 결과를 반영합니다. 게임창을 숨겨도 상태는 계속 갱신되며, 채팅창도 유지됩니다. 한 방에서는 한 번에 게임 하나만 할 수 있습니다.
 
 - **화살 표적**: 마우스로 조준하고 클릭(또는 ←/→, 스페이스)해서 쏩니다. 맞히면 1점에 튕긴 횟수만큼 보너스가 붙습니다. 서버와 클라이언트가 같은 물리 계산(`common/ArrowPhysics.java`)을 써서, 화면에 보인 궤적과 서버 판정이 일치합니다. 혼자서도 할 수 있습니다.
 - **왁스 깨기 타자 퀴즈**: 말랑이가 바닥에 닿기 전에 단어를 치고 Enter를 누르면 '파삭' 깨집니다. 같은 단어는 먼저 친 사람이 1점을 얻습니다. 2명 이상일 때 시작할 수 있습니다.
@@ -94,6 +95,8 @@ server/   서버: ChatServer, ClientHandler, Room, RoomManager, ClawMachine,
           CollectionStore, ArrowGame, TypingGame, Scoreboard
           + testclient: 콘솔 클라이언트(ConsoleClient), 자동 점검(SmokeTest)
 client/   JavaFX 클라이언트: 화면(client/ui), 통신(client/net), 상태(Session)
+          ChatApp: 창 수명 관리, MessengerView: 방 목록, MainView: 방별 대화창
+          ClawView·ArrowView·TypingView: 게임, CollectionView: 도감
 docs/     통신 규약(PROTOCOL.md)
 ```
 
@@ -109,16 +112,16 @@ docs/     통신 규약(PROTOCOL.md)
 
 ## 디자인, 글꼴, 소리
 
-- **테마**: 파스텔 사탕색. 색과 스타일은 `client/src/main/resources/client/app.css`의 `.root` 변수에서 바꿉니다.
-- **글꼴**: 모든 글자를 [동글(Dongle)](https://fonts.google.com/specimen/Dongle)(SIL Open Font License) 하나로 통일했습니다. 제목은 글자마다 다른 파스텔색에 보라 테두리를 두른 사탕 글씨(`Theme.candyTitle`)와 구름 배지(`Theme.cloudBadge`)입니다.
+- **테마**: 연보라색 레트로 메신저. 프로필·가로 도구 모음·세로 탭·방 목록·하단 바로가기로 메인창을 구성하고, 대화창과 게임창에도 같은 색상을 적용했습니다. 색과 스타일은 `client/src/main/resources/client/app.css`에 있습니다.
+- **글꼴**: [Neo둥근모 Pro 1.020](https://github.com/neodgm/neodgm-pro/releases/tag/v1.020)를 메뉴·채팅·게임에 공통 적용했습니다. 글꼴과 [SIL Open Font License 1.1](client/src/main/resources/client/fonts/OFL-NeoDunggeunmoPro.txt)을 프로젝트에 함께 포함하므로 글꼴을 따로 설치하거나 내려받지 않아도 됩니다. `Theme.java`에서 글꼴을 로드하고 픽셀 크기를 맞추며, 제목에는 연보라색 테두리 글씨와 구름 배지를 사용합니다.
 - **그림**: 왁뿌 장난감, 아이콘, 기계는 모두 코드(`client/ui/ToyArt.java` 등)로 직접 그린 오리지널 디자인입니다.
 - **소리**(`client/ui/SoundFx.java`): 왁스가 깨지는 '바스락'·'쩍' 소리(번갈아 재생), 집게가 집을 때 '아그작', 마우스 클릭마다 작은 '바삭', 모든 입력칸의 키보드 타자 소리가 납니다. 키보드 소리를 뺀 나머지는 소리 파일 없이 코드로 만듭니다.
 
 ### 리소스 정책
 
-저작권 문제를 피하려고 글꼴·이미지·소리 같은 리소스 파일은 저장소에 올리지 않습니다.
+배포 조건을 확인한 리소스만 포함하며, 필요한 라이선스와 출처를 함께 보관합니다.
 
-- 동글 글꼴은 처음 빌드할 때 Gradle(`client/build.gradle`의 `downloadFonts`)이 Google Fonts 공식 저장소에서 내려받습니다. 받지 못하면 설치된 한글 글꼴로 실행됩니다.
+- Neo둥근모 Pro 글꼴은 SIL Open Font License 1.1에 따라 원본 TTF와 라이선스를 `client/src/main/resources/client/fonts/`에 포함합니다. 로드할 수 없는 환경에서는 설치된 한글 글꼴을 사용합니다.
 - `client/src/main/resources/client/toys/0.png`처럼 번호별 PNG를 넣으면 왁뿌 그림이 그 이미지로 바뀝니다. 이 이미지는 올리지 않습니다.
 - **(임시)** 키보드 효과음 `client/src/main/resources/client/sounds/key-1~6.wav`는 팀 작업 편의를 위해 잠시 올려 두었고, **최종 제출 전에 지웁니다.** 파일이 없으면 코드로 만든 '딸깍' 소리가 대신 납니다.
 
@@ -128,6 +131,8 @@ docs/     통신 규약(PROTOCOL.md)
 gradlew :server:smokeTest   실제 소켓으로 로그인·채팅·뽑기·화살 게임 흐름을 자동 점검 (19개 항목)
 gradlew :server:hardeningTest 입력 경계값·방 입퇴장 경합·느린 수신자와 전송 실패 점검
 gradlew :client:inputTest    JavaFX 입력 제한과 서버 확인 후 방 입장 처리 점검
+
+gradlew :client:multiWindowTest 방별 전송 대상·다중 대화창·게임창·종료 정리 점검
 gradlew :server:console     화면 없이 서버에 접속하는 콘솔 클라이언트
 ```
 

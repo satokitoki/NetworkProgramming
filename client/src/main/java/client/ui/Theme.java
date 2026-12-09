@@ -8,9 +8,10 @@ import java.util.List;
 public final class Theme {
     private Theme() {}
 
-    public static final String FAMILY = "Dongle";
-    public static final double SCALE = 1.6;
-    private static final List<String> FONT_FILES = List.of("Dongle-Regular", "Dongle-Bold");
+    public static final String FAMILY = "NeoDunggeunmo Pro";
+    public static final double SCALE = 1.0;
+    private static final double INTERFACE_SCALE = 1.6;
+    private static final List<String> FONT_FILES = List.of("NeoDunggeunmoPro-Regular");
 
     public static void loadFonts() {
         for (String f : FONT_FILES) {
@@ -27,17 +28,30 @@ public final class Theme {
     }
 
     public static Font display(double size) {
-        return Font.font(fontFamily(), javafx.scene.text.FontWeight.BOLD, size * SCALE);
+        return Font.font(fontFamily(), javafx.scene.text.FontWeight.NORMAL, pixelSize(size * SCALE));
+    }
+
+    public static String interfaceFontFamily() {
+        List<String> installed = Font.getFamilies();
+        return List.of(FAMILY, "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR")
+                .stream().filter(installed::contains).findFirst().orElse(Font.getDefault().getFamily());
+    }
+
+    private static double pixelSize(double size) {
+        return Math.max(16, Math.round(size / 16) * 16);
     }
 
     public static String stylesheet() {
         try (java.io.InputStream in = Theme.class.getResourceAsStream("/client/app.css")) {
             String css = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)
-                    .replace("__FONT__", fontFamily());
+                    .replace("__FONT__", fontFamily()).replace("__UI_FONT__", interfaceFontFamily());
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("(-fx-font-size:\\s*)([0-9.]+)px").matcher(css);
+            int interfaceStart = css.indexOf(".messenger-view, .conversation-view");
             StringBuilder out = new StringBuilder();
             while (m.find()) {
-                m.appendReplacement(out, m.group(1) + String.format(java.util.Locale.ROOT, "%.1f", Double.parseDouble(m.group(2)) * SCALE) + "px");
+                double scale = interfaceStart >= 0 && m.start() >= interfaceStart ? INTERFACE_SCALE : SCALE;
+                double size = pixelSize(Double.parseDouble(m.group(2)) * scale);
+                m.appendReplacement(out, m.group(1) + String.format(java.util.Locale.ROOT, "%.1f", size) + "px");
             }
             m.appendTail(out);
             java.nio.file.Path file = java.nio.file.Files.createTempFile("wakppu-", ".css");
@@ -49,9 +63,9 @@ public final class Theme {
         }
     }
 
-    private static final Color[] CANDY = {Color.web("#c6ee5c"), Color.web("#c48cff"), Color.web("#ff7ac4"),
-            Color.web("#5fdcc6"), Color.web("#ffd24a"), Color.web("#ff9a6b"), Color.web("#8ec5ff")};
-    public static final Color OUTLINE = Color.web("#3d2f8f");
+    private static final Color[] CANDY = {Color.web("#d6c1ed"), Color.web("#b99adf"), Color.web("#cdb2e9"),
+            Color.web("#e5d8f4"), Color.web("#ba9edc"), Color.web("#c4a8e2"), Color.web("#d9c7ec")};
+    public static final Color OUTLINE = Color.web("#5b437a");
 
     public static javafx.scene.layout.HBox candyTitle(String text, double size) {
         javafx.scene.layout.HBox box = new javafx.scene.layout.HBox(size * 0.04);
@@ -102,8 +116,8 @@ public final class Theme {
 
         javafx.scene.Group deco = new javafx.scene.Group(cloud);
         double[][] spots = {{0.06, 0.12}, {0.22, -0.02}, {0.5, 0.0}, {0.78, -0.04}, {0.95, 0.18}, {0.12, 0.98}, {0.62, 1.0}, {0.9, 0.92}};
-        Color[] petals = {Color.web("#e9a3ff"), Color.web("#7fb6ff"), Color.web("#ff9ab0"), Color.web("#c6ee5c"),
-                Color.web("#e9a3ff"), Color.web("#5fdcc6"), Color.web("#ffd24a"), Color.web("#5fdcc6")};
+        Color[] petals = {Color.web("#ceb8ea"), Color.web("#bb9ce2"), Color.web("#cab1e8"), Color.web("#ba9fda"),
+                Color.web("#ceb8ea"), Color.web("#baa5d4"), Color.web("#ffd24a"), Color.web("#baa5d4")};
         for (int i = 0; i < spots.length; i++) {
             deco.getChildren().add(flower(spots[i][0] * w, spots[i][1] * h, h * 0.085, petals[i]));
         }

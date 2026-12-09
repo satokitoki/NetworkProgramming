@@ -62,8 +62,8 @@ public class TypingView extends GameView {
             this.word = word;
             this.color = ToyArt.color(Math.floorMod(id * 7, TOY_KINDS));
             for (Text t : new Text[]{typed, rest}) t.setFont(Theme.display(24));
-            typed.setFill(Color.web("#ff4f93"));
-            rest.setFill(Color.web("#4b3552"));
+            typed.setFill(Color.web("#9272bc"));
+            rest.setFill(Color.web("#423552"));
             rest.setText(word);
             TextFlow flow = new TextFlow(typed, rest);
 
@@ -77,8 +77,8 @@ public class TypingView extends GameView {
             Group face = new Group(
                     new Ellipse(4, 0, 2.4, 3), new Ellipse(16, 0, 2.4, 3),
                     new Ellipse(0, 6, 3.6, 2.1), new Ellipse(20, 6, 3.6, 2.1));
-            ((Ellipse) face.getChildren().get(0)).setFill(Color.web("#4b3552"));
-            ((Ellipse) face.getChildren().get(1)).setFill(Color.web("#4b3552"));
+            ((Ellipse) face.getChildren().get(0)).setFill(Color.web("#423552"));
+            ((Ellipse) face.getChildren().get(1)).setFill(Color.web("#423552"));
             ((Ellipse) face.getChildren().get(2)).setFill(Color.web("#ff7fa8", 0.45));
             ((Ellipse) face.getChildren().get(3)).setFill(Color.web("#ff7fa8", 0.45));
             flow.setMaxWidth(textW + 4);
@@ -295,11 +295,11 @@ public class TypingView extends GameView {
         clip.setArcWidth(44);
         clip.setArcHeight(44);
         field.setClip(clip);
-        field.setEffect(new DropShadow(26, 0, 8, Color.web("#e7a9cb", 0.45)));
+        field.setEffect(new DropShadow(26, 0, 8, Color.web("#c6b7d9", 0.45)));
 
         Rectangle sky = new Rectangle(FW, FH);
         sky.setFill(new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#cfe9ff")), new Stop(0.6, Color.web("#f3e8ff")), new Stop(1, Color.web("#ffe3f0"))));
+                new Stop(0, Color.web("#e6daf4")), new Stop(0.6, Color.web("#f3edfa")), new Stop(1, Color.web("#f0e9f9"))));
         Circle sun = new Circle(FW - 120, 90, 44, Color.web("#fff3b8"));
         sun.setEffect(new DropShadow(60, Color.web("#ffe08a", 0.9)));
 
@@ -329,16 +329,16 @@ public class TypingView extends GameView {
             playAnimation(tw);
         }
 
-        Path farHill = hill(GROUND - 30, 70, Color.web("#c9f2e3"));
-        Path nearHill = hill(GROUND + 4, 46, Color.web("#a3e8cf"));
+        Path farHill = hill(GROUND - 30, 70, Color.web("#dcd2e9"));
+        Path nearHill = hill(GROUND + 4, 46, Color.web("#c4b3d8"));
         Rectangle ground = new Rectangle(0, GROUND + 40, FW, FH);
-        ground.setFill(Color.web("#a3e8cf"));
+        ground.setFill(Color.web("#c4b3d8"));
         Group grass = new Group();
         for (int i = 0; i < 80; i++) {
             double x = r.nextDouble() * FW, h = 8 + r.nextDouble() * 14;
             CubicCurve blade = new CubicCurve(x, GROUND + 32, x - 2, GROUND + 32 - h / 2, x + 3, GROUND + 32 - h, x + 5 + r.nextDouble() * 4, GROUND + 28 - h);
             blade.setFill(null);
-            blade.setStroke(Color.web(r.nextBoolean() ? "#7fd8b4" : "#8fe3c3"));
+            blade.setStroke(Color.web(r.nextBoolean() ? "#bba9d0" : "#bba7d3"));
             blade.setStrokeWidth(2.4);
             blade.setStrokeLineCap(StrokeLineCap.ROUND);
             grass.getChildren().add(blade);

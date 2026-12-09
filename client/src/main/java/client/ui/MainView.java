@@ -40,6 +40,9 @@ public class MainView extends BorderPane {
     private final Session session;
     private final Runnable openClaw;
     private final Runnable openArrow, openTyping;
+    private final String fixedRoom;
+    private javafx.beans.value.ChangeListener<String> roomSelection;
+    private final SetChangeListener<Integer> dexListener = c -> refreshDex();
 
     private final VBox messages = new VBox(6);
     private final ScrollPane scroll = new ScrollPane(messages);
@@ -51,6 +54,8 @@ public class MainView extends BorderPane {
     private final VBox userList = new VBox(8);
     private final Label dexCount = new Label();
     private final ListView<RoomState> joinedList = new ListView<>();
+    private final StackPane representative = new StackPane();
+    private final Label representativeName = new Label();
 
     private RoomState shownRoom;
     private String lastSender;
@@ -63,20 +68,43 @@ public class MainView extends BorderPane {
     private final ListChangeListener<String> userListener = c -> refreshUsers();
 
     public MainView(Session session, Runnable openClaw, Runnable openArrow, Runnable openTyping) {
+        this(session, openClaw, openArrow, openTyping, null);
+    }
+
+    public MainView(Session session, Runnable openClaw, Runnable openArrow, Runnable openTyping, String fixedRoom) {
         this.session = session;
         this.openClaw = openClaw;
         this.openArrow = openArrow;
         this.openTyping = openTyping;
+        this.fixedRoom = fixedRoom;
         getStyleClass().add("main-view");
-        setLeft(buildSidebar());
+        if (fixedRoom == null) setLeft(buildSidebar());
         setCenter(buildCenter());
-        setRight(buildRight());
+        if (fixedRoom == null) setRight(buildRight());
+        else {
+            getStyleClass().add("conversation-view");
+            setRight(buildConversationRight());
+        }
 
-        session.currentRoom.addListener((o, a, b) -> showRoom(session.room(b)));
-        showRoom(session.room(session.currentRoom.get()));
-        session.ownedToys.addListener((SetChangeListener<Integer>) c -> refreshDex());
+        if (fixedRoom == null) {
+            roomSelection = (o, a, b) -> showRoom(session.room(b));
+            session.currentRoom.addListener(roomSelection);
+        }
+        showRoom(session.room(fixedRoom == null ? session.currentRoom.get() : fixedRoom));
+        session.ownedToys.addListener(dexListener);
         refreshDex();
     }
+
+    public void dispose() {
+        if (shownRoom != null) {
+            shownRoom.items.removeListener(itemListener);
+            shownRoom.users.removeListener(userListener);
+        }
+        if (roomSelection != null) session.currentRoom.removeListener(roomSelection);
+        session.ownedToys.removeListener(dexListener);
+    }
+
+    private String targetRoom() { return fixedRoom == null ? session.currentRoom.get() : fixedRoom; }
 
     private Node buildSidebar() {
         Circle avatar = new Circle(18, Theme.avatarColor(session.nickname()));
@@ -186,15 +214,38 @@ public class MainView extends BorderPane {
         roomUsers.getStyleClass().add("muted");
         Button fortune = new Button("오늘의 운세");
         fortune.getStyleClass().add("ghost-button");
-        fortune.setOnAction(e -> session.requestFortune());
+        fortune.setOnAction(e -> session.requestFortune(targetRoom()));
         Button leave = new Button("나가기");
         leave.getStyleClass().add("ghost-button");
-        leave.setOnAction(e -> session.leaveRoom(session.currentRoom.get()));
+        leave.setOnAction(e -> session.leaveRoom(targetRoom()));
         Region grow = new Region();
         HBox.setHgrow(grow, Priority.ALWAYS);
-        HBox header = new HBox(10, new VBox(2, roomTitle, roomUsers), grow, fortune, leave);
+        VBox titles = new VBox(2, roomTitle, roomUsers);
+        titles.setMinWidth(0);
+        roomTitle.setMaxWidth(Double.MAX_VALUE);
+        roomUsers.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(titles, Priority.ALWAYS);
+        HBox header = new HBox(10, titles, grow, leave);
         header.setAlignment(Pos.CENTER_LEFT);
         header.getStyleClass().add("chat-header");
+
+        if (fixedRoom != null) {
+            javafx.scene.control.Menu conversation = new javafx.scene.control.Menu("대화");
+            javafx.scene.control.MenuItem exit = new javafx.scene.control.MenuItem("방 나가기");
+            exit.setOnAction(e -> session.leaveRoom(targetRoom()));
+            conversation.getItems().add(exit);
+            javafx.scene.control.Menu play = new javafx.scene.control.Menu("같이 놀기");
+            for (Button action : new Button[]{tool("왁뿌 뽑기", openClaw), tool("화살 표적", openArrow), tool("왁스 깨기", openTyping)}) {
+                javafx.scene.control.MenuItem item = new javafx.scene.control.MenuItem(action.getText());
+                item.setOnAction(e -> action.fire());
+                play.getItems().add(item);
+            }
+            javafx.scene.control.MenuBar menu = new javafx.scene.control.MenuBar(conversation, play);
+            HBox banner = new HBox(10, ToyArt.view(5, 40), titles, grow, leave);
+            banner.setAlignment(Pos.CENTER_LEFT);
+            banner.getStyleClass().add("buddy-chat-banner");
+            setTop(new VBox(menu, banner));
+        }
 
         messages.getStyleClass().add("messages");
         messages.setPadding(new Insets(16, 20, 16, 20));
@@ -223,7 +274,31 @@ public class MainView extends BorderPane {
         inputBar.setAlignment(Pos.CENTER);
         inputBar.getStyleClass().add("input-bar");
 
-        chatPane.getChildren().addAll(header, scroll, inputBar);
+        HBox tools = new HBox(8, fortune);
+        tools.setAlignment(Pos.CENTER_LEFT);
+        tools.getStyleClass().add("conversation-tools");
+        if (fixedRoom != null) {
+            Button emoticons = new Button("이모티콘");
+            emoticons.getStyleClass().add("ghost-button");
+            emoticons.setOnAction(e -> showEmojiPicker(emoticons));
+            tools.getChildren().setAll(emoticons, fortune, tool("화살 표적", openArrow), tool("왁스 깨기", openTyping));
+        }
+        if (fixedRoom == null) chatPane.getChildren().addAll(header, tools, scroll, inputBar);
+        else {
+            input.setMinWidth(70);
+            emoji.setVisible(false);
+            emoji.setManaged(false);
+            sendButton.setMinHeight(50);
+            input.setMinHeight(50);
+            inputBar.getChildren().setAll(input, sendButton);
+            Label enterHint = new Label("Enter로 보내기");
+            enterHint.getStyleClass().add("transcript-hint");
+            Region footerSpace = new Region();
+            HBox.setHgrow(footerSpace, Priority.ALWAYS);
+            HBox footer = new HBox(enterHint, footerSpace, characterCount);
+            footer.getStyleClass().add("buddy-chat-footer");
+            chatPane.getChildren().addAll(scroll, tools, inputBar, footer);
+        }
 
         Label emptyTitle = new Label("방에 들어가 대화를 시작해 보세요");
         emptyTitle.getStyleClass().add("empty-title");
@@ -236,7 +311,7 @@ public class MainView extends BorderPane {
     }
 
     private void send() {
-        session.sendChat(input.getText());
+        session.sendChat(targetRoom(), input.getText());
         input.clear();
     }
 
@@ -255,7 +330,7 @@ public class MainView extends BorderPane {
             return;
         }
         room.unread.set(0);
-        roomTitle.setText("# " + room.name);
+        roomTitle.setText(room.name);
         for (ChatItem item : room.items) addMessage(item, false);
         room.items.addListener(itemListener);
         room.users.addListener(userListener);
@@ -269,7 +344,7 @@ public class MainView extends BorderPane {
             case SYSTEM -> systemLine(item.text());
             case NEWS -> newsCard(item);
             case FORTUNE -> fortuneCard(item);
-            case CHAT, EMOJI -> bubble(item);
+            case CHAT, EMOJI -> fixedRoom == null ? bubble(item) : transcript(item);
         };
         if (item.kind() != Session.Kind.CHAT && item.kind() != Session.Kind.EMOJI) lastSender = null;
         messages.getChildren().add(node);
@@ -333,8 +408,39 @@ public class MainView extends BorderPane {
         return row;
     }
 
+    private Node transcript(ChatItem item) {
+        Label time = new Label(item.time().format(DateTimeFormatter.ofPattern("HH:mm")));
+        time.getStyleClass().add("transcript-time");
+        Label sender = new Label(item.sender() + ":");
+        sender.getStyleClass().add(item.mine() ? "transcript-sender-mine" : "transcript-sender");
+        sender.setMaxWidth(110);
+        sender.setMinWidth(Region.USE_PREF_SIZE);
+        sender.setTooltip(new javafx.scene.control.Tooltip(item.sender()));
+        Node body;
+        if (item.kind() == Session.Kind.EMOJI && ToyCatalog.isValid(item.toyId())) body = ToyArt.view(item.toyId(), 54);
+        else {
+            Label text = new Label(item.text());
+            text.getStyleClass().add("transcript-text");
+            text.setWrapText(true);
+            text.setMinWidth(0);
+            text.setMaxWidth(Double.MAX_VALUE);
+            HBox.setHgrow(text, Priority.ALWAYS);
+            body = text;
+        }
+        HBox row = new HBox(6, time, sender, body);
+        row.setAlignment(Pos.TOP_LEFT);
+        row.getStyleClass().add("transcript-row");
+        return row;
+    }
+
     private Node systemLine(String text) {
         Label l = new Label(text);
+        if (fixedRoom != null) {
+            l.setText("· " + text);
+            l.setWrapText(true);
+            l.getStyleClass().add("transcript-system");
+            return l;
+        }
         l.getStyleClass().add("system-line");
         HBox box = new HBox(l);
         box.setAlignment(Pos.CENTER);
@@ -343,6 +449,8 @@ public class MainView extends BorderPane {
     }
 
     private Node newsCard(ChatItem item) {
+        if (fixedRoom != null) return systemLine(item.sender() + "님이 "
+                + (ToyCatalog.isValid(item.toyId()) ? ToyCatalog.get(item.toyId()).name() : "왁뿌") + " 뽑기 성공!");
         if (!ToyCatalog.isValid(item.toyId())) return systemLine(item.sender() + "님이 왁뿌볼을 뽑았어요");
         ToyCatalog.Toy toy = ToyCatalog.get(item.toyId());
         Label title = new Label((item.mine() ? "내가 " : item.sender() + "님이 ") + ToyCatalog.withObject(toy.name()) + " 뽑았어요!");
@@ -360,6 +468,7 @@ public class MainView extends BorderPane {
     }
 
     private Node fortuneCard(ChatItem item) {
+        if (fixedRoom != null) return systemLine("[오늘의 운세] " + item.sender() + " · " + item.text());
         Label title = new Label(item.sender() + "님의 오늘의 운세");
         title.getStyleClass().add("news-title");
         Label text = new Label(item.text());
@@ -394,7 +503,7 @@ public class MainView extends BorderPane {
             b.setGraphic(ToyArt.view(id, 46));
             b.getStyleClass().add("emoji-item");
             b.setOnAction(e -> {
-                session.sendEmoji(id);
+                session.sendEmoji(targetRoom(), id);
                 popup.hide();
             });
             grid.getChildren().add(b);
@@ -463,6 +572,39 @@ public class MainView extends BorderPane {
         return right;
     }
 
+    private Node buildConversationRight() {
+        Label heading = new Label("참여자");
+        heading.getStyleClass().add("buddy-panel-title");
+        ScrollPane users = new ScrollPane(userList);
+        users.setFitToWidth(true);
+        users.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        users.getStyleClass().add("buddy-users-scroll");
+        VBox.setVgrow(users, Priority.ALWAYS);
+        Label dexTitle = new Label("나의 왁뿌볼");
+        dexTitle.getStyleClass().add("buddy-panel-title");
+        representative.setMinHeight(115);
+        representative.getStyleClass().add("buddy-avatar-stage");
+        representativeName.getStyleClass().add("buddy-avatar-name");
+        representativeName.setWrapText(true);
+        dexCount.getStyleClass().add("buddy-avatar-hint");
+        Button claw = tool("왁뿌 뽑기", openClaw);
+        claw.setMaxWidth(Double.MAX_VALUE);
+        VBox right = new VBox(7, heading, users, dexTitle, representative, representativeName, dexCount, claw);
+        right.setPrefWidth(190);
+        right.setMinWidth(170);
+        right.setMaxWidth(220);
+        right.setPadding(new Insets(10));
+        right.getStyleClass().add("buddy-chat-right");
+        return right;
+    }
+
+    private Button tool(String title, Runnable action) {
+        Button button = new Button(title);
+        button.getStyleClass().add("ghost-button");
+        button.setOnAction(e -> action.run());
+        return button;
+    }
+
     private Node gameRow(String name, String desc, String iconStyle, Runnable open) {
         Node icon = gameIcon(iconStyle);
         Label n = new Label(name);
@@ -495,6 +637,11 @@ public class MainView extends BorderPane {
 
     private void refreshDex() {
         dexCount.setText("모은 왁뿌 " + session.ownedToys.size() + " / " + ToyCatalog.size() + "종");
+        if (fixedRoom != null) {
+            int kind = session.ownedToys.stream().filter(ToyCatalog::isValid).sorted().findFirst().orElse(5);
+            representative.getChildren().setAll(ToyArt.view(kind, 96));
+            representativeName.setText(session.ownedToys.isEmpty() ? "왁뿌톡 마스코트" : ToyCatalog.get(kind).name());
+        }
     }
 
     private void refreshUsers() {
@@ -506,7 +653,7 @@ public class MainView extends BorderPane {
             roomUsers.setText("");
             return;
         }
-        roomUsers.setText(shownRoom.users.size() + "명 참여 중");
+        roomUsers.setText(shownRoom.users.size() + "명 참여 중 · " + String.join(", ", shownRoom.users));
         for (String u : shownRoom.users) {
             Circle c = new Circle(12, Theme.avatarColor(u));
             Label initial = new Label(u.substring(0, 1));
@@ -515,6 +662,7 @@ public class MainView extends BorderPane {
             name.getStyleClass().add("user-name");
             HBox row = new HBox(10, new StackPane(c, initial), name);
             row.setAlignment(Pos.CENTER_LEFT);
+            row.getStyleClass().add("buddy-user-row");
             userList.getChildren().add(row);
         }
     }

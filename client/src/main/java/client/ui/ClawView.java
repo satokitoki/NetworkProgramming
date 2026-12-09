@@ -51,7 +51,7 @@ public class ClawView extends BorderPane {
         back.setFocusTraversable(false);
         javafx.scene.Node title = Theme.candyTitle("왁뿌 뽑기", 26);
         machineLabel.getStyleClass().add("muted");
-        VBox titleBox = new VBox(-6, title, machineLabel);
+        VBox titleBox = new VBox(4, title, machineLabel);
         titleBox.setAlignment(Pos.CENTER);
         Region spacer = new Region(), spacer2 = new Region(), balance = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -79,6 +79,7 @@ public class ClawView extends BorderPane {
         controls.setAlignment(Pos.CENTER);
         Label keys = new Label("키보드: ← → 이동 · 스페이스 뽑기 · 왁뿌볼 중앙에 맞출수록 잘 잡혀요");
         keys.getStyleClass().add("muted");
+        keys.setWrapText(true);
 
         owned.getStyleClass().add("dex-count");
         stats.getStyleClass().add("muted");
@@ -102,7 +103,7 @@ public class ClawView extends BorderPane {
             name.getStyleClass().add("dex-name");
             Label rarity = new Label(d.rarity().label);
             rarity.getStyleClass().addAll("rarity-chip", "rarity-" + d.rarity().name().toLowerCase());
-            VBox cell = new VBox(-2, slots[i], name, rarity);
+            VBox cell = new VBox(2, slots[i], name, rarity);
             cell.setAlignment(Pos.CENTER);
             grid.add(cell, i % 3, i / 3);
         }
