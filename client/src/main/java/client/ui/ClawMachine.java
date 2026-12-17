@@ -143,7 +143,7 @@ public class ClawMachine extends StackPane {
         frame.setArcWidth(56);
         frame.setArcHeight(56);
         frame.setFill(new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#ffc2db")), new Stop(0.5, Color.web("#ff9cc8")), new Stop(1, Color.web("#f57fb4"))));
+                new Stop(0, Color.web("#dfd0f1")), new Stop(0.5, Color.web("#cbb2e9")), new Stop(1, Color.web("#ba9edc"))));
         InnerShadow frameShade = new InnerShadow(22, Color.rgb(255, 255, 255, 0.7));
         frameShade.setOffsetY(-4);
         frame.setEffect(frameShade);
@@ -162,7 +162,7 @@ public class ClawMachine extends StackPane {
         glassBorder.setArcWidth(40);
         glassBorder.setArcHeight(40);
         glassBorder.setFill(Color.WHITE);
-        glassBorder.setEffect(new DropShadow(10, 0, 3, Color.rgb(200, 80, 140, 0.25)));
+        glassBorder.setEffect(new DropShadow(10, 0, 3, Color.rgb(139, 99, 187, 0.25)));
 
         buildGlass();
         glass.setLayoutX(GX);
@@ -170,7 +170,7 @@ public class ClawMachine extends StackPane {
 
         root.getChildren().addAll(frame, dots, glassBorder, glass, titlePill());
         getChildren().add(root);
-        setEffect(new DropShadow(50, 0, 20, Color.rgb(240, 110, 170, 0.32)));
+        setEffect(new DropShadow(50, 0, 20, Color.rgb(168, 137, 207, 0.32)));
 
         sceneProperty().addListener((o, a, s) -> {
             if (s != null) { lastNanos = 0; mover.start(); }
@@ -476,23 +476,23 @@ public class ClawMachine extends StackPane {
         glass.setClip(clip);
 
         Rectangle bg = new Rectangle(GW, GH, new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#f7f0ff")), new Stop(1, Color.web("#ffe6f2"))));
+                new Stop(0, Color.web("#f7f3fc")), new Stop(1, Color.web("#f2ecf9"))));
         Rectangle floorGlow = new Rectangle(0, GH - 260, GW, 260);
         floorGlow.setFill(new RadialGradient(0, 0, 0.6, 1, 0.75, true,
-                CycleMethod.NO_CYCLE, new Stop(0, Color.web("#ffc3df", 0.7)), new Stop(1, Color.TRANSPARENT)));
+                CycleMethod.NO_CYCLE, new Stop(0, Color.web("#dfd0f2", 0.7)), new Stop(1, Color.TRANSPARENT)));
         Rectangle rail = new Rectangle(0, 0, GW, 14);
         rail.setFill(new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#ffffff")), new Stop(1, Color.web("#e6d8f5"))));
+                new Stop(0, Color.web("#ffffff")), new Stop(1, Color.web("#e6dfee"))));
 
         Rectangle chuteBack = new Rectangle(0, GH - CHUTE_H, CHUTE_W, CHUTE_H + 10);
         chuteBack.setFill(new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#c8f5e6", 0.6)), new Stop(1, Color.web("#8fe3cb", 0.8))));
+                new Stop(0, Color.web("#ddd2eb", 0.6)), new Stop(1, Color.web("#bba7d3", 0.8))));
 
         aimLine.startXProperty().bind(clawX);
         aimLine.endXProperty().bind(clawX);
         aimLine.startYProperty().bind(cableLen.add(92));
         aimLine.setEndY(GH - 30);
-        aimLine.setStroke(Color.web("#c7a8e0", 0.55));
+        aimLine.setStroke(Color.web("#c2b5d3", 0.55));
         aimLine.setStrokeWidth(2);
         aimLine.getStrokeDashArray().addAll(6.0, 8.0);
 
@@ -500,15 +500,15 @@ public class ClawMachine extends StackPane {
 
         Rectangle chuteFront = new Rectangle(0, GH - CHUTE_H + 22, CHUTE_W, CHUTE_H);
         chuteFront.setFill(new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#e9fff7", 0.55)), new Stop(1, Color.web("#a6ebd6", 0.8))));
+                new Stop(0, Color.web("#f3eefa", 0.55)), new Stop(1, Color.web("#c7b6db", 0.8))));
         Path chuteEdge = new Path(new MoveTo(0, GH - CHUTE_H + 2),
                 new QuadCurveTo(CHUTE_W - 2, GH - CHUTE_H + 2, CHUTE_W - 2, GH - CHUTE_H + 14),
                 new QuadCurveTo(CHUTE_W - 2, GH, CHUTE_W - 2, GH + 4));
-        chuteEdge.setStroke(Color.web("#5fd6b4"));
+        chuteEdge.setStroke(Color.web("#bba7d2"));
         chuteEdge.setStrokeWidth(4);
         chuteEdge.setFill(null);
         chuteEdge.setStrokeLineCap(StrokeLineCap.ROUND);
-        chuteEdge.setEffect(new DropShadow(10, Color.web("#5fd6b4", 0.6)));
+        chuteEdge.setEffect(new DropShadow(10, Color.web("#bba7d2", 0.6)));
 
         Polygon shine1 = new Polygon(70, 0, 130, 0, 0, GH * 0.62, 0, GH * 0.38);
         shine1.setFill(Color.rgb(255, 255, 255, 0.35));
@@ -532,7 +532,7 @@ public class ClawMachine extends StackPane {
         l.endXProperty().bind(clawX);
         l.setStartY(8);
         l.endYProperty().bind(cableLen.add(4));
-        l.setStroke(Color.web("#cdb8ec"));
+        l.setStroke(Color.web("#d1c4e0"));
         l.setStrokeWidth(3);
         return l;
     }
@@ -555,11 +555,11 @@ public class ClawMachine extends StackPane {
         hub.setArcWidth(16);
         hub.setArcHeight(16);
         hub.setFill(new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#ffffff")), new Stop(1, Color.web("#e3d6fb"))));
-        hub.setStroke(Color.web("#c9b4f2"));
+                new Stop(0, Color.web("#ffffff")), new Stop(1, Color.web("#e7def3"))));
+        hub.setStroke(Color.web("#d1c2e4"));
         hub.setStrokeWidth(1.5);
-        Circle led = new Circle(0, 15, 4.5, Color.web("#ff6fa8"));
-        led.setEffect(new DropShadow(10, Color.web("#ff6fa8")));
+        Circle led = new Circle(0, 15, 4.5, Color.web("#b998e1"));
+        led.setEffect(new DropShadow(10, Color.web("#b998e1")));
         Timeline blink = new Timeline(
                 new KeyFrame(Anim.ms(0), new KeyValue(led.opacityProperty(), 1)),
                 new KeyFrame(Anim.ms(900), new KeyValue(led.opacityProperty(), 0.45, Interpolator.EASE_BOTH)),
@@ -576,7 +576,7 @@ public class ClawMachine extends StackPane {
                 new QuadCurveTo(side * 46, 52, side * 32, 80),
                 new QuadCurveTo(side * 28, 86, side * 20, 88));
         p.setStroke(new LinearGradient(0, 0, 1, 0, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#d9c9ff")), new Stop(1, Color.web("#a88cf0"))));
+                new Stop(0, Color.web("#e3d5f3")), new Stop(1, Color.web("#bba2da"))));
         p.setStrokeWidth(7);
         p.setStrokeLineCap(StrokeLineCap.ROUND);
         p.setFill(null);

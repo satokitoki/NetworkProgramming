@@ -67,6 +67,7 @@ public class Session {
     private Consumer<Message> gameListener = m -> {};
     private Consumer<String> noticeListener = s -> {};
     private Consumer<String> loginListener = s -> {};
+    private java.util.function.Predicate<String> roomRead = name -> name.equals(currentRoom.get());
 
     public Session(Connection connection) {
         this.connection = connection;
@@ -83,6 +84,8 @@ public class Session {
     public void setNoticeListener(Consumer<String> l) { noticeListener = l; }
 
     public void setLoginListener(Consumer<String> l) { loginListener = l; }
+
+    public void setRoomReadPredicate(java.util.function.Predicate<String> predicate) { roomRead = predicate; }
 
     public void login(String name) {
         name = name.trim();
@@ -130,19 +133,31 @@ public class Session {
     }
 
     public void sendChat(String text) {
+        sendChat(currentRoom.get(), text);
+    }
+
+    public void sendChat(String room, String text) {
         if (InputRules.chatLength(text) > InputRules.MAX_CHAT_LENGTH) {
             noticeListener.accept(InputRules.CHAT_ERROR);
             return;
         }
-        if (!text.isBlank() && hasRoom()) send(Protocol.CHAT, currentRoom.get(), "", text);
+        if (!text.isBlank() && roomsByName.containsKey(room)) send(Protocol.CHAT, room, "", text);
     }
 
     public void sendEmoji(int toyId) {
-        if (hasRoom()) send(Protocol.EMOJI, currentRoom.get(), "", String.valueOf(toyId));
+        sendEmoji(currentRoom.get(), toyId);
+    }
+
+    public void sendEmoji(String room, int toyId) {
+        if (roomsByName.containsKey(room)) send(Protocol.EMOJI, room, "", String.valueOf(toyId));
     }
 
     public void requestFortune() {
-        if (hasRoom()) send(Protocol.FORTUNE, currentRoom.get(), "", "");
+        requestFortune(currentRoom.get());
+    }
+
+    public void requestFortune(String room) {
+        if (roomsByName.containsKey(room)) send(Protocol.FORTUNE, room, "", "");
     }
 
     public void requestMachine(String room) { send(Protocol.MACHINE, room, "", ""); }
@@ -267,7 +282,7 @@ public class Session {
         withRoom(m, r -> {
             r.items.add(new ChatItem(kind, m.getSender(), text, toyId,
                     m.getSender().equals(nickname), LocalTime.now()));
-            if (!r.name.equals(currentRoom.get())) r.unread.set(r.unread.get() + 1);
+            if (!roomRead.test(r.name)) r.unread.set(r.unread.get() + 1);
         });
     }
 

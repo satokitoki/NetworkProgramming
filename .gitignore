@@ -16,9 +16,11 @@ data/
 
 *.log
 
-client/src/main/resources/client/fonts/
+client/src/main/resources/client/fonts/*
 docs/screenshots/
 *.ttf
 *.otf
+!client/src/main/resources/client/fonts/NeoDunggeunmoPro-Regular.ttf
+!client/src/main/resources/client/fonts/OFL-NeoDunggeunmoPro.txt
 
 *.mp3

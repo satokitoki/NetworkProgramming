@@ -57,7 +57,7 @@ public abstract class GameView extends BorderPane {
         javafx.scene.Node titleLabel = Theme.candyTitle(title, 28);
         Label roomLabel = new Label("#" + room);
         roomLabel.getStyleClass().add("muted");
-        VBox titleBox = new VBox(-6, titleLabel, roomLabel);
+        VBox titleBox = new VBox(4, titleLabel, roomLabel);
         titleBox.setAlignment(Pos.CENTER_LEFT);
         ((javafx.scene.layout.HBox) titleLabel).setAlignment(Pos.CENTER_LEFT);
         timeLabel.getStyleClass().add("game-timer");
@@ -84,6 +84,8 @@ public abstract class GameView extends BorderPane {
     public void onShow(Scene scene) {}
 
     public void onHide(Scene scene) {}
+
+    public boolean isPlaying() { return playing; }
 
     // 재접속 후 이전 게임의 타이머와 애니메이션이 계속 실행되는 일을 막는다.
     public void dispose() {

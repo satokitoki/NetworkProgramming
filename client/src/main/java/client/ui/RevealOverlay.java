@@ -53,14 +53,14 @@ public class RevealOverlay extends Pane {
         Color tone = ToyArt.rarityColor(toy.rarity());
         double cx = w / 2, cy = h * 0.44;
 
-        Rectangle scrim = new Rectangle(w, h, Color.rgb(255, 247, 252, 0.88));
+        Rectangle scrim = new Rectangle(w, h, Color.rgb(247, 242, 253, 0.88));
 
         Group rays = new Group();
         for (int i = 0; i < 18; i++) {
             double a1 = Math.toRadians(i * 20), a2 = Math.toRadians(i * 20 + 8);
             Polygon ray = new Polygon(0, 0, Math.cos(a1) * 520, Math.sin(a1) * 520, Math.cos(a2) * 520, Math.sin(a2) * 520);
             ray.setFill(new RadialGradient(0, 0, 0, 0, 520, false, CycleMethod.NO_CYCLE,
-                    new Stop(0, Color.web(i % 2 == 0 ? "#ffb3d4" : "#ffe08a", 0.55)), new Stop(1, Color.rgb(255, 255, 255, 0))));
+                    new Stop(0, Color.web(i % 2 == 0 ? "#d7c4ee" : "#ffe08a", 0.55)), new Stop(1, Color.rgb(255, 255, 255, 0))));
             rays.getChildren().add(ray);
         }
         rays.setLayoutX(cx);
@@ -92,7 +92,7 @@ public class RevealOverlay extends Pane {
             for (char c : "NEW".toCharArray()) {
                 Text t = new Text(String.valueOf(c));
                 t.setFont(Theme.display(30));
-                t.setFill(Color.web("#3fcf9f"));
+                t.setFill(Color.web("#bba7d3"));
                 t.setEffect(new DropShadow(8, Color.WHITE));
                 badge.getChildren().add(t);
             }
@@ -167,7 +167,7 @@ public class RevealOverlay extends Pane {
     }
 
     private void confetti(double cx, double cy) {
-        Color[] colors = {Color.web("#ff8fb5"), Color.web("#ffd56b"), Color.web("#8fcfff"), Color.web("#6fdcbf"), Color.web("#b39cff")};
+        Color[] colors = {Color.web("#c4a8e6"), Color.web("#ffd56b"), Color.web("#c4a8e6"), Color.web("#baa6d3"), Color.web("#cbb2e9")};
         for (int i = 0; i < 34; i++) {
             Rectangle piece = new Rectangle(7, 11, colors[i % colors.length]);
             piece.setArcWidth(3);

@@ -31,6 +31,8 @@ public class LoginView extends StackPane {
         javafx.scene.layout.StackPane title = Theme.cloudBadge(Theme.candyTitle("왁뿌톡", 50), 240, 96);
         Label sub = new Label("말랑하게 채팅하고, 파삭하게 뽑고, 같이 놀자!");
         sub.getStyleClass().add("muted");
+        sub.setWrapText(true);
+        sub.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
 
         nickname.setPromptText("닉네임");
         host.setPromptText("서버 주소");
@@ -45,6 +47,7 @@ public class LoginView extends StackPane {
         connect.setOnAction(e -> submit(handler));
 
         error.getStyleClass().add("error-text");
+        error.setWrapText(true);
         error.setManaged(false);
         error.setVisible(false);
 

@@ -15,37 +15,6 @@ dependencies {
     }
 }
 
-def fontDir = layout.buildDirectory.dir('generated/fonts')
-def fontFiles = [
-        'Dongle-Regular.ttf': 'https://raw.githubusercontent.com/google/fonts/main/ofl/dongle/Dongle-Regular.ttf',
-        'Dongle-Bold.ttf'   : 'https://raw.githubusercontent.com/google/fonts/main/ofl/dongle/Dongle-Bold.ttf',
-        'OFL-Dongle.txt'    : 'https://raw.githubusercontent.com/google/fonts/main/ofl/dongle/OFL.txt',
-]
-
-def downloadFonts = tasks.register('downloadFonts') {
-    group = 'build'
-    description = '동글 글꼴을 내려받는다 (이미 받았으면 건너뜀)'
-    def outDir = fontDir.get().dir('client/fonts').asFile
-    outputs.dir(fontDir)
-    doLast {
-        outDir.mkdirs()
-        fontFiles.each { name, url ->
-            def target = new File(outDir, name)
-            if (target.exists() && target.length() > 0) return
-            try {
-                new URI(url).toURL().withInputStream { input -> target.withOutputStream { it << input } }
-                logger.lifecycle("글꼴 받음: ${name}")
-            } catch (Exception e) {
-                target.delete()
-                logger.warn("글꼴을 받지 못했습니다 (${name}): ${e.message}. 기본 한글 글꼴로 실행됩니다.")
-            }
-        }
-    }
-}
-
-sourceSets.main.resources.srcDir(fontDir)
-tasks.named('processResources') { dependsOn downloadFonts }
-
 application {
 
     mainClass = 'client.Launcher'
@@ -56,4 +25,11 @@ tasks.register('inputTest', JavaExec) {
     description = 'JavaFX 입력 검증과 서버 확인 후 방 입장 처리 점검'
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'client.InputTest'
+}
+
+tasks.register('multiWindowTest', JavaExec) {
+    group = 'verification'
+    description = '다중 대화창의 방별 전송과 종료 수명 점검'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'client.MultiWindowTest'
 }
