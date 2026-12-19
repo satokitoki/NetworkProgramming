@@ -115,7 +115,7 @@ docs/     통신 규약(PROTOCOL.md)
 - **테마**: 연보라색 레트로 메신저. 프로필·가로 도구 모음·세로 탭·방 목록·하단 바로가기로 메인창을 구성하고, 대화창과 게임창에도 같은 색상을 적용했습니다. 색과 스타일은 `client/src/main/resources/client/app.css`에 있습니다.
 - **글꼴**: [Neo둥근모 Pro 1.020](https://github.com/neodgm/neodgm-pro/releases/tag/v1.020)를 메뉴·채팅·게임에 공통 적용했습니다. 글꼴과 [SIL Open Font License 1.1](client/src/main/resources/client/fonts/OFL-NeoDunggeunmoPro.txt)을 프로젝트에 함께 포함하므로 글꼴을 따로 설치하거나 내려받지 않아도 됩니다. `Theme.java`에서 글꼴을 로드하고 픽셀 크기를 맞추며, 제목에는 연보라색 테두리 글씨와 구름 배지를 사용합니다.
 - **그림**: 왁뿌 장난감, 아이콘, 기계는 모두 코드(`client/ui/ToyArt.java` 등)로 직접 그린 오리지널 디자인입니다.
-- **소리**(`client/ui/SoundFx.java`): 왁스가 깨지는 '바스락'·'쩍' 소리(번갈아 재생), 집게가 집을 때 '아그작', 마우스 클릭마다 작은 '바삭', 모든 입력칸의 키보드 타자 소리가 납니다. 키보드 소리를 뺀 나머지는 소리 파일 없이 코드로 만듭니다.
+- **소리**(`client/ui/SoundFx.java`): 왁스가 깨지는 '바스락'·'쩍' 소리(번갈아 재생), 집게가 집을 때 '아그작', 마우스 클릭마다 작은 '바삭', 모든 입력칸의 키보드 타자 소리가 납니다. 모든 소리는 소리 파일 없이 코드로 만듭니다.
 
 ### 리소스 정책
 
@@ -123,7 +123,7 @@ docs/     통신 규약(PROTOCOL.md)
 
 - Neo둥근모 Pro 글꼴은 SIL Open Font License 1.1에 따라 원본 TTF와 라이선스를 `client/src/main/resources/client/fonts/`에 포함합니다. 로드할 수 없는 환경에서는 설치된 한글 글꼴을 사용합니다.
 - `client/src/main/resources/client/toys/0.png`처럼 번호별 PNG를 넣으면 왁뿌 그림이 그 이미지로 바뀝니다. 이 이미지는 올리지 않습니다.
-- **(임시)** 키보드 효과음 `client/src/main/resources/client/sounds/key-1~6.wav`는 팀 작업 편의를 위해 잠시 올려 두었고, **최종 제출 전에 지웁니다.** 파일이 없으면 코드로 만든 '딸깍' 소리가 대신 납니다.
+- 키보드 효과음 파일은 저장소에 올리지 않습니다. `client/src/main/resources/client/sounds/key-1~6.wav`를 직접 넣으면 그 소리를 쓰고, 없으면 코드로 만든 '딸깍' 소리가 납니다.
 
 ## 테스트
 

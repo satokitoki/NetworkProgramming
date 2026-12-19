@@ -24,3 +24,6 @@ docs/screenshots/
 !client/src/main/resources/client/fonts/OFL-NeoDunggeunmoPro.txt
 
 *.mp3
+
+# 저작권 확인이 필요한 효과음은 올리지 않는다
+client/src/main/resources/client/sounds/*.wav
